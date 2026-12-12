@@ -36,7 +36,7 @@
   </header>
 
   <main class="fans-page">
-    <!-- The back wall: every name in the register, written small behind the page (js/fans.js) -->
+    <!-- The back wall: fans' names, small and faint, filling the whole page behind everything (js/fans.js) -->
     <div class="backwall" aria-hidden="true"></div>
     <section class="wrap fans-head">
       <h1>Founding Fans</h1>
@@ -53,7 +53,7 @@
           <li>Hear new songs before they come out</li>
           <li>First pick of every postcard drop</li>
           <li>Tickets before they go on sale</li>
-          <li>Your number in the register, No. 001 to 1,000</li>
+          <li>Your name on the back wall of this page</li>
         </ul>
         <div class="pass__join">
           <form class="field" novalidate>
@@ -82,12 +82,12 @@
         <p class="share__locked">Claim a number above and you get your own link.</p>
       </section>
 
-      <!-- The register: one numbered line per Founding Fan, in the order they joined -->
-      <section class="register paper" aria-labelledby="register-title">
-        <h2 id="register-title">The register</h2>
-        <p class="register__note">Signed in the order they joined. Names are shown only if the fan added one.</p>
-        <div class="register__head" aria-hidden="true"><span>No.</span><span>Name</span></div>
-        <ol class="register__lines"></ol>
+      <!-- Break open the demo: a preview for everyone; the full track opens once fans' links bring enough new people.
+           Set it in the Google Sheet's "Unlock" tab (row 2). Until that row is filled, this says the next demo is coming. -->
+      <section class="unlock paper" aria-labelledby="unlock-title">
+        <p class="label unlock__kicker">Break open the demo</p>
+        <h2 id="unlock-title">Next demo soon</h2>
+        <p class="unlock__how">When a demo goes up here, everyone hears a piece of it. Share your link, and once enough new people come in, the full track opens for everyone.</p>
       </section>
     </div>
   </main>

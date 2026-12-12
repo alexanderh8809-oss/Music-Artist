@@ -1,6 +1,6 @@
 /* ============================================================
-   Founding Fans: the building's sign-in register. The first 1,000
-   on the mailing list get a numbered line, for life.
+   Founding Fans: the pass, the share link, the demo fans break
+   open together, and the back wall of names behind it all.
    ============================================================ */
 .fans-head { padding: 56px var(--gutter) 8px; }
 .fans-head h1 { font-size: clamp(52px, 13vw, 116px); margin: 0 0 12px; line-height: .9; }
@@ -20,52 +20,32 @@
 .pass__perks li { display: flex; gap: 10px; counter-increment: perk; }
 .pass__perks li::before { content: counter(perk, decimal-leading-zero); flex: none; padding-top: 3px; font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .1em; font-size: 12px; color: #a3302a; }
 
-/* the register: a ledger page with a red margin rule */
-.register {
-  --bg: #efe6d2; --u: 4px; --line: 40px;
-  padding: 30px clamp(18px, 4vw, 40px) 26px; color: var(--ink);
-}
-.register > * { position: relative; z-index: 2; }
-.register h2 { font-size: clamp(30px, 6vw, 44px); }
-.register__note { margin: 8px 0 18px; color: #4a4339; font-size: 15px; }
-.register__head, .register__lines li { display: grid; grid-template-columns: 72px 1fr; align-items: end; }
-.register__head {
-  padding-bottom: 6px; border-bottom: 2px solid #1f2a44;
-  font-family: var(--f-label); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: #1f2a44;
-}
-.register__lines {
-  list-style: none; margin: 0; padding: 0; max-height: min(64vh, 640px); overflow-y: auto; overscroll-behavior: contain;
-  background: linear-gradient(90deg, transparent 63px, rgba(163,48,42,.55) 63px, rgba(163,48,42,.55) 65px, transparent 65px);
-}
-.register__lines li { min-height: var(--line); border-bottom: 1px solid rgba(31,42,68,.22); padding-bottom: 4px; }
-.register__lines .n { font-family: var(--f-label); font-stretch: 62%; font-weight: 700; letter-spacing: .08em; font-size: 15px; color: #6b6255; padding-bottom: 3px; }
-.register__lines .who { padding-left: 14px; font-family: var(--f-scrap); font-size: 22px; line-height: 1.2; color: #1f2a44; overflow-wrap: anywhere; }
-.register__lines .who--plain { font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: #8a8072; padding-bottom: 4px; }
-.register__lines .who--open { color: #9a8f7e; }
-.register__lines .is-me .n { color: #a3302a; }
-.register__lines .is-me .who::after { content: "you"; margin-left: 10px; font-family: var(--f-label); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; color: #a3302a; }
-.register__more { padding: 14px 0 0; margin: 0; color: #4a4339; font-size: 15px; }
 
-@media (max-width: 560px) {
-  .register__head, .register__lines li { grid-template-columns: 60px 1fr; }
-  .register__lines { background-position: -12px 0; }
-}
-
-/* share the music: the fan's own link and the ranks it earns */
+/* share the music: the fan's own link and the Inner Circle */
 .share { --bg: var(--bone); padding: 30px 26px 26px; color: var(--ink); scroll-margin-top: calc(var(--header-h) + 24px); }
 .share h2 { font-size: clamp(30px, 6vw, 40px); }
 .share__how { margin: 8px 0 18px; padding-bottom: 16px; border-bottom: 1.5px dashed #c9bea9; color: #4a4339; font-size: 15px; }
 .share__count { margin: 0 0 10px; font-size: 15px; color: #3a342c; }
 .share__locked { margin: 0; font-size: 15px; color: #4a4339; }
-@media (min-width: 900px) { .register { grid-column: 2; grid-row: 1 / span 2; } }
 
-/* Inner Circle on the register lines */
-.register__lines .rank { margin-left: 10px; vertical-align: middle; font-family: var(--f-label); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: var(--verdigris-deep); border: 1.5px solid currentColor; padding: 1px 6px; }
-.register__lines .is-circle { background: rgba(43,184,163,.18); }
-.register__lines .is-circle .rank { color: var(--verdigris-deep); }
+/* break open the demo: the card beside the pass (js/fans.js) */
+.unlock { --bg: var(--bone); padding: 30px 26px 26px; color: var(--ink); display: grid; gap: 14px; justify-items: start; }
+.unlock .unlock__kicker { color: #a3302a; }
+.unlock h2 { font-size: clamp(34px, 7vw, 52px); }
+.unlock__how { margin: 0; color: #4a4339; font-size: 15px; max-width: 46ch; }
+.unlock__audio { width: 100%; }
+.unlock__bar { width: 100%; height: 14px; background: #e2d8c4; border: 1.5px solid var(--ink); }
+.unlock__bar i { display: block; height: 100%; background: var(--sunset); transition: width 1.2s var(--ease); }
+.unlock__count { margin: 0; font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 14px; color: #4a4339; }
+.unlock__count b { font-family: var(--f-head); font-weight: 400; font-stretch: normal; letter-spacing: 0; font-size: 26px; color: var(--ink); margin-right: 4px; }
+@media (min-width: 900px) { .unlock { grid-column: 2; grid-row: 1 / span 2; } }
 
-/* the back wall: fans' names signed faintly behind everything (js/fans.js) */
+/* the back wall: tons of fans' names, faint, behind the whole page (js/fans.js) */
 .fans-page { position: relative; overflow: hidden; }
 .fans-page > :not(.backwall) { position: relative; z-index: 1; }
-.backwall { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.backwall span { position: absolute; white-space: nowrap; font-family: var(--f-scrap); color: var(--bone); opacity: .14; }
+.backwall {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  padding: 8px; line-height: 1.5; text-align: justify; word-spacing: 6px;
+  font-family: var(--f-scrap); color: var(--bone); opacity: .08;
+}
+.backwall span { white-space: nowrap; }

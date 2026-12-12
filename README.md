@@ -49,19 +49,23 @@ The "Made by you." section on the home page is two rows of fan photos, fan art a
 The first **1,000** people to join the mailing list are Founding Fans, for life. The Google Sheet gives each signup a **Fan #** in the order they joined and marks the first 1,000 **Founding: Yes**. That never changes, even if the list grows to millions.
 
 - **To email only Founding Fans:** in the Sheet's Subscribers tab, filter the **Founding** column to *Yes* and copy the emails.
-- **The register** on `fans.html` shows each number, plus a name if the fan chose to add one after joining. Emails are never shown.
-- **To hide a name:** type **No** in that fan's **Show on wall** cell. It disappears from the register within two minutes.
 - **What they get** is listed on the pass in `fans.html` (search for "What Founding Fans get"). Change those lines to match what you'll really do for them.
 
 ## Share links and the Inner Circle
 
-Every fan on the list gets their own share link on `fans.html` (`yoursite/?utm_source=fan&ref=42`). When **5 friends join the list** through it, that fan is in the **Inner Circle** (shown on their line in the register). Change the promise in `fans.html`; the 5 is `CIRCLE` in `js/fans.js`.
+Every fan on the list gets their own share link on `fans.html` (`yoursite/?utm_source=fan&ref=42`). When **5 friends join the list** through it, that fan is in the **Inner Circle** (their share card says so). Change the promise in `fans.html`; the 5 is `CIRCLE` in `js/fans.js`.
 
 - Each new person counts once, for the first fan whose link brought them. Every one is a row in the Sheet's **Shares** tab: *listen* (opened the link in a new browser) or *join* (joined the list). Only joins count toward the Inner Circle.
 
+## Break open the demo
+
+The Founding Fans page has a demo card. In the Google Sheet's **Unlock** tab, fill row 2:
+*Song*, *Goal* (new people fans' links must bring in), *Full track link* (private SoundCloud / unlisted YouTube, or an `https://` mp3), *Preview clip* (optional: a short mp3, e.g. upload `music/demo-preview.mp3` and type that path), *Counting from* (optional date).
+Everyone hears the preview; the full link stays in the Sheet until the goal is hit. Clear row 2 and the card goes back to "Next demo soon".
+
 ## The back wall
 
-Behind the Founding Fans page, every name fans signed in the register is written small and faint in handwriting. It fills itself from the register; hiding a name there (type **No** in **Show on wall**) also takes it off the wall.
+Behind the Founding Fans page, fans' names fill the whole background, small and faint, repeating until the page is covered. Names come from the **Wall name** column (everyone gives one when they join). To hide someone, type **No** in **Show on wall**.
 
 ## Industry contact
 

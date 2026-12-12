@@ -10,18 +10,21 @@
    4. Sends the private dashboard (admin.html) its numbers,
       but only when the request carries your admin key. The
       Founding Fans register (names only, never emails) is public.
-   5. Counts who fans' share links bring in ("Shares" tab).
+   5. Counts who fans' share links bring in ("Shares" tab), and opens
+      the demo fans break open together ("Unlock" tab).
 
    Setup steps are in backend/SETUP.md.
    ============================================================ */
 
 const TZ = "America/New_York";
-const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares";
+const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock";
 const FOUNDING = 1000; // the first this-many signups are Founding Fans, for life
 // Fan # and Founding never change once written. "Show on wall": type No to hide a name from the register.
 const SUB_HEAD = ["Time", "Email", "Source", "Page", "Visitor", "How", "Fan #", "Founding", "Wall name", "Show on wall", "Key", "Ref"];
 // One row per new person a fan's share link brought: "listen" (opened it) or "join" (joined the list).
 const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind"];
+// Row 2: the demo fans break open by sharing. Preview plays for everyone; the full link stays secret until the goal.
+const UNLOCK_HEAD = ["Song", "Goal", "Full track link", "Preview clip", "Counting from"];
 const INQ_HEAD = ["Time", "Name", "Company", "Role", "Email", "Phone", "About", "Message", "Page", "Source", "Visitor"];
 const EV_HEAD = ["Time", "Visitor", "Session", "Event", "Page", "Source", "Referrer", "Detail", "Device", "Timezone", "Language", "Screen"];
 
@@ -29,7 +32,7 @@ const EV_HEAD = ["Time", "Visitor", "Session", "Event", "Page", "Source", "Refer
    It makes the tabs and your admin key, and numbers anyone who joined before fan numbers existed. */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD]].forEach(([name, head]) => {
+  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD], [UNLOCK, UNLOCK_HEAD]].forEach(([name, head]) => {
     const sh = ss.getSheetByName(name) || ss.insertSheet(name);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
     sh.setFrozenRows(1);
@@ -157,20 +160,29 @@ function addInquiry(ss, b) {
 }
 
 /* The Founding Fans register: line numbers and names only, never emails.
-   Also each fan's share counts ({ "42": [listeners, joins] }). Cached for two minutes. */
+   Also each fan's share counts ({ "42": [listeners, joins] }) and the demo unlock. Cached for two minutes. */
 function wall() {
   const cache = CacheService.getScriptCache(), hit = cache.get("wall");
   if (hit) return JSON.parse(hit);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const rows = ss.getSheetByName(SUBS).getDataRange().getValues().slice(1);
-  const shareSheet = ss.getSheetByName(SHARES);
+  const shareSheet = ss.getSheetByName(SHARES), unlockSheet = ss.getSheetByName(UNLOCK);
   const shareRows = shareSheet ? shareSheet.getDataRange().getValues().slice(1) : [];
   const shares = {};
   shareRows.forEach((r) => { const s = (shares[r[1]] = shares[r[1]] || [0, 0]); s[r[3] === "join" ? 1 : 0]++; });
+  let unlock = null;
+  const u = unlockSheet && unlockSheet.getLastRow() >= 2 ? unlockSheet.getRange(2, 1, 1, 5).getValues()[0] : [];
+  const https = (v) => (/^https:\/\//.test(v) ? String(v) : "");
+  if (u[0] && Number(u[1]) > 0) {
+    const from = u[4] instanceof Date ? u[4] : new Date(0), goal = Number(u[1]);
+    // every new person any fan's link brought counts once, whether they only listened or also joined
+    const total = new Set(shareRows.filter((r) => r[0] >= from).map((r) => r[2])).size;
+    unlock = { song: String(u[0]), goal, total, preview: https(u[3]) || String(u[3] || "").replace(/^\/+/, ""), url: total >= goal ? https(u[2]) : "" };
+  }
   const out = {
     ok: true, limit: FOUNDING, taken: Math.min(rows.length, FOUNDING),
     names: rows.filter((r) => r[7] === "Yes" && r[8] && String(r[9]).toLowerCase() !== "no").map((r) => ({ n: Number(r[6]), name: String(r[8]) })),
-    shares
+    shares, unlock
   };
   cache.put("wall", JSON.stringify(out), 120);
   return out;

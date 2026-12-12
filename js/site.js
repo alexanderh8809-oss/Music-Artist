@@ -107,7 +107,7 @@
   const pad = (n) => String(n).padStart(3, "0");
   window.XH.pad = pad;
 
-  // After joining: the first 1,000 get their Founding Fan number, and can sign the register.
+  // After joining: the first 1,000 get their Founding Fan number, and can put their name on the wall.
   function welcome(msg, res, onDone) {
     const fan = Number(res.fan) || 0;
     if (fan) store("xh_fan", String(fan));
@@ -122,7 +122,7 @@
     const sign = document.createElement("form");
     sign.className = "field sign";
     sign.innerHTML = `
-      <label for="sign-${fan}">Put your name in the register? Anyone can see it on the Founding Fans page.</label>
+      <label for="sign-${fan}">Put your name on the fan wall? Anyone can see it on the Founding Fans page.</label>
       <input id="sign-${fan}" name="name" maxlength="24" autocomplete="nickname" placeholder="First name or @handle">
       <div class="sign__row"><button class="btn btn--sig btn--sm" type="submit">Sign it</button><button class="sign__skip" type="button">No thanks</button></div>`;
     msg.after(sign);
@@ -135,9 +135,9 @@
       $("button[type=submit]", sign).disabled = true;
       send({ type: "wall", key: res.key, name }).then((r) => {
         if (!r.ok) throw 0;
-        done(`<a href="fans.html">See it in the register.</a>`);
+        done(`<a href="fans.html">See it on the wall.</a>`);
         dispatchEvent(new CustomEvent("xh:signed"));
-      }).catch(() => done("The register didn't take it. Try again later from the Founding Fans page."));
+      }).catch(() => done("That didn't save. Try again later from the Founding Fans page."));
     });
   }
   window.XH.welcome = welcome;
@@ -169,7 +169,7 @@
   }
   window.XH.wireForm = wireForm;
 
-  // The register and share counts, fetched once per page (again = fetch again)
+  // Fan names, share counts and the demo unlock, fetched once per page (again = fetch again)
   let wallP = null;
   window.XH.wall = (again) => {
     if (!API) return Promise.resolve(null);

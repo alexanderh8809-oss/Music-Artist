@@ -1,11 +1,11 @@
-/* Founding Fans: the pass (count + sign-up) and the register of numbered lines.
-   The names come from the Google Sheet (backend/Code.gs, "Subscribers" tab).
-   Only numbers and the names fans chose are public; emails never leave the Sheet. */
+/* Founding Fans: the pass (count + sign-up), the share link, the demo fans break open,
+   and the back wall of names. Data comes from the Google Sheet (backend/Code.gs).
+   Only the names fans chose are public; emails never leave the Sheet. */
 (function () {
   const { $, esc, pad, wireForm, welcome, wall, share, shareLink } = window.XH;
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 
-  const count = $(".pass__count"), lines = $(".register__lines");
+  const count = $(".pass__count");
   const join = $(".pass__join"), msg = $(".form-msg", join);
   const mine = () => Number(store("xh_fan")) || 0;
 
@@ -22,8 +22,6 @@
 
   /* ---------- Inner Circle: 5 friends joined through your link. Shares come as [listeners, joins]. ---------- */
   const CIRCLE = 5;
-  const joins = (s) => (s && s[1]) || 0;
-
   const shareBtn = $(".share__btn");
   function drawShare(w) {
     const fan = mine();
@@ -31,7 +29,7 @@
     $(".share__mine").hidden = false;
     $(".share__locked").hidden = true;
     $(".share__url").value = shareLink(fan);
-    const j = joins(w && w.shares && w.shares[fan]);
+    const j = ((w && w.shares && w.shares[fan]) || [0, 0])[1];
     $(".share__count").innerHTML = !(w && w.ok) ? "Your link. Friends who join through it show up here."
       : j >= CIRCLE ? "<b>You're in the Inner Circle.</b> Thank you for bringing people in."
       : `<b>${j}</b> of ${CIRCLE} friends joined through your link.`;
@@ -39,54 +37,62 @@
   shareBtn.addEventListener("click", () => share($(".share__url").value, shareBtn, "Listen to Xander Hudson"));
   $(".share__url").addEventListener("focus", (e) => e.target.select());
 
-  /* ---------- The back wall: each signed name, small, in handwriting, behind the page ----------
-     Placed from the fan's number, so a name stays in the same spot on every visit. */
-  const wallEl = $(".backwall");
-  function drawWall(names) {
-    const rand = (n, k) => { const x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-    wallEl.innerHTML = names.map(({ n, name }) =>
-      `<span style="left:${(rand(n, 1) * 92).toFixed(1)}%;top:${(rand(n, 2) * 96).toFixed(1)}%;` +
-      `font-size:${14 + Math.round(rand(n, 3) * 12)}px;transform:rotate(${(rand(n, 4) * 16 - 8).toFixed(1)}deg)">${esc(name)}</span>`).join("");
+  /* ---------- Break open the demo ---------- */
+  const box = $(".unlock");
+  const audio = (src, label) => `<audio class="unlock__audio" controls preload="none" src="${esc(src)}" aria-label="${esc(label)}"></audio>`;
+  const isAudio = (u) => /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(u);
+  function drawUnlock(u) {
+    if (!u) return; // nothing in the Unlock tab: keep the "next demo soon" card
+    const done = !!u.url, total = Math.min(u.total, u.goal), pct = Math.round((total / u.goal) * 100), fan = mine();
+    const play = done
+      ? (isAudio(u.url) ? audio(u.url, "Full track") : `<a class="btn btn--hit" href="${esc(u.url)}" target="_blank" rel="noopener" data-track="unlock_listen">Hear the full track</a>`)
+      : (u.preview ? audio(u.preview, "Preview") : "");
+    const act = done ? ""
+      : fan ? `<button class="btn btn--hit unlock__share" type="button">Share to break it open</button>`
+      : `<a class="btn btn--hit" href="#pass">Join to get your share link</a>`;
+    box.innerHTML = `
+      <p class="label unlock__kicker">${done ? "Broken open by the fans" : "Break open the demo"}</p>
+      <h2 id="unlock-title">${esc(u.song)}</h2>
+      <p class="unlock__how">${done ? "You shared it this far. Here's the whole thing."
+        : u.preview ? "This is a piece of it. Once fans' links bring in enough new people, the full track opens for everyone."
+        : "Once fans' links bring in enough new people, the full track opens for everyone."}</p>
+      ${play}
+      <div class="unlock__bar" role="progressbar" aria-label="Progress to the full track" aria-valuemin="0" aria-valuemax="${u.goal}" aria-valuenow="${total}"><i style="width:${pct}%"></i></div>
+      <p class="unlock__count"><b>${u.total.toLocaleString()}</b> of ${u.goal.toLocaleString()} new people</p>
+      ${act}`;
+    const btn = $(".unlock__share", box);
+    if (btn) btn.addEventListener("click", () => share(shareLink(fan), btn, `Help break open Xander Hudson's new demo "${u.song}"`));
   }
 
-  /* ---------- The register ---------- */
+  /* ---------- The back wall: tons of names, small and faint, behind the whole page ----------
+     The real names repeat (shuffled the same way every visit) until they fill the page. */
+  const wallEl = $(".backwall");
+  function drawWall(names) {
+    if (!names.length) { wallEl.innerHTML = ""; return; }
+    const rand = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+    const fill = Math.max(names.length, Math.ceil((wallEl.offsetWidth * wallEl.offsetHeight) / 2600));
+    let html = "";
+    for (let i = 0; i < fill; i++) {
+      const name = names[Math.floor(rand(i, 1) * names.length)].name;
+      html += `<span style="font-size:${13 + Math.round(rand(i, 2) * 9)}px;opacity:${(0.5 + rand(i, 3) * 0.5).toFixed(2)}">${esc(name)}</span> `;
+    }
+    wallEl.innerHTML = html;
+  }
+
   function draw(w) {
     drawShare(w);
-    if (!w || !w.ok) {
-      // the Sheet isn't sharing the register yet: show the empty page, honestly
-      count.innerHTML = `<b>1,000</b> spots`;
-      lines.innerHTML = Array.from({ length: 12 }, (_, i) => `<li><span class="n">${pad(i + 1)}</span><span class="who"></span></li>`).join("");
-      lines.insertAdjacentHTML("afterend", `<p class="register__more">The register fills in as fans join.</p>`);
-      return;
-    }
+    if (!w || !w.ok) { count.innerHTML = `<b>1,000</b> spots`; return; }
     const limit = w.limit || 1000, taken = Math.min(w.taken || 0, limit);
-    const names = {}; (w.names || []).forEach((x) => (names[x.n] = x.name));
-    const shares = w.shares || {};
-    drawWall(w.names || []);
     count.innerHTML = taken >= limit
       ? `All <b>${limit.toLocaleString()}</b> taken`
       : `<b>${(limit - taken).toLocaleString()}</b> of ${limit.toLocaleString()} left`;
-    const me = mine(), shown = Math.min(limit, Math.max(taken + 6, 14));
-    let html = "";
-    for (let n = 1; n <= shown; n++) {
-      const circle = n <= taken && joins(shares[n]) >= CIRCLE;
-      const cls = [n === me && "is-me", circle && "is-circle"].filter(Boolean).join(" ");
-      const tag = circle ? ` <span class="rank">Inner Circle</span>` : "";
-      let who = "";
-      if (names[n]) who = `<span class="who">${esc(names[n])}${tag}</span>`;
-      else if (n <= taken) who = `<span class="who who--plain">Founding fan${tag}</span>`;
-      else if (n === taken + 1) who = `<span class="who who--open">your name here</span>`;
-      else who = `<span class="who"></span>`;
-      html += `<li${cls ? ` class="${cls}"` : ""}><span class="n">${pad(n)}</span>${who}</li>`;
-    }
-    lines.innerHTML = html;
-    const old = $(".register__more"); if (old) old.remove();
-    if (taken >= limit) lines.insertAdjacentHTML("afterend", `<p class="register__more">The register is full. Join the list anyway for everything else.</p>`);
+    drawUnlock(w.unlock);
+    drawWall(w.names || []);
   }
 
   const load = (again) => wall(again).then(draw);
   load();
-  // a new signature shows up as soon as it's written
+  // a new name shows up as soon as it's written
   addEventListener("xh:joined", () => setTimeout(() => load(true), 400));
   addEventListener("xh:signed", () => load(true));
 })();
