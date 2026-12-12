@@ -269,7 +269,3 @@ p[contenteditable], div[contenteditable] { display: block; }
 .behind input { font: inherit; font-size: 13px; min-height: 36px; padding: 0 8px; border-radius: 4px; border: 1px solid #444; background: var(--ink); color: var(--bone); min-width: 0; }
 .behind__rm { position: absolute; z-index: 9; top: -10px; right: -8px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #555; background: var(--ink); font-size: 16px; line-height: 1; }
 
-/* the years own the left edge here, so the social dock moves to the right */
-.journey-page .dock { left: auto; right: max(10px, env(safe-area-inset-right)); }
-.journey-page .dock__btn span { left: auto; right: calc(100% + 10px); translate: 6px -50%; }
-.journey-page .dock__btn:hover span, .journey-page .dock__btn:focus-visible span { translate: 0 -50%; }

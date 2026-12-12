@@ -340,25 +340,6 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
 .pop__close { position: absolute !important; z-index: 3 !important; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; background: none; font-size: 26px; color: #4a4339; }
 .journey-page .pop { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 84px); } /* above the stage controls */
 
-/* ---------- Side dock: Spotify / TikTok / Instagram on every page ---------- */
-.dock { position: fixed; z-index: 45; left: max(10px, env(safe-area-inset-left)); top: 50%; translate: 0 -50%; display: grid; gap: 0; }
-.dock__btn + .dock__btn { margin-top: -1px; }
-.dock__btn {
-  position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 0; color: var(--bone); text-decoration: none;
-  background: var(--ink-2); border: 1px solid rgba(184,146,90,.55);
-  transition: color .25s, background-color .25s, border-color .25s;
-}
-.dock__btn svg { width: 20px; height: 20px; }
-.dock__btn span {
-  position: absolute; left: calc(100% + 10px); top: 50%; translate: -6px -50%; opacity: 0; pointer-events: none; white-space: nowrap;
-  padding: 5px 10px 4px; background: var(--bone); color: var(--ink);
-  font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 13px;
-  transition: opacity .2s, translate .25s var(--ease);
-}
-.dock__btn:hover, .dock__btn:focus-visible { color: var(--ink); background: var(--bone); border-color: var(--bone); }
-.dock__btn:hover span, .dock__btn:focus-visible span { opacity: 1; translate: 0 -50%; }
-@media (max-width: 1199px) { .dock { display: none; } } /* below this it covers page text; the links live in the footer */
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }

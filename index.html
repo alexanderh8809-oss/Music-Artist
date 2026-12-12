@@ -41,16 +41,6 @@
     <!-- Lobby: a lit doorway, the name in chrome above it, a record coming out of its sleeve -->
     <section class="stage" aria-labelledby="hero-name">
       <div class="stage__pin">
-        <div class="stage__leak" aria-hidden="true"></div>
-        <div class="stage__frame" aria-hidden="true"></div>
-        <p class="stage__meta" aria-label="The first songs">
-          <span>&ldquo;Postcards&rdquo; First Songs</span>
-          <span>aSide: Elevator Girl, Macbook, More Than My Love</span>
-          <span>bSide: Second Place, With You, If Only I Was You, Leave</span>
-          <span>Written in New York, NY</span>
-          <span>&copy;2026</span>
-        </p>
-
         <div class="stage__door" aria-hidden="true">
           <img src="images/journey/Producing.jpg" alt="" width="1050" height="1400" fetchpriority="high">
         </div>
@@ -76,24 +66,13 @@
           </svg>
         </h1>
 
-        <div class="stage__record" aria-hidden="true">
-          <div class="sleeve"><img src="images/journey/Piano.jpg" alt="" width="1400" height="1050"><em class="sleeve__title">Postcards</em><span>Xander Hudson<br>First songs</span></div>
-          <div class="disc"><b>XANDER<br>HUDSON</b></div>
-        </div>
-
         <!-- Listen: Spotify's player. Shown once there's a Spotify link in content/config.js. -->
         <div class="listen" hidden></div>
 
         <div class="stage__bio">
-          <a class="stage__proof" href="#most-played"><b data-stat="views"></b> views on TikTok</a>
           <p>Romantic, cinematic songs from New York that never land fully happy or fully sad. A jazz-trained guitarist who sings like a star and lives like everybody else.</p>
           <a class="btn btn--hit" href="#join" data-join>Join my mailing list</a>
         </div>
-
-        <button class="mini" type="button" aria-label="Play my most popular TikTok, Hey There Delilah">
-          <span class="mini__screen"><img class="mini__poster" alt="" width="628" height="412"><span class="mini__play" aria-hidden="true">&#9654;</span></span>
-          <span class="mini__label"><b data-stat="views"></b><span class="mini__on"> on TikTok</span></span>
-        </button>
 
         <a class="stage__cue" href="#bio">Scroll</a>
       </div>
@@ -102,8 +81,63 @@
     <!-- On phones the Spotify player sits here, under the opening -->
     <section class="listen-slot" aria-label="Listen"></section>
 
-    <!-- A short intro: the record spins up, then the doors open -->
-    <div class="intro" aria-hidden="true"><div class="intro__card"><img src="images/journey/Producing.jpg" alt=""></div></div>
+    <!-- Bio: a lyric sheet -->
+    <section class="bio" id="bio" aria-labelledby="bio-title">
+      <div class="wrap">
+        <article class="sheet paper reveal">
+          <header class="sheet__head">
+            <h2 class="label" id="bio-title">The short version</h2>
+            <span class="label sheet__take">Take 1</span>
+          </header>
+          <p class="sheet__text">
+            <span>Xander Hudson writes romantic, cinematic songs that never land fully happy or fully sad.</span>
+            <span>A jazz-trained guitarist raised in New York, he sings like a star and lives like everybody else: warm, easy, present.</span>
+            <span>His songs chase a version of himself he hasn&rsquo;t caught yet, then stop for the few minutes he lets himself have the good thing anyway.</span>
+          </p>
+          <p class="sheet__sign scrap">X.</p>
+        </article>
+        <a class="arrow-link bio__next" href="journey.html">Floor 1: the journey</a>
+      </div>
+    </section>
+
+    <!-- The first songs, as postcards -->
+    <section class="songs" aria-labelledby="songs-title">
+      <div class="wrap songs__head">
+        <h2 id="songs-title">Postcards from the first songs.</h2>
+        <p>Tap a card to turn it over.</p>
+      </div>
+      <div class="songs__rail" tabindex="0" aria-label="Song postcards"></div>
+      <div class="wrap"><a class="arrow-link" href="merch.html">All postcards, floor 2</a></div>
+    </section>
+
+    <!-- Shows: a subway line around the world -->
+    <section class="shows" id="shows" aria-labelledby="shows-title">
+      <div class="wrap">
+        <h2 id="shows-title">Find me near you.</h2>
+        <p class="shows__hint">Pick your stop.</p>
+        <p class="line-sign"><b aria-hidden="true">X</b>Uptown and the world · all stops</p>
+        <ol class="line" role="list"></ol>
+        <div class="stop-panel" id="stop-panel" aria-live="polite"></div>
+      </div>
+    </section>
+    <!-- Founding Fans: the first 1,000 on the list -->
+    <section class="founders" aria-labelledby="founders-title">
+      <div class="wrap">
+        <h2 id="founders-title">The first 1,000.</h2>
+        <p>Join the list early and you're a Founding Fan for life: new songs first, first pick of postcards, tickets before they go on sale, and your number in the register.</p>
+        <a class="arrow-link" href="fans.html">See the register</a>
+      </div>
+    </section>
+
+    <!-- The fan wall: fan photos, art and comments drifting past (content/fanwall.js) -->
+    <section class="fanwall" aria-labelledby="fanwall-title">
+      <div class="wrap fanwall__head">
+        <h2 id="fanwall-title">Made by you.</h2>
+        <p>Selfies, drawings, covers and the comments that stuck. Tag me or send yours, and it goes up on the wall.</p>
+        <p class="fanwall__send"><a class="arrow-link" data-fan-send href="#">Send yours</a></p>
+      </div>
+      <div class="belts"></div>
+    </section>
 
     <!-- Most played: the TikTok that 6.5M people watched. Nothing loads from TikTok until it's tapped. -->
     <section class="played" id="most-played" aria-labelledby="played-title">
@@ -136,64 +170,6 @@
       </div>
     </section>
 
-    <!-- The fan wall: fan photos, art and comments drifting past (content/fanwall.js) -->
-    <section class="fanwall" aria-labelledby="fanwall-title">
-      <div class="wrap fanwall__head">
-        <h2 id="fanwall-title">Made by you.</h2>
-        <p>Selfies, drawings, covers and the comments that stuck. Tag me or send yours, and it goes up on the wall.</p>
-        <p class="fanwall__send"><a class="arrow-link" data-fan-send href="#">Send yours</a></p>
-      </div>
-      <div class="belts"></div>
-    </section>
-
-    <!-- Bio: a lyric sheet -->
-    <section class="bio" id="bio" aria-labelledby="bio-title">
-      <div class="wrap">
-        <article class="sheet paper reveal">
-          <header class="sheet__head">
-            <h2 class="label" id="bio-title">The short version</h2>
-            <span class="label sheet__take">Take 1</span>
-          </header>
-          <p class="sheet__text">
-            <span>Xander Hudson writes romantic, cinematic songs that never land fully happy or fully sad.</span>
-            <span>A jazz-trained guitarist raised in New York, he sings like a star and lives like everybody else: warm, easy, present.</span>
-            <span>His songs chase a version of himself he hasn&rsquo;t caught yet, then stop for the few minutes he lets himself have the good thing anyway.</span>
-          </p>
-          <p class="sheet__sign scrap">X.</p>
-        </article>
-        <a class="arrow-link bio__next" href="journey.html">Floor 1: the journey</a>
-      </div>
-    </section>
-
-    <!-- The first songs, as postcards -->
-    <section class="songs" aria-labelledby="songs-title">
-      <div class="wrap songs__head">
-        <h2 id="songs-title">Postcards from the first songs.</h2>
-        <p>Tap a card to turn it over.</p>
-      </div>
-      <div class="songs__rail" tabindex="0" aria-label="Song postcards"></div>
-      <div class="wrap"><a class="arrow-link" href="merch.html">All postcards, floor 2</a></div>
-    </section>
-
-    <!-- Founding Fans: the first 1,000 on the list -->
-    <section class="founders" aria-labelledby="founders-title">
-      <div class="wrap">
-        <h2 id="founders-title">The first 1,000.</h2>
-        <p>Join the list early and you're a Founding Fan for life: new songs first, first pick of postcards, tickets before they go on sale, and your number in the register.</p>
-        <a class="arrow-link" href="fans.html">See the register</a>
-      </div>
-    </section>
-
-    <!-- Shows: a subway line around the world -->
-    <section class="shows" id="shows" aria-labelledby="shows-title">
-      <div class="wrap">
-        <h2 id="shows-title">Find me near you.</h2>
-        <p class="shows__hint">Pick your stop.</p>
-        <p class="line-sign"><b aria-hidden="true">X</b>Uptown and the world · all stops</p>
-        <ol class="line" role="list"></ol>
-        <div class="stop-panel" id="stop-panel" aria-live="polite"></div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer"></footer>

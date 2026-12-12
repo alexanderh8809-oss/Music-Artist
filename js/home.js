@@ -1,14 +1,8 @@
-/* Lobby: the opening (intro, the scroll toward the door), the bio reveal,
+/* Lobby: the opening, the bio reveal,
    song postcards and the subway line of shows. */
 (function () {
   const { $, esc, paper } = window.XH;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ---------- Intro: once per visit ---------- */
-  const intro = $(".intro");
-  let seen = false;
-  try { seen = sessionStorage.getItem("xh_intro") === "1"; sessionStorage.setItem("xh_intro", "1"); } catch {}
-  if (seen || reduced) { intro.classList.add("is-skipped"); document.body.classList.add("no-intro"); }
 
   /* ---------- Scrolling pulls you toward the door ---------- */
   const stage = $(".stage"), header = $(".site-header");
@@ -27,7 +21,7 @@
   const F = (window.SITE || {}).featured || {};
   const vid = (String(F.video || "").match(/video\/(\d+)/) || [])[1];
   const played = $(".played");
-  if (!vid) { played.hidden = true; $(".stage__proof").hidden = true; $(".mini").hidden = true; }
+  if (!vid) played.hidden = true;
   else {
     document.querySelectorAll("[data-stat]").forEach((el) => { el.textContent = F[el.dataset.stat] || "–"; });
     $(".played__stats").style.cssText += paper(33, "tb", 1.4); // torn top and bottom, like a till roll
@@ -59,34 +53,11 @@
       window.XH.track("tiktok_play", vid);
     });
 
-    // the small card on the side of the opening plays it big, in a pop-up phone
-    const mini = $(".mini");
-    if (F.poster) $(".mini__poster").src = F.poster; else $(".mini__poster").remove();
-    let sheet = null;
-    mini.addEventListener("click", () => {
-      if (!sheet) {
-        sheet = document.createElement("dialog");
-        sheet.className = "watch";
-        sheet.setAttribute("aria-label", F.title ? `${F.title} on TikTok` : "TikTok video");
-        sheet.innerHTML = `<button class="watch__close" type="button" aria-label="Close">&times;</button>
-          <div class="phone watch__phone"></div>
-          <a class="arrow-link watch__link" href="${esc(F.video)}" target="_blank" rel="noopener" data-track="tiktok_video">Open in TikTok</a>`;
-        document.body.appendChild(sheet);
-        const close = () => sheet.close();
-        $(".watch__close", sheet).addEventListener("click", close);
-        sheet.addEventListener("click", (e) => { if (e.target === sheet) close(); });
-        sheet.addEventListener("close", () => { $(".watch__phone", sheet).innerHTML = ""; }); // stops the sound
-      }
-      $(".watch__phone", sheet).appendChild(player());
-      sheet.showModal();
-      window.XH.track("tiktok_play", vid + " (side)");
-    });
   }
 
-  /* ---------- Listen: Spotify's player beside the record ----------
+  /* ---------- Listen: Spotify's player in the opening ----------
      The Spotify link in content/config.js (an artist page, album or playlist) plays
-     here with its own track list. Whatever song is playing, the record slides back
-     into its sleeve and comes out with that song's name on it. */
+     here with its own track list. */
   const S = window.SITE || {};
   const sp = String((S.links || {}).spotify || "").match(/open\.spotify\.com\/(?:intl-\w+\/)?(artist|album|playlist|track)\/(\w+)/);
   const listen = $(".listen");
@@ -99,19 +70,6 @@
     const seat = () => (narrow.matches ? slot : pin).appendChild(listen);
     seat(); narrow.addEventListener("change", seat);
 
-    const record = $(".stage__record"), label = $(".sleeve__title"), names = {};
-    let playing = "";
-    const nameOf = (uri) => names[uri] || (names[uri] = fetch("https://open.spotify.com/oembed?url=" + encodeURIComponent(uri))
-      .then((r) => r.json()).then((j) => j.title || "").catch(() => ""));
-    function relabel(uri) {
-      playing = uri;
-      nameOf(uri).then((title) => {
-        if (!title || uri !== playing) return;
-        record.classList.add("is-changing"); // the record goes back in its sleeve…
-        setTimeout(() => { label.textContent = title; record.classList.remove("is-changing"); }, reduced ? 0 : 450); // …and comes out labelled
-        window.XH.track("song_play", title);
-      });
-    }
     // the full player with its track list where there's room (phones, big screens); the slim one on laptops, so it clears the name
     const tall = narrow.matches || matchMedia("(min-width: 1280px) and (min-height: 880px)").matches;
     document.body.style.setProperty("--listen-h", (tall ? 352 : 152) + "px");
@@ -122,8 +80,7 @@
         if (f && f.loading === "lazy") { f.loading = "eager"; f.src = f.src; }
         c.addListener("playback_update", (e) => {
           const d = e.data || {};
-          record.classList.toggle("is-spinning", !d.isPaused);
-          if (d.playingURI && d.playingURI !== playing && /^spotify:track:/.test(d.playingURI)) relabel(d.playingURI);
+          if (d.playingURI && !d.isPaused && d.playingURI !== c.lastURI) window.XH.track("song_play", c.lastURI = d.playingURI);
         });
       });
     };
