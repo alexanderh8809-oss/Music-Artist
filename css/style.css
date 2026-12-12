@@ -1,6 +1,5 @@
-/* Xander Hudson — one New York building at golden hour.
-   Ink night, bone paper, verdigris copper, and the sunset as the only
-   orange: the lit elevator button, the Join ticket, the sky.
+/* Xander Hudson. Dark, photo-led, tall condensed headings (Anton),
+   one orange action per screen. Modelled on band sites like JYT and Trueblood.
    Rules: .claude/skills/xander-web-aesthetic/SKILL.md */
 /* The handwriting: Mynerve, a clear pen hand. Scaled up so it sits at the size the
    old script (Homemade Apple) was tuned for, and every caption stays where it was. */
@@ -22,7 +21,7 @@
   --dusk: #7b6690;
   --brass: #b8925a;
 
-  --f-head: "Young Serif", Georgia, serif;
+  --f-head: "Anton", "Arial Narrow", sans-serif;
   --f-body: "Archivo", system-ui, sans-serif;
   --f-label: "Archivo", "Arial Narrow", sans-serif; /* used condensed: font-stretch 62% */
   --f-scrap: "XH Hand", "Mynerve", cursive;
@@ -56,41 +55,31 @@ button { font: inherit; color: inherit; cursor: pointer; }
   letter-spacing: .16em; font-size: 14px; color: var(--verdigris);
 }
 .scrap { font-family: var(--f-scrap); color: var(--verdigris); font-size: 1em; line-height: 1.6; }
-h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margin: 0; letter-spacing: -.01em; }
+h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; margin: 0; letter-spacing: .005em; text-transform: uppercase; }
+
+/* a section title: big on the left, an optional link on the right, a heavy rule under */
+.sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin: 0 0 32px; padding-bottom: 12px; border-bottom: 3px solid var(--bone); }
+.sec-head h2 { font-size: clamp(44px, 8vw, 96px); }
+.sec-more { flex: none; margin-bottom: 8px; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--bone); }
+.sec-more:hover { color: var(--sunset); }
 .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
 
-/* ---------- Elevator transitions between pages (Chrome, Safari) ---------- */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: doors .75s var(--ease) both; }
-@keyframes doors { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
-
-/* ---------- Header: the elevator panel ---------- */
+/* ---------- Header ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 50; height: var(--header-h);
   display: flex; align-items: center; gap: 12px;
   padding: 0 var(--gutter);
   background: var(--ink);
-  border-bottom: 1px solid rgba(184,146,90,.22);
+  border-bottom: 1px solid rgba(242,236,226,.12);
 }
-.wordmark { font-family: var(--f-head); font-size: 22px; text-decoration: none; white-space: nowrap; letter-spacing: -.01em; }
+.wordmark { font-family: var(--f-head); font-size: 26px; text-transform: uppercase; text-decoration: none; white-space: nowrap; letter-spacing: .01em; }
 .site-nav { display: flex; gap: 6px; margin-left: auto; align-items: center; }
 .floor {
   display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px; text-decoration: none;
   font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 14px; color: var(--bone-dim);
 }
-.floor i {
-  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 1px; font-style: normal;
-  font-family: var(--f-head); font-stretch: normal; letter-spacing: 0; font-size: 14px; color: var(--bone-dim);
-  background: var(--ink-2); border: 1px solid rgba(184,146,90,.55);
-  transition: color .3s, background-color .3s, border-color .3s;
-}
-.floor:hover { color: var(--bone); }
-.floor:hover i { color: var(--bone); }
-.floor[aria-current="page"] { color: var(--bone); }
-.floor[aria-current="page"] i { /* the lit button */
-  color: var(--ink); background: var(--sunset); border-color: var(--sunset);
-}
+.floor i { display: none; } /* the old elevator numbers, kept in the markup */
+.floor:hover, .floor[aria-current="page"] { color: var(--bone); }
 .floors-btn { display: none; }
 @media (max-width: 560px) {
   /* phones: the floors fold into one button, lit with the floor you're on (js/site.js) */
@@ -98,19 +87,14 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
     display: inline-flex; align-items: center; gap: 10px; margin-left: auto; padding: 8px 0; border: 0; background: none; color: var(--bone);
     font-family: var(--f-label); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 14px;
   }
-  .floors-btn i {
-    display: grid; place-items: center; width: 30px; height: 30px; font-style: normal; font-family: var(--f-head); font-stretch: normal; letter-spacing: 0; font-size: 15px;
-    color: var(--ink); background: var(--sunset); border: 1px solid var(--sunset);
-  }
-  .site-header.is-open .floors-btn i { color: var(--bone); background: var(--ink-2); border-color: rgba(184,146,90,.55); }
+  .floors-btn i { display: none; }
   .site-nav {
     display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0;
-    padding: 4px var(--gutter) 14px; background: var(--ink); border-bottom: 1px solid rgba(184,146,90,.22); box-shadow: 0 24px 40px rgba(0,0,0,.5);
+    padding: 4px var(--gutter) 14px; background: var(--ink); border-bottom: 1px solid rgba(242,236,226,.12);
   }
   .site-header.is-open .site-nav { display: flex; }
   .floor { gap: 16px; padding: 12px 0; font-size: 17px; }
-  .floor + .floor { border-top: 1px solid rgba(184,146,90,.14); }
-  .floor i { width: 34px; height: 34px; font-size: 16px; }
+  .floor + .floor { border-top: 1px solid rgba(242,236,226,.1); }
   .site-nav .hide-sm { display: none; }
 }
 
@@ -144,9 +128,7 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
 /* ---------- Paper: a flat, square panel. No fake tears, grain or stains (Dec 12, 2026). ---------- */
 .paper { position: relative; background: var(--bg, #ece2cb); }
 
-
-
-/* ---------- Mailing list dialog: a ticket stub ---------- */
+/* ---------- Mailing list dialog ---------- */
 .dialog {
   border: none; padding: 0; background: transparent; color: var(--ink);
   width: min(440px, calc(100% - 32px)); max-width: none;
@@ -172,9 +154,9 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
 .form-msg .scrap { color: var(--verdigris-deep); }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- Footer: the building directory ---------- */
+/* ---------- Footer ---------- */
 .site-footer {
-  border-top: 1px solid rgba(184,146,90,.22);
+  border-top: 1px solid rgba(242,236,226,.12);
   padding: 48px var(--gutter) 60px; color: var(--bone-dim); font-size: 15px;
   display: grid; gap: 28px; max-width: 1120px; margin: 0 auto;
 }
@@ -184,7 +166,7 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
 .site-footer h2 { font-size: 30px; color: var(--bone); }
 .directory { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .directory a { display: flex; gap: 12px; text-decoration: none; font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 16px; color: var(--bone-dim); }
-.directory a b { color: var(--brass); font-family: var(--f-head); font-weight: 400; letter-spacing: 0; min-width: 18px; }
+.directory a b { display: none; } /* the old floor numbers */
 .directory a:hover { color: var(--bone); }
 .socials { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 0; }
 .socials a { font-family: var(--f-label); font-stretch: 62%; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; font-size: 16px; color: var(--bone-dim); }
@@ -247,7 +229,7 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
 .pcard.is-flipped .pcard__flip { right: 42%; } /* leave the price and Buy free on the back */
 .pcard__buy { position: relative; z-index: 5; }
 
-/* ---------- Tour date: a printed ticket ---------- */
+/* ---------- Tour date (Postcards page) ---------- */
 .ticket-stub {
   --bg: #efe3c6; --u: 3px; color: var(--ink); display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center;
   padding: 16px 18px; min-width: 260px;
@@ -259,17 +241,17 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
 .ticket-stub p { margin: 2px 0 8px; color: #4a4339; font-size: 15px; }
 .ticket-stub .label { color: var(--verdigris-deep); }
 
-/* ---------- Pop-up: a ticket that slides up from the bottom, never a wall ---------- */
+/* ---------- Pop-up: slides up from the bottom, never a wall ---------- */
 .pop {
   --bg: var(--bone); --u: 4px; position: fixed; z-index: 70; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
-  max-width: 400px; margin-left: auto; padding: 22px 22px 18px; color: var(--ink);
+  max-width: 400px; margin-left: auto; padding: 22px 22px 18px; color: var(--ink); background: var(--bone);
   transform: translateY(calc(100% + 40px)); transition: transform .7s var(--ease);
 }
 .pop.is-in { transform: translateY(0); }
 .pop.is-in.is-tucked { transform: translateY(calc(100% + 40px)); } /* out of the way while the footer is on screen */
 .pop > * { position: relative; z-index: 2; }
 .pop .label { color: #a3302a; }
-.pop h2 { font-size: 26px; margin: 6px 0 14px; }
+.pop h2 { font-size: 30px; margin: 0 0 14px; }
 .pop .field { flex-direction: row; gap: 8px; }
 .pop .field input { flex: 1; min-width: 0; min-height: 48px; }
 .pop .btn--hit { min-height: 48px; padding: 0 18px; font-size: 15px; }
@@ -290,5 +272,4 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-  ::view-transition-new(root) { animation: none; }
 }

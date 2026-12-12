@@ -90,10 +90,8 @@
   }
 
   /* ---------- The fan wall: two belts drifting opposite ways (content/fanwall.js) ---------- */
-  const handle = ((S.links || {}).tiktok || "").match(/@[^/?]+/);
   const send = $("[data-fan-send]");
   send.href = `mailto:${S.contactEmail}?subject=${encodeURIComponent("For the fan wall")}&body=${encodeURIComponent("Attach your photo, drawing or video, and tell me your @ so I can credit you.\n\n")}`;
-  if (handle) send.insertAdjacentHTML("afterend", ` <span class="fanwall__or">or tag <a href="${esc(S.links.tiktok)}" target="_blank" rel="noopener" data-track="tiktok">${esc(handle[0])}</a></span>`);
 
   const pieces = (window.FAN_WALL || []).filter((f) => f && (f.src || f.text));
   const waiting = ["your selfie with Xander", "your drawing", "your cover", "the comment you left", "your concert photo", "your edit"];
@@ -136,33 +134,20 @@
 
   /* ---------- Song postcards ---------- */
   const songs = (window.MERCH || []).filter((m) => !m.featured);
-  const rail = $(".songs__rail");
-  rail.innerHTML = songs.map((m, i) => window.XH.postcard(m, i)).join("");
+  $(".music__grid").innerHTML = songs.map((m) => `
+    <a class="tile" href="merch.html">
+      ${m.image ? `<img src="${esc(m.image)}" alt="" decoding="async">` : `<span class="tile__blank" aria-hidden="true">${esc(m.number)}</span>`}
+      <span class="tile__title">${esc(m.title)}</span>
+    </a>`).join("");
 
-  /* ---------- Shows: one stop per continent ---------- */
-  const regions = window.TOUR || [];
-  const line = $(".line"), panel = $("#stop-panel");
-  line.innerHTML = regions.map((reg, i) => {
-    const n = (reg.dates || []).length;
-    return `<li><button type="button" data-i="${i}" aria-expanded="false" aria-controls="stop-panel">
-      <i aria-hidden="true"></i>${esc(reg.name)}<small${n ? "" : ' class="is-empty"'}>${n ? `${n} show${n > 1 ? "s" : ""}` : "No dates yet"}</small></button></li>`;
-  }).join("");
-  line.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-i]");
-    if (!b) return;
-    const open = b.getAttribute("aria-expanded") === "true";
-    line.querySelectorAll("button").forEach((x) => x.setAttribute("aria-expanded", "false"));
-    if (open) { panel.innerHTML = ""; return; }
-    b.setAttribute("aria-expanded", "true");
-    const reg = regions[+b.dataset.i], dates = reg.dates || [];
-    panel.innerHTML = dates.length
-      ? dates.map((d, i) => window.XH.dateCard(d, i)).join("")
-      : `<article class="stub-empty paper">
-          <span class="label">Stop: ${esc(reg.name)}</span>
-          <h3>Not in ${esc(reg.name)} yet.</h3>
-          <p>Join the list and you'll hear first when a show lands here.</p>
-          <a class="btn btn--hit btn--sm" href="#join" data-join>Join the list</a>
-        </article>`;
-    window.XH.track("region_open", { region: reg.id });
-  });
+  /* ---------- Shows: every date, soonest first ---------- */
+  const dates = (window.TOUR || []).flatMap((r) => r.dates || []).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  $(".shows__list").innerHTML = dates.length
+    ? `<ul class="gigs">${dates.map((d) => {
+        const dt = new Date(d.date + "T12:00:00"), ok = !isNaN(dt);
+        return `<li><time>${ok ? dt.toLocaleString("en-US", { month: "short", day: "numeric" }) : esc(d.date)}</time>
+          <span class="gigs__where"><b>${esc(d.city)}</b>${esc(d.venue || "")}</span>
+          ${d.tickets ? `<a class="btn btn--sm" href="${esc(d.tickets)}" target="_blank" rel="noopener" data-track="tickets">Tickets</a>` : `<span class="gigs__soon">Tickets soon</span>`}</li>`;
+      }).join("")}</ul>`
+    : `<p class="shows__none">No shows announced yet. <a href="#join" data-join>Join the list</a> to hear first.</p>`;
 })();

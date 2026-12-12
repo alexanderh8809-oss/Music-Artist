@@ -2,6 +2,8 @@
 
 *October 28, 2026. The rules behind this brief are in `.claude/skills/xander-web-aesthetic/SKILL.md`.*
 
+> **Update, December 12, 2026 (later):** the site now follows band sites like wearejyt.com and truebloodtheband.com: full-screen photo hero, Anton headings, plain labelled sections, cover grid, plain show list, plain nav. The elevator/floors concept below is retired. See "Current direction" in the design skill.
+>
 > **Update, December 12, 2026:** the generated paper look (torn edges, grain, stains, tape, tilts, ticket buttons, curved chrome name, fake tickets/receipts/calendars on Journey) was removed site-wide because it read as AI-made. Panels are now flat and square; texture comes only from real photos and scans. Where this brief describes torn paper or drawn props, that part is retired. See "Real or nothing" in the design skill.
 
 ## The idea in one line

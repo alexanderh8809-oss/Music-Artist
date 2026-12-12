@@ -230,13 +230,12 @@
   const header = $(".site-header"), nav = $(".site-nav", header || document);
   if (header && nav) {
     nav.id = nav.id || "floors";
-    const here = $(".floor[aria-current] i", nav);
     const btn = document.createElement("button");
     btn.className = "floors-btn";
     btn.type = "button";
     btn.setAttribute("aria-controls", nav.id);
     btn.setAttribute("aria-expanded", "false");
-    btn.innerHTML = `<i aria-hidden="true">${here ? here.textContent : "L"}</i>Floors`;
+    btn.textContent = "Menu";
     header.insertBefore(btn, nav);
     const open = (on) => { header.classList.toggle("is-open", on); btn.setAttribute("aria-expanded", on); };
     btn.addEventListener("click", () => open(!header.classList.contains("is-open")));
