@@ -17,27 +17,20 @@
   if (!reduced) addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
   paint();
 
-  /* ---------- Most played: the TikTok, loaded only when tapped ---------- */
-  const F = (window.SITE || {}).featured || {};
-  const vid = (String(F.video || "").match(/video\/(\d+)/) || [])[1];
-  const played = $(".played");
-  if (!vid) played.hidden = true;
+  /* ---------- Top TikToks: each one loads only when tapped ---------- */
+  const tiks = ((window.SITE || {}).tiktoks || []).map((t) => ({ ...t, id: (String(t.video || "").match(/video\/(\d+)/) || [])[1] })).filter((t) => t.id);
+  const list = $(".tiks");
+  if (!tiks.length) $(".played").hidden = true;
   else {
-    document.querySelectorAll("[data-stat]").forEach((el) => { el.textContent = F[el.dataset.stat] || "–"; });
-    $(".played__title").textContent = F.title || "";
-    $(".played__caption").textContent = F.caption || "";
-    $(".played__watch").href = F.video;
-    const poster = $(".phone__poster");
-    if (F.poster) poster.src = F.poster; else poster.remove();
-    // It's opened by a tap, so it plays with the sound on: once TikTok's player says
+    const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    list.innerHTML = tiks.map((t) => `<li>
+      <div class="phone"><button class="phone__play" type="button" data-id="${t.id}" aria-label="Play ${esc(t.title)} here">
+        ${t.poster ? `<img class="phone__poster" src="${esc(t.poster)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+        <span class="phone__btn" aria-hidden="true">&#9654;</span></button></div>
+      <p class="tik__meta"><a class="tik__title" href="${esc(t.video)}" target="_blank" rel="noopener" data-track="tiktok_video">${esc(t.title)}</a><span class="tik__views">${esc(t.views)} views</span></p>
+    </li>`).join("");
+    // Opened by a tap, so it plays with the sound on: once TikTok's player says
     // it's ready, tell it to unmute and play (TikTok's embed postMessage API).
-    const player = () => {
-      const f = document.createElement("iframe");
-      f.src = `https://www.tiktok.com/player/v1/${vid}?autoplay=1&rel=0&description=0&music_info=0`;
-      f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
-      f.title = F.title ? `${F.title} on TikTok` : "TikTok video";
-      return f;
-    };
     const tell = (f, type) => f.contentWindow && f.contentWindow.postMessage({ type, value: null, "x-tiktok-player": true }, "*");
     addEventListener("message", (e) => {
       const d = e.data;
@@ -47,11 +40,20 @@
       if (d.type === "onPlayerReady") { tell(f, "unMute"); tell(f, "play"); }
       if (d.type === "onMute" && d.value === true && !f.dataset.unmuted) { f.dataset.unmuted = "1"; tell(f, "unMute"); }
     });
-    $(".phone__play").addEventListener("click", (e) => {
-      e.currentTarget.replaceWith(player());
-      window.XH.track("tiktok_play", vid);
+    list.addEventListener("click", (e) => {
+      const b = e.target.closest(".phone__play");
+      if (!b) return;
+      const t = tiks.find((x) => x.id === b.dataset.id);
+      // only one plays at a time
+      document.querySelectorAll(".tiks iframe").forEach((f) => f.replaceWith(f._btn));
+      const f = document.createElement("iframe");
+      f.src = `https://www.tiktok.com/player/v1/${t.id}?autoplay=1&rel=0&description=0&music_info=0`;
+      f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+      f.title = `${t.title} on TikTok`;
+      f._btn = b;
+      b.replaceWith(f);
+      window.XH.track("tiktok_play", t.id);
     });
-
   }
 
   /* ---------- Listen: Spotify's player in the opening ----------

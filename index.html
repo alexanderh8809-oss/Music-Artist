@@ -94,33 +94,11 @@
       <div class="belts"></div>
     </section>
 
-    <!-- Most played: the TikTok that 6.5M people watched. Nothing loads from TikTok until it's tapped. -->
+    <!-- Top TikToks (from content/config.js). Nothing loads from TikTok until one is tapped. -->
     <section class="sec played" id="most-played" aria-labelledby="played-head">
       <div class="wrap">
         <header class="sec-head"><h2 id="played-head">Latest on TikTok</h2><a class="sec-more" data-link="tiktok" target="_blank" rel="noopener" data-track="tiktok">Follow</a></header>
-        <div class="played__body">
-          <div class="phone">
-            <button class="phone__play" type="button" aria-label="Play the video here">
-              <img class="phone__poster" alt="Xander on his bed with a guitar, singing Hey There Delilah" width="628" height="412">
-              <span class="phone__btn" aria-hidden="true">&#9654;</span>
-            </button>
-            <span class="phone__handle" aria-hidden="true">@xanderhudsonnyc</span>
-          </div>
-          <div class="played__info">
-            <p class="label">Cover</p>
-            <h3 class="played__title"></h3>
-            <p class="played__caption"></p>
-            <dl class="played__stats" aria-label="TikTok numbers">
-              <div><dt>Views</dt><dd data-stat="views"></dd></div>
-              <div><dt>Likes</dt><dd data-stat="likes"></dd></div>
-              <div><dt>Shares</dt><dd data-stat="shares"></dd></div>
-              <div><dt>Followers</dt><dd data-stat="followers"></dd></div>
-            </dl>
-            <div class="played__actions">
-              <a class="btn played__watch" target="_blank" rel="noopener" data-track="tiktok_video">Watch on TikTok</a>
-            </div>
-          </div>
-        </div>
+        <ul class="tiks"></ul>
       </div>
     </section>
 
