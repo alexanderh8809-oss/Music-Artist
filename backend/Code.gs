@@ -188,6 +188,24 @@ function wall() {
   return out;
 }
 
+/* Where people are listening, for the globe on the Postcards page: different visitors per timezone
+   over the last 90 days. Counts only, nothing about who. Cached for ten minutes. */
+function places() {
+  const cache = CacheService.getScriptCache(), hit = cache.get("places");
+  if (hit) return JSON.parse(hit);
+  const since = new Date(Date.now() - 90 * 864e5), seen = {}, m = {};
+  SpreadsheetApp.getActiveSpreadsheet().getSheetByName(EVENTS).getDataRange().getValues().slice(1).forEach((r) => {
+    if (!(r[0] instanceof Date) || r[0] < since || r[3] !== "visit" || !r[9]) return;
+    const k = r[9] + "|" + r[1];
+    if (seen[k]) return;
+    seen[k] = 1;
+    m[r[9]] = (m[r[9]] || 0) + 1;
+  });
+  const out = { ok: true, places: Object.keys(m).map((tz) => ({ tz, n: m[tz] })).sort((a, b) => b.n - a.n).slice(0, 200) };
+  cache.put("places", JSON.stringify(out), 600);
+  return out;
+}
+
 function eventRow(x) {
   return [new Date(), clip(x.visitor, 40), clip(x.session, 40), clip(x.event, 40), clip(x.page, 80), clip(x.source, 40),
     clip(x.referrer, 80), clip(x.detail, 120), clip(x.device, 12), clip(x.tz, 40), clip(x.lang, 12), clip(x.screen, 12)];
@@ -197,6 +215,7 @@ function eventRow(x) {
 function doGet(e) {
   const p = e.parameter || {};
   if (p.wall) return json(wall());
+  if (p.places) return json(places());
   const key = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
   if (!key || p.key !== key) return json({ ok: false, error: "key" });
   const days = Math.min(365, Math.max(1, Number(p.days) || 30));

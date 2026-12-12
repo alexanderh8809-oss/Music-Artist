@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/merch.css">
 </head>
-<body>
+<body class="postcards-page">
   <header class="site-header">
     <a class="wordmark" href="./">Xander Hudson</a>
     <nav class="site-nav" aria-label="Floors">
@@ -62,6 +62,18 @@
     <p class="wrap shop-note">Shipping worldwide. Questions about an order? Write to the address below.</p>
   </main>
 
+  <!-- The listener globe: faint behind the page, a light wherever people are listening (js/globe.js) -->
+  <button class="globe__open" type="button" aria-expanded="false">Where people are listening</button>
+  <div class="globe" role="region" aria-label="Where people are listening">
+    <canvas aria-hidden="true"></canvas>
+    <div class="globe__panel">
+      <button class="globe__close" type="button" aria-label="Close">&times;</button>
+      <h2>Where people are listening</h2>
+      <p>Lights glow brighter where more people are listening. Drag to turn the globe.</p>
+      <ol class="globe__list"></ol>
+    </div>
+  </div>
+
   <footer class="site-footer"></footer>
 
   <script src="content/config.js"></script>
@@ -69,5 +81,6 @@
   <script src="js/site.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/merch.js"></script>
+  <script src="js/globe.js"></script>
 </body>
 </html>

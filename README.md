@@ -67,6 +67,10 @@ Everyone hears the preview; the full link stays in the Sheet until the goal is h
 
 Behind the Founding Fans page, fans' names fill the whole background, small and faint, repeating until the page is covered. Names come from the **Wall name** column (everyone gives one when they join). To hide someone, type **No** in **Show on wall**.
 
+## The listener globe
+
+On the Postcards page, the top of a globe sits faintly behind everything, with a light wherever people are listening (brighter = more people). **Where people are listening** opens the whole globe and the top places. It uses each visitor's timezone from the last 90 days, so a light means "around that city", never an exact spot. Nothing to set up beyond keeping `backend/Code.gs` current.
+
 ## Industry contact
 
 Messages sent from `contact.html` are saved to the Sheet's **Inquiries** tab and emailed to the Google account that owns the Sheet, with Reply set to the sender. They also show on your dashboard. To send them to another address, add a Script Property named `NOTIFY_EMAIL` in Apps Script (⚙ Project Settings → Script Properties). The "Prefer email?" address on the page is `industryEmail` in `content/config.js` (blank uses `contactEmail`). If the Sheet can't take a message, the sender's email app opens with it already written.
