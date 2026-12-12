@@ -10,18 +10,12 @@
 @media (min-width: 960px) { .office { grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; } }
 
 /* the slip: bone paper, printed in marker red, filled in with pen */
-.slip { --bg: var(--bone); --u: 4px; --red: #a3302a; padding: 28px clamp(18px, 4vw, 36px) 26px; color: var(--ink); max-width: 720px; rotate: -.4deg; }
+.slip { --bg: var(--bone); --u: 4px; --red: #a3302a; padding: 28px clamp(18px, 4vw, 36px) 26px; color: var(--ink); max-width: 720px; }
 .slip > * { position: relative; z-index: 2; }
-.slip::after { opacity: .55; } /* a lighter age on a page people write on */
-.slip h2 {
-  font-family: var(--f-label); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: .12em;
-  font-size: clamp(26px, 5.6vw, 36px); color: var(--red); line-height: 1; padding-bottom: 10px; border-bottom: 3px double var(--red);
-}
-.slip__to { margin: 12px 0 18px; font-family: var(--f-head); font-size: 22px; }
-.slip__to span, .slip legend, .slip .line > span, .slip__msg > span {
+.slip h2 { font-size: clamp(26px, 5.6vw, 34px); line-height: 1.1; margin: 0 0 20px; }
+.slip legend, .slip .line > span, .slip__msg > span {
   font-family: var(--f-label); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: var(--red);
 }
-.slip__to span { margin-right: 10px; }
 
 /* the check boxes printed across the slip */
 .slip__about { border: 0; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -76,4 +70,3 @@
 .glance__direct { color: var(--bone-dim); font-size: 15px; margin: 0; }
 .glance__direct a { color: var(--bone); overflow-wrap: anywhere; }
 
-@media (max-width: 560px) { .slip { rotate: 0deg; } }

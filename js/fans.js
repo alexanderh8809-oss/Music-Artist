@@ -2,12 +2,9 @@
    The names come from the Google Sheet (backend/Code.gs, "Subscribers" tab).
    Only numbers and the names fans chose are public; emails never leave the Sheet. */
 (function () {
-  const { $, esc, paper, pad, wireForm, welcome, send } = window.XH;
+  const { $, esc, pad, wireForm, welcome, send } = window.XH;
   const API = window.XH.api;
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
-
-  $(".pass").style.cssText += paper(11, "lrb", 1.2);
-  $(".register").style.cssText += paper(23, "tr", 1.6);
 
   const count = $(".pass__count"), lines = $(".register__lines");
   const join = $(".pass__join"), msg = $(".form-msg", join);

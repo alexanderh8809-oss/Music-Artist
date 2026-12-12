@@ -1,7 +1,7 @@
 /* Lobby: the opening,
    song postcards and the subway line of shows. */
 (function () {
-  const { $, esc, paper } = window.XH;
+  const { $, esc } = window.XH;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Scrolling pulls you toward the door ---------- */
@@ -24,7 +24,6 @@
   if (!vid) played.hidden = true;
   else {
     document.querySelectorAll("[data-stat]").forEach((el) => { el.textContent = F[el.dataset.stat] || "–"; });
-    $(".played__stats").style.cssText += paper(33, "tb", 1.4); // torn top and bottom, like a till roll
     $(".played__title").textContent = F.title || "";
     $(".played__caption").textContent = F.caption || "";
     $(".played__watch").href = F.video;
@@ -106,7 +105,7 @@
     if (f.type === "comment") return `<blockquote class="fw fw--note"><p>“${esc(f.text)}”</p><cite>${by}${f.from ? " on " + esc(f.from) : ""}</cite></blockquote>`;
     if (f.type === "empty") return `<div class="fw fw--empty${f.text.length > 14 ? " is-wide" : ""}"><span>${esc(f.text)}</span></div>`;
     const art = f.type === "art";
-    return `<figure class="fw fw--${art ? "art" : "photo"}">${art ? '<span class="tp" style="--r:-3deg"></span>' : ""}
+    return `<figure class="fw fw--${art ? "art" : "photo"}">
       <img src="${esc(f.src)}" alt="${art ? "Fan art" : "Fan photo"}${by ? " from " + by : ""}" decoding="async">
       <figcaption>${by ? `<b>${art ? "art by " : ""}${by}</b>` : ""}${f.note ? `<span>${esc(f.note)}</span>` : ""}</figcaption></figure>`;
   };
@@ -158,7 +157,7 @@
     const reg = regions[+b.dataset.i], dates = reg.dates || [];
     panel.innerHTML = dates.length
       ? dates.map((d, i) => window.XH.dateCard(d, i)).join("")
-      : `<article class="stub-empty paper" style="${paper(+b.dataset.i + 60, "lr", 1.2)}">
+      : `<article class="stub-empty paper">
           <span class="label">Stop: ${esc(reg.name)}</span>
           <h3>Not in ${esc(reg.name)} yet.</h3>
           <p>Join the list and you'll hear first when a show lands here.</p>

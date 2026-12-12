@@ -10,10 +10,8 @@
 @media (min-width: 900px) { .fans { grid-template-columns: minmax(300px, 400px) 1fr; gap: 56px; } }
 
 /* the pass: a bone ticket with a punched hole */
-.pass { --bg: var(--bone); --u: 4px; padding: 34px 26px 26px; color: var(--ink); rotate: -.8deg; scroll-margin-top: calc(var(--header-h) + 24px); }
+.pass { --bg: var(--bone); --u: 4px; padding: 34px 26px 26px; color: var(--ink); scroll-margin-top: calc(var(--header-h) + 24px); }
 .pass > * { position: relative; z-index: 2; }
-.pass::after, .register::after { opacity: .6; } /* lighter age, so every name reads */
-.pass::before { -webkit-mask: radial-gradient(circle 9px at 50% 16px, transparent 98%, #000); mask: radial-gradient(circle 9px at 50% 16px, transparent 98%, #000); }
 .pass .label { color: #a3302a; }
 .pass h2 { font-size: clamp(36px, 8vw, 46px); margin: 6px 0 4px; }
 .pass__count { margin: 0 0 18px; font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 15px; color: #4a4339; }
@@ -24,8 +22,8 @@
 
 /* the register: a ledger page with a red margin rule */
 .register {
-  --bg: #efe6d2; --u: 4px; --line: 40px; --stain-size: 160px 160px; --stain-at: 88% 6%;
-  padding: 30px clamp(18px, 4vw, 40px) 26px; color: var(--ink); rotate: .4deg;
+  --bg: #efe6d2; --u: 4px; --line: 40px;
+  padding: 30px clamp(18px, 4vw, 40px) 26px; color: var(--ink);
 }
 .register > * { position: relative; z-index: 2; }
 .register h2 { font-size: clamp(30px, 6vw, 44px); }
@@ -49,7 +47,6 @@
 .register__more { padding: 14px 0 0; margin: 0; color: #4a4339; font-size: 15px; }
 
 @media (max-width: 560px) {
-  .pass, .register { rotate: 0deg; }
   .register__head, .register__lines li { grid-template-columns: 60px 1fr; }
   .register__lines { background-position: -12px 0; }
 }

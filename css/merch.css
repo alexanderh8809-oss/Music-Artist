@@ -35,9 +35,9 @@
 /* the set of seven, in a paper sleeve */
 .sleeve-wrap { padding-top: 64px; padding-bottom: 24px; }
 .sleeve {
-  --bg: linear-gradient(180deg, rgba(0,0,0,.06), transparent 18%), #d9c9a5; --u: 4px; --stain-size: 140px 140px; --stain-at: 8% 80%;
+  --bg: #d9c9a5; --u: 4px;
   max-width: 760px; margin: 0 auto; padding: 28px clamp(20px, 4vw, 40px); color: var(--ink);
-  display: grid; gap: 18px; rotate: .6deg;
+  display: grid; gap: 18px;
 }
 .sleeve > * { position: relative; z-index: 2; }
 .sleeve .label { color: #a3302a; }
@@ -46,12 +46,10 @@
 .sleeve__fan { display: flex; padding: 6px 0 4px 18px; }
 .sleeve__fan span { width: 64px; aspect-ratio: 2 / 3; margin-left: -18px; border: 3px solid #f4efe4; background: #2a231d; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
 .sleeve__fan span:nth-child(3n+2) { background: #30271f; }
-.sleeve__fan span:nth-child(3n) { background: #232a28; }
-.sleeve__fan span:nth-child(odd) { rotate: -4deg; } .sleeve__fan span:nth-child(even) { rotate: 3deg; }
-.sleeve__buy { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.sleeve__fan span:nth-child(3n) { background: #232a28; }.sleeve__buy { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .sleeve__price { font-family: var(--f-head); font-size: 34px; }
 @media (min-width: 720px) { .sleeve { grid-template-columns: 1fr auto; align-items: end; } .sleeve__fan { grid-column: 1 / -1; } }
-@media (max-width: 560px) { .sleeve { rotate: 0deg; } .sleeve__fan span { width: 56px; } } /* the tilt pushed it past a phone's edge */
+@media (max-width: 560px) {.sleeve__fan span { width: 56px; } } /* the tilt pushed it past a phone's edge */
 .shop-note { color: var(--bone-dim); font-size: 15px; margin: 28px auto 72px; }
 
 /* reduced motion or no 3D: a plain row of cards you scroll */

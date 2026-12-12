@@ -13,6 +13,8 @@ The site should feel like walking into one specific New York world at golden hou
 
 If a choice fails any of the three, change it or cut it.
 
+> **Real or nothing (Xander, Dec 12, 2026: "everything looks so AI, like the way the edges are placed, the paper texture etc.").** Never fake a material in code: no generated torn edges, noise grain, coffee stains, film-grain overlays, masking tape, punched-ticket buttons, random tilts or chrome/curved type. Panels are flat and square, buttons are plain rectangles, the name is flat type. Texture comes only from real photos and real scans (an actual postcard, ticket or his handwriting, photographed). Prop wording ("Admit one", "While you were out", "Take 1") is out. This rule overrides anything below that mentions torn paper, grain, stains, tape, tilts or ticket shapes.
+
 The brand rules live in the `xander-hudson-brand-manager` skill. Those rules win over this file on anything about story, tone, palette meaning or the mascot. Its rule on personal, sensitive subjects applies here too: they never become design material.
 
 ---

@@ -3,11 +3,9 @@
    The fact sheet reads its numbers from content/config.js. */
 (function () {
   const S = window.SITE || {};
-  const { $, esc, paper, send } = window.XH;
+  const { $, esc, send } = window.XH;
   const API = window.XH.api;
   const to = (S.industryEmail || S.contactEmail || "").trim();
-
-  $(".slip").style.cssText += paper(41, "trbl", 1.1);
 
   /* ---------- At a glance ---------- */
   const F = S.featured || {}, L = S.links || {};

@@ -2,6 +2,8 @@
 
 *October 28, 2026. The rules behind this brief are in `.claude/skills/xander-web-aesthetic/SKILL.md`.*
 
+> **Update, December 12, 2026:** the generated paper look (torn edges, grain, stains, tape, tilts, ticket buttons, curved chrome name, fake tickets/receipts/calendars on Journey) was removed site-wide because it read as AI-made. Panels are now flat and square; texture comes only from real photos and scans. Where this brief describes torn paper or drawn props, that part is retired. See "Real or nothing" in the design skill.
+
 ## The idea in one line
 
 **One New York building at golden hour, and you ride the elevator through it.** Each page is a floor. Each floor is a real room full of his real objects. It's grounded and specific, a little cinematic, and never fully happy or fully sad, like the songs.

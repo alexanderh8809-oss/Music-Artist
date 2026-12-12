@@ -38,33 +38,14 @@
   </header>
 
   <main>
-    <!-- Lobby: a lit doorway, the name in chrome above it, a record coming out of its sleeve -->
+    <!-- Lobby: his name, one photo, one line, Join -->
     <section class="stage" aria-labelledby="hero-name">
       <div class="stage__pin">
         <div class="stage__door" aria-hidden="true">
           <img src="images/journey/Producing.jpg" alt="" width="1050" height="1400" fetchpriority="high">
         </div>
 
-        <h1 class="stage__name" id="hero-name">
-          <span class="visually-hidden">Xander Hudson</span>
-          <svg viewBox="0 0 1000 420" aria-hidden="true">
-            <defs>
-              <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#fffaf3"/>
-                <stop offset=".36" stop-color="#f3dcc6"/>
-                <stop offset=".5" stop-color="#a8705a"/>
-                <stop offset=".57" stop-color="#fff1e2"/>
-                <stop offset="1" stop-color="#eab48e"/>
-              </linearGradient>
-              <path id="arc1" d="M60,200 Q500,40 940,200"/>
-              <path id="arc2" d="M110,372 Q500,232 890,372"/>
-            </defs>
-            <g class="stage__chrome">
-              <text><textPath href="#arc1" startOffset="50%" text-anchor="middle">XANDER</textPath></text>
-              <text><textPath href="#arc2" startOffset="50%" text-anchor="middle">HUDSON</textPath></text>
-            </g>
-          </svg>
-        </h1>
+        <h1 class="stage__name" id="hero-name">Xander Hudson</h1>
 
         <!-- Listen: Spotify's player. Shown once there's a Spotify link in content/config.js. -->
         <div class="listen" hidden></div>

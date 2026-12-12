@@ -3,7 +3,7 @@
    red string to the next stage, never stopping halfway. Edit mode (journey.html?edit): type into the boxes, then
    download journey.js. */
 (function () {
-  const { $, esc, rng, paper } = window.XH;
+  const { $, esc } = window.XH;
   const editing = new URLSearchParams(location.search).has("edit");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DRAFT = "xh_journey_draft2";
@@ -41,21 +41,6 @@
     return tag === "p" ? `<p class="${cls} empty-box">${ph}</p>` : `<${tag} class="${cls}"><span class="empty-box">${ph}</span></${tag}>`;
   }
 
-  const tape = (seed) => { const r = rng(seed); return `<span class="tp" style="left:${20 + r() * 50}%;--r:${(r() * 16 - 8).toFixed(1)}deg"></span>`; };
-
-  // Decorative paper drawn in CSS: one per stage, alongside your own scraps
-  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  function drawn(kind, st, i) {
-    const year = esc(st.year || "");
-    if (kind === "ticket") return `<div class="ticket paper" style="${paper(i + 300, "lr", 1.2)}"><b>Admit One</b><span>Stage ${pad(i + 1)}${year ? " · " + year : ""}</span><em>No. ${String(950855 + i * 7919).slice(-6)}</em></div>`;
-    if (kind === "cal") {
-      const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<span>${d}</span>`).join("");
-      const nums = Array.from({ length: 14 }, (_, k) => `<span>${k + 1}</span>`).join("");
-      return `<div class="cal paper" style="${paper(i + 400, "tb", 2)}"><b>${months[(i * 5 + 3) % 12]}<span>${year}</span></b><i>${days}${nums}</i></div>`;
-    }
-    return `<div class="receipt paper" style="${paper(i + 500, "tb", 2.4)}"><b>THANK YOU</b>STAGE ${pad(i + 1)}<br>- - - - - - - - - -<br>TOTAL ........ 0.00<em>no receipts required</em></div>`;
-  }
-
   // Your scraps: newspaper clippings (editable text) and photos behind each stage
   const norm = (s) => typeof s === "string" ? { type: "photo", src: s }
     : s && s.type === "news" ? { type: "news", headline: s.headline || "", text: s.text || "" }
@@ -71,23 +56,21 @@
     if (s.type === "news") {
       const head = scrapText("h4", "news__head", k, "headline", s.headline, "Headline");
       const body = scrapText("p", "news__body", k, "text", s.text, "Type the article here");
-      const fake = !editing && !s.headline ? `<h4 class="news__head">The Evening Edition</h4>` : "";
       const lines = !editing && !s.text ? `<i class="news__lines"></i>` : "";
-      return `<div class="scrap news paper" data-sk="${k}" style="${pos}${paper(seed, "trbl", 2)}">
-        <small><span>New York</span><span>${esc(st.year || "")}</span></small>${fake}${head}${body}${lines}${k % 2 ? "" : tape(seed)}</div>`;
+      return `<div class="scrap news paper" data-sk="${k}" style="${pos}">
+        <small><span>New York</span><span>${esc(st.year || "")}</span></small>${head}${body}${lines}</div>`;
     }
     const pic = s.src ? `<img src="${esc(s.src)}" alt="" decoding="async">` : `<div class="ph" aria-hidden="true">Photo</div>`;
-    return `<figure class="scrap print paper" data-sk="${k}" style="${pos}${paper(seed, k % 2 ? "b" : "r", 1.4)}">${pic}${tape(seed + 1)}</figure>`;
+    return `<figure class="scrap print paper" data-sk="${k}" style="${pos}">${pic}</figure>`;
   }
 
   // Where scraps sit around a stage, in --u: x, y, width, tilt. Mirrored on flipped stages.
   const slots = {
     news:  [[42, -15, 62, 4], [-28, 64, 56, -6], [58, 100, 54, 5], [-20, -22, 48, -3]],
-    photo: [[82, -16, 38, 6], [-30, 36, 38, -8], [78, 98, 38, 7], [-12, 124, 36, -5]],
-    deco: [72, 136, 40, -4]
+    photo: [[82, -16, 38, 6], [-30, 36, 38, -8], [78, 98, 38, 7], [-12, 124, 36, -5]]
   };
-  const place = ([x, y, w, r], flip, bump = 0) =>
-    `left:calc(var(--u) * ${flip ? 100 - x - w : x});top:calc(var(--u) * ${y + bump});width:calc(var(--u) * ${w});transform:rotate(${flip ? -r : r}deg);`;
+  const place = ([x, y, w], flip, bump = 0) =>
+    `left:calc(var(--u) * ${flip ? 100 - x - w : x});top:calc(var(--u) * ${y + bump});width:calc(var(--u) * ${w});`;
 
   function scraps(st, i) {
     const flip = i % 2 === 1, seen = { news: 0, photo: 0 };
@@ -99,8 +82,7 @@
       const n = s.type === "photo" ? rank.get(k) : seen[s.type]++, set = slots[s.type];
       return scrapHTML(s, st, i, k, place(set[n % set.length], flip, Math.floor(n / set.length) * 34));
     }).join("");
-    const kinds = ["ticket", "cal", "receipt"];
-    return `<div class="scrap" style="${place(slots.deco, flip)}">${drawn(kinds[i % 3], st, i)}</div>` + own;
+    return own;
   }
 
   // Edit mode: the scraps laid out flat under the stage, so they're easy to fill in
@@ -172,7 +154,7 @@
     return `<article class="stop${i % 2 ? " flip" : ""}" data-i="${i}">
       ${editing ? "" : scraps(st, i)}
       ${main}${small}${marker}
-      <div class="note paper" style="${paper(i + 700, "t", 2.2)}">
+      <div class="note paper">
         ${editing
           ? `<p class="note__label">Stage ${pad(i + 1)}</p>${box("p", "note__year", "year", st.year, "Year")}`
           : `<p class="note__label"><span>Stage ${pad(i + 1)}</span>${st.year ? `<span>${esc(st.year)}</span>` : ""}${ageOf(st) ? `<span>Age ${esc(ageOf(st))}</span>` : ""}</p>`}
@@ -191,7 +173,7 @@
   const masthead = () => {
     const first = stages.find((s) => /\d{4}/.test(s.year || "")), last = [...stages].reverse().find((s) => /\d{4}/.test(s.year || ""));
     const span = first && last ? `${first.year.match(/\d{4}/)[0]}–${last.year.match(/\d{4}/)[0]}` : "New York";
-    return `<div class="masthead paper" style="${paper(901, "b", 2.6)}"><span class="pin"></span>
+    return `<div class="masthead paper"><span class="pin"></span>
         <small><span>Vol. I</span><span>New York</span><span>${esc(span)}</span></small>
         ${editing ? bField("h1", "masthead__title", "title", board.title, "The Journey") : `<h1 class="masthead__title">${esc(board.title || "The Journey")}</h1>`}
         ${editing ? bField("p", "masthead__deck", "deck", board.deck, "One line under the headline") : `<p class="masthead__deck">${esc(board.deck || "Follow the string. Scroll, or press the button.")}</p>`}
@@ -204,12 +186,10 @@
       </div>`;
   };
   const intro = () => `<section class="stop" data-stop="intro">
-      <div class="scrap" style="${place([44, -18, 50, 6], false)}">${drawn("cal", {}, 0)}</div>
       ${masthead()}
     </section>`;
   const outro = `<section class="stop" data-stop="outro">
-      <div class="scrap" style="${place([-14, 52, 50, -7], false)}">${drawn("ticket", {}, 8)}</div>
-      <div class="end paper" style="${paper(902, "trbl", 1.4)}"><span class="pin"></span>
+      <div class="end paper"><span class="pin"></span>
         <h2>to be continued&hellip;</h2>
         <a class="btn btn--sig" href="#join" data-join>Get the next chapter first</a>
       </div>

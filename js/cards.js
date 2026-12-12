@@ -1,6 +1,6 @@
 /* Postcards and tour tickets, shared by the home page and the merch page. */
 (function () {
-  const { esc, paper } = window.XH;
+  const { esc } = window.XH;
   const S = window.SITE || {};
   const phClass = ["", "ph--b", "ph--c"];
 
@@ -21,12 +21,12 @@
     return `
       <article class="pcard" data-id="${esc(item.id)}">
         <div class="pcard__in">
-          <div class="pcard__face pcard__front paper" style="${paper(i * 11 + 3, "", 0)}">
+          <div class="pcard__face pcard__front paper">
             ${front}
             <h3 class="pcard__title">${esc(item.title)}</h3>
             <span class="pcard__num" aria-hidden="true">${esc(item.number)}</span>
           </div>
-          <div class="pcard__face pcard__back paper" style="${paper(i * 11 + 4, "", 0)}">
+          <div class="pcard__face pcard__back paper">
             <p class="pcard__note">${esc(note)}</p>
             <div class="pcard__to">
               <span class="pcard__stamp" aria-hidden="true">NYC<br>${esc(item.number)}</span>
@@ -49,7 +49,7 @@
   window.XH.dateCard = function (show, i = 0) {
     const f = fmt(show.date);
     return `
-      <article class="ticket-stub paper" style="${paper(i * 13 + 40, "lr", 1.2)}">
+      <article class="ticket-stub paper">
         <div class="ticket-stub__date"><span>${esc(f.m)}</span><strong>${esc(f.day)}</strong><span>${esc(f.y || "")}</span></div>
         <div>
           <h3>${esc(show.city)}</h3>

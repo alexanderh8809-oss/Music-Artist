@@ -7,38 +7,7 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  // Torn paper edges: a ragged clip-path, the same every visit for the same piece
-  function rng(seed) {
-    return () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  function tear(seed, edges, amp = 1.6) {
-    const r = rng(seed * 7919 + 17), pts = [];
-    const side = (e, n, at) => {
-      let d = amp / 2;
-      for (let k = 0; k < n; k++) {
-        if (!edges.includes(e)) { pts.push(at(k / n, -6)); continue; }
-        d = Math.max(0, Math.min(amp * 1.6, d * 0.45 + r() * amp * (r() < 0.12 ? 2.4 : 1)));
-        pts.push(at(k / n, d));
-      }
-    };
-    side("t", 26, (s, d) => [s * 100, d]);
-    side("r", 34, (s, d) => [100 - d, s * 100]);
-    side("b", 26, (s, d) => [100 - s * 100, 100 - d]);
-    side("l", 34, (s, d) => [d, 100 - s * 100]);
-    return `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`).join(",")})`;
-  }
-  // the outline plus a coffee ring in a different spot on some pieces
-  const paper = (seed, edges, amp) => {
-    const r = rng(seed * 31 + 5);
-    const ring = r() < 0.45 ? `--stain-at:${Math.round(r() * 100)}% ${Math.round(r() * 100)}%;` : "--stain-size:0 0;";
-    return `--tear:${tear(seed, edges, amp)};${ring}`;
-  };
-  window.XH = { $, esc, rng, tear, paper };
+  window.XH = { $, esc };
 
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
   const page = location.pathname.replace(/^.*\//, "") || "index.html";
@@ -198,9 +167,8 @@
     d.className = "dialog";
     d.setAttribute("aria-labelledby", "join-title");
     d.innerHTML = `
-      <div class="dialog__card paper" style="${paper(77, "tb", 1.8)}">
-        <span class="label">Admit one</span>
-        <button class="dialog__close" type="button" aria-label="Close">&times;</button>
+      <div class="dialog__card paper">
+                <button class="dialog__close" type="button" aria-label="Close">&times;</button>
         <h2 id="join-title">Get the next postcard first.</h2>
         <p>New songs, postcard drops and shows near you. The first 1,000 on the list are <a href="fans.html">Founding Fans</a>, with early access for life.</p>
         ${formHTML("join-email")}
@@ -230,13 +198,11 @@
     const until = Number(store("xh_pop_until") || 0);
     if (Date.now() < until) return;
     pop = document.createElement("aside");
-    pop.className = "pop paper";
+    pop.className = "pop";
     pop.setAttribute("aria-label", "Join the mailing list");
-    pop.setAttribute("style", paper(81, "lr", 1.4));
     pop.innerHTML = `
       <button class="pop__close" type="button" aria-label="Close">&times;</button>
-      <span class="label">Admit one</span>
-      <h2>Get the next postcard first.</h2>
+            <h2>Get the next postcard first.</h2>
       <p>The first 1,000 are Founding Fans, for life.</p>
       ${formHTML("pop-email")}`;
     document.body.appendChild(pop);

@@ -1,7 +1,7 @@
 /* Floor 2: the postcard spinner rack. Drag, swipe, arrow keys or buttons
    turn it; the card facing you flips when tapped, the others spin round. */
 (function () {
-  const { $, esc, paper } = window.XH;
+  const { $, esc } = window.XH;
   const all = window.MERCH || [];
   const cards = all.filter((m) => !m.featured), set = all.find((m) => m.featured);
   const rack = $(".rack"), stage = $(".rack__stage"), spin = $(".rack__spin"), now = $(".rack__now");
@@ -78,7 +78,7 @@
     const S = window.SITE || {};
     const href = set.buy || `mailto:${S.contactEmail}?subject=${encodeURIComponent(`Order: ${set.title} ($${set.price})`)}&body=${encodeURIComponent("Shipping name and address:\n\n")}`;
     $(".sleeve-wrap").innerHTML = `
-      <article class="sleeve paper" style="${paper(91, "t", 2.2)}">
+      <article class="sleeve paper">
         <div>
           <span class="label">The full set</span>
           <h2>${esc(set.title)}</h2>
