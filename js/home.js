@@ -24,10 +24,12 @@
   else {
     const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     list.innerHTML = tiks.map((t) => `<li>
-      <div class="phone"><button class="phone__play" type="button" data-id="${t.id}" aria-label="Play ${esc(t.title)} here">
+      <div class="phone"><button class="phone__play" type="button" data-id="${t.id}" aria-label="Play ${esc(t.title)} (${esc(t.views)} views)">
         ${t.poster ? `<img class="phone__poster" src="${esc(t.poster)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-        <span class="phone__btn" aria-hidden="true">&#9654;</span></button></div>
-      <p class="tik__meta"><a class="tik__title" href="${esc(t.video)}" target="_blank" rel="noopener" data-track="tiktok_video">${esc(t.title)}</a><span class="tik__views">${esc(t.views)} views</span></p>
+        <span class="phone__btn" aria-hidden="true">&#9654;</span>
+        <span class="phone__rail" aria-hidden="true"><span><b>&#9654;</b>${esc(t.views)}</span><span><b>&#9825;</b></span><span><b>&#10150;</b></span></span>
+        <span class="phone__text" aria-hidden="true"><strong>@xanderhudsonnyc</strong><em>&#9835; ${esc(t.title)}</em></span>
+      </button></div>
     </li>`).join("");
     // Opened by a tap, so it plays with the sound on: once TikTok's player says
     // it's ready, tell it to unmute and play (TikTok's embed postMessage API).
