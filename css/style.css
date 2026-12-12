@@ -319,6 +319,7 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
   transform: translateY(calc(100% + 40px)) rotate(1.5deg); transition: transform .7s var(--ease);
 }
 .pop.is-in { transform: translateY(0) rotate(-1deg); }
+.pop.is-in.is-tucked { transform: translateY(calc(100% + 40px)) rotate(1.5deg); } /* out of the way while the footer is on screen */
 .pop > * { position: relative; z-index: 2; }
 .pop .label { color: #a3302a; }
 .pop h2 { font-size: 26px; margin: 6px 0 14px; }
@@ -356,7 +357,7 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: 1; margi
 }
 .dock__btn:hover, .dock__btn:focus-visible { color: var(--ink); background: var(--bone); border-color: var(--bone); }
 .dock__btn:hover span, .dock__btn:focus-visible span { opacity: 1; translate: 0 -50%; }
-@media (max-width: 560px) { .dock { display: none; } } /* on phones it covered the page; the links live in the footer */
+@media (max-width: 1199px) { .dock { display: none; } } /* below this it covers page text; the links live in the footer */
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

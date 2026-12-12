@@ -249,9 +249,15 @@
     void pop.offsetWidth; // lay it out off-screen first so it slides in
     pop.classList.add("is-in");
     window.XH.track("popup_shown");
+    const foot = $(".site-footer");
+    if (foot) new IntersectionObserver(([e]) => pop.classList.toggle("is-tucked", e.isIntersecting)).observe(foot);
   }
   if (!joined() && !editing) {
-    setTimeout(showPop, 8000); // 8 seconds in
+    // 8 seconds in, and only once they've scrolled past the first screen
+    setTimeout(function wait() {
+      if (scrollY > innerHeight) return showPop();
+      addEventListener("scroll", wait, { once: true, passive: true });
+    }, 8000);
   }
 
   /* ---------- Phones: the floors fold into one button ---------- */

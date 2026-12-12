@@ -90,7 +90,10 @@
   .stage__bio p:not(.label) { font-size: 15px; }
   .stage__bio .btn { width: 100%; }
   .stage__cue { display: none; }
+  .stage { height: 125vh; } /* a shorter zoom so phones reach the music sooner */
 }
+/* short laptop screens: the mini TikTok ran into the bio, which already shows the views */
+@media (min-width: 961px) and (max-height: 760px) { .mini { display: none; } }
 @media (max-width: 560px) {
   /* small phones: drop the record and the mini TikTok so the photo stands alone */
   .stage__record, .mini { display: none; }
