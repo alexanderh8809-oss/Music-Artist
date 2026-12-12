@@ -5,7 +5,7 @@ A fast, mobile-first artist site. Plain HTML/CSS/JS, no build step.
 - **index.html**: link-in-bio home (mailing list, Spotify, TikTok), shows & merch by continent, the first postcards, the bio
 - **journey.html**: life in music, stage by stage
 - **merch.html**: postcards and prices
-- **fans.html**: Founding Fans, the register of the first 1,000 on the mailing list
+- **fans.html**: Founding Fans: the first 1,000 on the mailing list, share links, the demo fans break open, and the wall of names
 - **contact.html**: Industry, a contact form for labels, booking, management, publishing, brands and press
 
 ## Editing (no code needed)
