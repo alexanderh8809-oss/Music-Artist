@@ -254,8 +254,9 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .pop > * { position: relative; z-index: 2; }
 .pop .label { color: #a3302a; }
 .pop h2 { font-size: 30px; margin: 0 0 14px; }
-.pop .field { flex-direction: row; gap: 8px; }
-.pop .field input { flex: 1; min-width: 0; min-height: 48px; }
+.pop .field { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.pop .field input { flex: 1 1 100%; min-width: 0; min-height: 48px; }
+.pop .field input[type=email] { flex-basis: 0; }
 .pop .btn--hit { min-height: 48px; padding: 0 18px; font-size: 15px; }
 .pop .form-msg { margin-top: 8px; min-height: 0; }
 .pop .form-msg .scrap { color: var(--verdigris-deep); }

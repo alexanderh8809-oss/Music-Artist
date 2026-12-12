@@ -117,7 +117,7 @@
       return;
     }
     msg.innerHTML = `<b>${res.already ? "You're already" : "You're"} Founding Fan No.&nbsp;${pad(fan)}.</b> Early access, for life.`;
-    if (!res.key) { onDone && onDone(); return; }
+    if (!res.key || res.named) { onDone && onDone(); return; }
     store("xh_fan_key", res.key);
     const sign = document.createElement("form");
     sign.className = "field sign";
@@ -144,18 +144,19 @@
 
   // one form, used by the dialog, the pop-up and the Founding Fans page
   function wireForm(root, how, onDone) {
-    const form = $("form", root), msg = $(".form-msg", root), input = $("input", root), btn = $("button[type=submit]", root);
+    const form = $("form", root), msg = $(".form-msg", root), btn = $("button[type=submit]", root);
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = input.value.trim();
+      const email = form.elements.email.value.trim(), name = form.elements.fan_name.value.trim();
       msg.className = "form-msg";
+      if (!name) { msg.textContent = "Add your name. It goes on the fan wall."; msg.classList.add("err"); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "That email doesn't look right."; msg.classList.add("err"); return; }
       if (!API) { // until the Google Sheet is connected
-        location.href = `mailto:${S.contactEmail}?subject=${encodeURIComponent("Add me to the mailing list")}&body=${encodeURIComponent(email)}`;
+        location.href = `mailto:${S.contactEmail}?subject=${encodeURIComponent("Add me to the mailing list")}&body=${encodeURIComponent(name + "\n" + email)}`;
         return;
       }
       btn.disabled = true; msg.textContent = "Adding you…";
-      send({ type: "signup", email, how, ref: store("xh_ref") || "" }).then((res) => {
+      send({ type: "signup", email, name, how, ref: store("xh_ref") || "" }).then((res) => {
         if (res.ok === false) throw 0;
         store("xh_joined", "1");
         form.hidden = true;
@@ -187,6 +188,8 @@
   };
   const formHTML = (id) => `
     <form class="field" novalidate>
+      <label class="visually-hidden" for="${id}-name">Your name</label>
+      <input id="${id}-name" name="fan_name" maxlength="24" autocomplete="given-name" placeholder="Your name (goes on the fan wall)" required>
       <label class="visually-hidden" for="${id}">Email address</label>
       <input id="${id}" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required>
       <button class="btn btn--hit" type="submit">Join the list</button>

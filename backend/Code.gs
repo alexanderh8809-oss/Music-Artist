@@ -84,15 +84,16 @@ function addSubscriber(ss, b) {
   // numbered in the order they joined; under the lock, so no two people get the same number
   const fan = sh.getLastRow(), founding = fan <= FOUNDING;
   const key = Utilities.getUuid().replace(/-/g, "");
-  const ref = referrer(sh, b.ref, b.visitor);
+  const ref = referrer(sh, b.ref, b.visitor), name = cleanName(b.name);
+  // the name they typed goes straight onto the wall; type No in "Show on wall" to hide it
   sh.appendRow([new Date(), email, clip(b.source, 40), clip(b.page, 80), clip(b.visitor, 40), clip(b.how, 20),
-    fan, founding ? "Yes" : "No", "", "", key, ref || ""]);
+    fan, founding ? "Yes" : "No", name, name ? "Yes" : "", key, ref || ""]);
   if (ref) { ss.getSheetByName(SHARES).appendRow([new Date(), ref, clip(b.visitor, 40), "join"]); CacheService.getScriptCache().remove("wall"); }
   if (founding) CacheService.getScriptCache().remove("wall");
   // the signup also counts as an event, so the dashboard can see where it happened
   const ev = ss.getSheetByName(EVENTS);
   ev.appendRow(eventRow({ event: "join_list", visitor: b.visitor, session: b.session, page: b.page, source: b.source, detail: b.how }));
-  return { ok: true, fan, founding, key: founding ? key : "" };
+  return { ok: true, fan, founding, key: founding ? key : "", named: !!name };
 }
 
 /* The fan # a share link credits, or 0: it must be a real fan, and not the fan's own browser. */
@@ -119,8 +120,10 @@ function addRef(ss, b) {
 
 /* A Founding Fan puts a name in the register. The key came back with their signup,
    so only the browser that joined can name that line. */
+const cleanName = (v) => clip(v, 40).replace(/[^\p{L}\p{N} @._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
+
 function signWall(ss, b) {
-  const name = clip(b.name, 40).replace(/[^\p{L}\p{N} @._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
+  const name = cleanName(b.name);
   const key = clip(b.key, 40);
   if (!name || !/^[0-9a-f]{32}$/.test(key)) return { ok: false };
   const sh = ss.getSheetByName(SUBS);
