@@ -16,14 +16,14 @@ window.SITE = {
   // Instagram: e.g. "https://www.instagram.com/yourname"
   links: {
     spotify: "",
-    tiktok: "https://www.tiktok.com/@alexander.hudson46",
+    tiktok: "https://www.tiktok.com/@xanderhudsonnyc",
     instagram: "",
     youtube: ""
   },
 
   // The TikTok shown on the home page. Update the numbers whenever you like.
   featured: {
-    video: "https://www.tiktok.com/@alexander.hudson46/video/7652202639958052126",
+    video: "https://www.tiktok.com/@xanderhudsonnyc/video/7652202639958052126",
     poster: "images/tiktok-delilah.jpg",
     title: "Hey There Delilah",
     caption: "song sounds like leaving home after graduation",
