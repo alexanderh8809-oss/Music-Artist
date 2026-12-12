@@ -168,9 +168,11 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .directory a { display: flex; gap: 12px; text-decoration: none; font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 16px; color: var(--bone-dim); }
 .directory a b { display: none; } /* the old floor numbers */
 .directory a:hover { color: var(--bone); }
-.socials { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 0; }
-.socials a { font-family: var(--f-label); font-stretch: 62%; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; font-size: 16px; color: var(--bone-dim); }
-.socials a:hover { color: var(--bone); }
+/* follow buttons: one square icon per platform, across the bottom */
+.follow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding-top: 28px; border-top: 1px solid rgba(242,236,226,.12); }
+.follow__btn { display: grid; place-items: center; width: 52px; height: 52px; color: var(--bone); border: 1.5px solid rgba(242,236,226,.3); transition: background-color .2s, color .2s, border-color .2s; }
+.follow__btn svg { width: 22px; height: 22px; }
+.follow__btn:hover, .follow__btn:focus-visible { background: var(--bone); color: var(--ink); border-color: var(--bone); }
 .site-footer small { grid-column: 1 / -1; font-size: 13px; }
 
 /* ---------- Placeholder photo (until real photos are added) ---------- */
