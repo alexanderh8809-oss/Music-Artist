@@ -71,6 +71,8 @@
 .glance__list dt { color: var(--bone-dim); font-size: 15px; }
 .glance__list dd { margin: 0; text-align: right; font-family: var(--f-head); font-size: 18px; }
 .glance__list dd a { color: var(--bone); }
+.glance__head { margin: 0 0 10px; }
+.glance__bio { margin: 0 0 22px; font-size: 16px; line-height: 1.6; color: var(--bone-dim); max-width: 65ch; }
 .glance__direct { color: var(--bone-dim); font-size: 15px; margin: 0; }
 .glance__direct a { color: var(--bone); overflow-wrap: anywhere; }
 

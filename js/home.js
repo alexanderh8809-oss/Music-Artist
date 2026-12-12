@@ -1,4 +1,4 @@
-/* Lobby: the opening, the bio reveal,
+/* Lobby: the opening,
    song postcards and the subway line of shows. */
 (function () {
   const { $, esc, paper } = window.XH;
@@ -88,16 +88,6 @@
     js.src = "https://open.spotify.com/embed/iframe-api/v1";
     js.async = true;
     document.body.appendChild(js);
-  }
-
-  /* ---------- Bio: the lines arrive one after another ---------- */
-  const sheet = $(".reveal");
-  $(".sheet").style.cssText += paper(5, "tb", 1.6);
-  if (sheet && "IntersectionObserver" in window && !reduced) {
-    sheet.classList.add("reveal--armed");
-    new IntersectionObserver((entries, io) => {
-      if (entries[0].isIntersecting) { sheet.classList.add("in"); io.disconnect(); }
-    }, { threshold: 0.35 }).observe(sheet);
   }
 
   /* ---------- The fan wall: two belts drifting opposite ways (content/fanwall.js) ---------- */

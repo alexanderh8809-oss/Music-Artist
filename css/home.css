@@ -106,26 +106,6 @@
   .disc { animation: none; }
 }
 
-/* ---------- Bio: a lyric sheet ---------- */
-.bio { padding: 96px 0 72px; background: linear-gradient(180deg, var(--ink), #17181d); }
-.sheet {
-  --bg: linear-gradient(100deg, transparent 48%, rgba(70,50,25,.07) 49.6%, rgba(255,250,235,.35) 50.4%, transparent 52%), #f2ebdc;
-  --u: 4px; --stain-size: 120px 120px; --stain-at: 92% 88%;
-  max-width: 760px; margin: 0 auto; padding: 30px clamp(22px, 5vw, 56px) 36px; color: #221e19; rotate: -.8deg;
-}
-.sheet > * { position: relative; z-index: 2; }
-.sheet::after { opacity: .45; }
-.sheet__head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #221e19; padding-bottom: 8px; margin-bottom: 18px; }
-.sheet .label { color: var(--verdigris-deep); }
-.sheet__take { color: #8a7f70 !important; }
-.sheet__text { margin: 0; font-family: var(--f-head); font-size: clamp(24px, 5vw, 38px); line-height: 1.32; letter-spacing: -.01em; }
-.sheet__text span + span::before { content: " "; }
-.sheet__sign { margin: 14px 0 0; text-align: right; color: #a3302a; font-size: 26px; }
-.bio__next { display: flex; width: fit-content; margin: 40px auto 0; color: var(--verdigris); }
-.reveal--armed .sheet__text span { opacity: 0; transition: opacity 1.1s var(--ease); }
-.reveal--armed .sheet__text span:nth-child(2) { transition-delay: .45s; }
-.reveal--armed .sheet__text span:nth-child(3) { transition-delay: .9s; }
-.reveal--armed.in .sheet__text span { opacity: 1; }
 
 /* ---------- Song postcards ---------- */
 .songs { padding: 72px 0 64px; }
