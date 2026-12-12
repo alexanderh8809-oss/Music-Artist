@@ -1,7 +1,7 @@
 /* ============================================================
    XANDER HUDSON - website backend (Google Apps Script)
 
-   Lives inside a Google Sheet. It does four jobs:
+   Lives inside a Google Sheet. It does five jobs:
    1. Saves every mailing-list email to the "Subscribers" tab and
       numbers it. The first 1,000 are Founding Fans, for life.
    2. Saves every visit and click to the "Events" tab.
@@ -10,15 +10,18 @@
    4. Sends the private dashboard (admin.html) its numbers,
       but only when the request carries your admin key. The
       Founding Fans register (names only, never emails) is public.
+   5. Counts who fans' share links bring in ("Shares" tab).
 
    Setup steps are in backend/SETUP.md.
    ============================================================ */
 
 const TZ = "America/New_York";
-const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries";
+const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares";
 const FOUNDING = 1000; // the first this-many signups are Founding Fans, for life
 // Fan # and Founding never change once written. "Show on wall": type No to hide a name from the register.
-const SUB_HEAD = ["Time", "Email", "Source", "Page", "Visitor", "How", "Fan #", "Founding", "Wall name", "Show on wall", "Key"];
+const SUB_HEAD = ["Time", "Email", "Source", "Page", "Visitor", "How", "Fan #", "Founding", "Wall name", "Show on wall", "Key", "Ref"];
+// One row per new person a fan's share link brought: "listen" (opened it) or "join" (joined the list).
+const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind"];
 const INQ_HEAD = ["Time", "Name", "Company", "Role", "Email", "Phone", "About", "Message", "Page", "Source", "Visitor"];
 const EV_HEAD = ["Time", "Visitor", "Session", "Event", "Page", "Source", "Referrer", "Detail", "Device", "Timezone", "Language", "Screen"];
 
@@ -26,7 +29,7 @@ const EV_HEAD = ["Time", "Visitor", "Session", "Event", "Page", "Source", "Refer
    It makes the tabs and your admin key, and numbers anyone who joined before fan numbers existed. */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD]].forEach(([name, head]) => {
+  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD]].forEach(([name, head]) => {
     const sh = ss.getSheetByName(name) || ss.insertSheet(name);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
     sh.setFrozenRows(1);
@@ -54,6 +57,7 @@ function doPost(e) {
     if (body.type === "signup") return json(addSubscriber(ss, body));
     if (body.type === "wall") return json(signWall(ss, body));
     if (body.type === "inquiry") return json(addInquiry(ss, body));
+    if (body.type === "ref") return json(addRef(ss, body));
     if (body.type === "events" && Array.isArray(body.events)) {
       const rows = body.events.slice(0, 50).map(eventRow);
       if (rows.length) {
@@ -80,13 +84,37 @@ function addSubscriber(ss, b) {
   // numbered in the order they joined; under the lock, so no two people get the same number
   const fan = sh.getLastRow(), founding = fan <= FOUNDING;
   const key = Utilities.getUuid().replace(/-/g, "");
+  const ref = referrer(sh, b.ref, b.visitor);
   sh.appendRow([new Date(), email, clip(b.source, 40), clip(b.page, 80), clip(b.visitor, 40), clip(b.how, 20),
-    fan, founding ? "Yes" : "No", "", "", key]);
+    fan, founding ? "Yes" : "No", "", "", key, ref || ""]);
+  if (ref) { ss.getSheetByName(SHARES).appendRow([new Date(), ref, clip(b.visitor, 40), "join"]); CacheService.getScriptCache().remove("wall"); }
   if (founding) CacheService.getScriptCache().remove("wall");
   // the signup also counts as an event, so the dashboard can see where it happened
   const ev = ss.getSheetByName(EVENTS);
   ev.appendRow(eventRow({ event: "join_list", visitor: b.visitor, session: b.session, page: b.page, source: b.source, detail: b.how }));
   return { ok: true, fan, founding, key: founding ? key : "" };
+}
+
+/* The fan # a share link credits, or 0: it must be a real fan, and not the fan's own browser. */
+function referrer(subs, ref, visitor) {
+  const fan = Number(ref);
+  if (!Number.isInteger(fan) || fan < 1 || fan > subs.getLastRow() - 1) return 0;
+  return String(subs.getRange(fan + 1, 5).getValue()) === String(visitor) ? 0 : fan;
+}
+
+/* Someone opened a fan's share link. It counts once per browser, and only for a browser
+   the site has never seen before, so reopening your own link doesn't add up.
+   shortcut: a private window looks like a new browser; the "join" count is the one that can't be faked cheaply. */
+function addRef(ss, b) {
+  const visitor = clip(b.visitor, 40);
+  if (!/^[a-z0-9]{6,20}$/.test(visitor)) return { ok: false };
+  const fan = referrer(ss.getSheetByName(SUBS), b.ref, visitor);
+  if (!fan) return { ok: false };
+  const seen = (name, col) => ss.getSheetByName(name).getRange(col + ":" + col).createTextFinder(visitor).matchEntireCell(true).findNext();
+  if (seen(EVENTS, "B") || seen(SHARES, "C")) return { ok: false, error: "seen" };
+  ss.getSheetByName(SHARES).appendRow([new Date(), fan, visitor, "listen"]);
+  CacheService.getScriptCache().remove("wall");
+  return { ok: true };
 }
 
 /* A Founding Fan puts a name in the register. The key came back with their signup,
@@ -125,14 +153,21 @@ function addInquiry(ss, b) {
   return { ok: true };
 }
 
-/* The Founding Fans register: line numbers and names only, never emails. Cached for two minutes. */
+/* The Founding Fans register: line numbers and names only, never emails.
+   Also each fan's share counts ({ "42": [listeners, joins] }). Cached for two minutes. */
 function wall() {
   const cache = CacheService.getScriptCache(), hit = cache.get("wall");
   if (hit) return JSON.parse(hit);
-  const rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUBS).getDataRange().getValues().slice(1);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const rows = ss.getSheetByName(SUBS).getDataRange().getValues().slice(1);
+  const shareSheet = ss.getSheetByName(SHARES);
+  const shareRows = shareSheet ? shareSheet.getDataRange().getValues().slice(1) : [];
+  const shares = {};
+  shareRows.forEach((r) => { const s = (shares[r[1]] = shares[r[1]] || [0, 0]); s[r[3] === "join" ? 1 : 0]++; });
   const out = {
     ok: true, limit: FOUNDING, taken: Math.min(rows.length, FOUNDING),
-    names: rows.filter((r) => r[7] === "Yes" && r[8] && String(r[9]).toLowerCase() !== "no").map((r) => ({ n: Number(r[6]), name: String(r[8]) }))
+    names: rows.filter((r) => r[7] === "Yes" && r[8] && String(r[9]).toLowerCase() !== "no").map((r) => ({ n: Number(r[6]), name: String(r[8]) })),
+    shares
   };
   cache.put("wall", JSON.stringify(out), 120);
   return out;

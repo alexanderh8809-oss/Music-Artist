@@ -50,3 +50,22 @@
   .register__head, .register__lines li { grid-template-columns: 60px 1fr; }
   .register__lines { background-position: -12px 0; }
 }
+
+/* share the music: the fan's own link and the ranks it earns */
+.share { --bg: var(--bone); padding: 30px 26px 26px; color: var(--ink); scroll-margin-top: calc(var(--header-h) + 24px); }
+.share h2 { font-size: clamp(30px, 6vw, 40px); }
+.share__how { margin: 8px 0 18px; padding-bottom: 16px; border-bottom: 1.5px dashed #c9bea9; color: #4a4339; font-size: 15px; }
+.share__count { margin: 0 0 10px; font-size: 15px; color: #3a342c; }
+.share__locked { margin: 0; font-size: 15px; color: #4a4339; }
+@media (min-width: 900px) { .register { grid-column: 2; grid-row: 1 / span 2; } }
+
+/* Inner Circle on the register lines */
+.register__lines .rank { margin-left: 10px; vertical-align: middle; font-family: var(--f-label); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: var(--verdigris-deep); border: 1.5px solid currentColor; padding: 1px 6px; }
+.register__lines .is-circle { background: rgba(43,184,163,.18); }
+.register__lines .is-circle .rank { color: var(--verdigris-deep); }
+
+/* the back wall: fans' names signed faintly behind everything (js/fans.js) */
+.fans-page { position: relative; overflow: hidden; }
+.fans-page > :not(.backwall) { position: relative; z-index: 1; }
+.backwall { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.backwall span { position: absolute; white-space: nowrap; font-family: var(--f-scrap); color: var(--bone); opacity: .14; }

@@ -40,12 +40,25 @@
     if (source !== "internal") sessionStorage.setItem("xh_src", source);
   } catch { source = visitSource(); }
   const rid = () => Math.random().toString(36).slice(2, 12);
+  const fresh = !store("xh_vid"); // first time this browser has been here
   const visitor = store("xh_vid") || (store("xh_vid", rid()), store("xh_vid") || rid());
   let session;
   try { session = sessionStorage.getItem("xh_sid") || (sessionStorage.setItem("xh_sid", rid()), sessionStorage.getItem("xh_sid")); } catch { session = rid(); }
   const refHost = (() => { try { const h = new URL(document.referrer).hostname.replace(/^www\./, ""); return h === location.hostname ? "" : h; } catch { return ""; } })();
   const device = matchMedia("(pointer: coarse)").matches ? (Math.min(screen.width, screen.height) >= 700 ? "tablet" : "phone") : "computer";
   const base = { visitor, session, page, source, referrer: refHost, device, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "", lang: navigator.language || "", screen: `${screen.width}x${screen.height}` };
+
+  /* ---------- Fan share links: ?ref=42 credits Fan No. 042 ----------
+     A new browser counts as a listener for them; if it later joins the list, it counts as a join.
+     The first fan whose link brought this browser keeps the credit. */
+  const refParam = (new URLSearchParams(location.search).get("ref") || "").replace(/\D/g, "").slice(0, 7);
+  if (refParam && !store("xh_ref")) store("xh_ref", refParam);
+  if (refParam && fresh && API) {
+    const body = JSON.stringify({ type: "ref", ref: refParam, visitor });
+    if (!(navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], { type: "text/plain" })))) {
+      fetch(API, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body }).catch(() => {});
+    }
+  }
 
   /* ---------- Analytics: batched, sent with sendBeacon so it never slows the page ---------- */
   const queue = [];
@@ -142,7 +155,7 @@
         return;
       }
       btn.disabled = true; msg.textContent = "Adding you…";
-      send({ type: "signup", email, how }).then((res) => {
+      send({ type: "signup", email, how, ref: store("xh_ref") || "" }).then((res) => {
         if (res.ok === false) throw 0;
         store("xh_joined", "1");
         form.hidden = true;
@@ -154,6 +167,24 @@
     });
   }
   window.XH.wireForm = wireForm;
+
+  // The register and share counts, fetched once per page (again = fetch again)
+  let wallP = null;
+  window.XH.wall = (again) => {
+    if (!API) return Promise.resolve(null);
+    if (again || !wallP) wallP = fetch(`${API}?wall=1&t=${Date.now()}`).then((r) => r.json()).catch(() => null);
+    return wallP;
+  };
+  // This fan's own link, and a share button: the phone's share sheet, or copy on computers
+  window.XH.shareLink = (fan) => new URL(`./?utm_source=fan&ref=${fan}`, location.href).href;
+  window.XH.share = (url, btn, text) => {
+    window.XH.track("share_click", page);
+    if (navigator.share) return navigator.share({ title: "Xander Hudson", text, url }).catch(() => {});
+    const was = btn.textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(() => { btn.textContent = "Link copied"; }, () => { prompt("Copy your link:", url); })
+      .finally(() => setTimeout(() => (btn.textContent = was), 2200));
+  };
   const formHTML = (id) => `
     <form class="field" novalidate>
       <label class="visually-hidden" for="${id}">Email address</label>

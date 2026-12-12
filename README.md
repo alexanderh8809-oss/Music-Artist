@@ -53,6 +53,16 @@ The first **1,000** people to join the mailing list are Founding Fans, for life.
 - **To hide a name:** type **No** in that fan's **Show on wall** cell. It disappears from the register within two minutes.
 - **What they get** is listed on the pass in `fans.html` (search for "What Founding Fans get"). Change those lines to match what you'll really do for them.
 
+## Share links and the Inner Circle
+
+Every fan on the list gets their own share link on `fans.html` (`yoursite/?utm_source=fan&ref=42`). When **5 friends join the list** through it, that fan is in the **Inner Circle** (shown on their line in the register). Change the promise in `fans.html`; the 5 is `CIRCLE` in `js/fans.js`.
+
+- Each new person counts once, for the first fan whose link brought them. Every one is a row in the Sheet's **Shares** tab: *listen* (opened the link in a new browser) or *join* (joined the list). Only joins count toward the Inner Circle.
+
+## The back wall
+
+Behind the Founding Fans page, every name fans signed in the register is written small and faint in handwriting. It fills itself from the register; hiding a name there (type **No** in **Show on wall**) also takes it off the wall.
+
 ## Industry contact
 
 Messages sent from `contact.html` are saved to the Sheet's **Inquiries** tab and emailed to the Google account that owns the Sheet, with Reply set to the sender. They also show on your dashboard. To send them to another address, add a Script Property named `NOTIFY_EMAIL` in Apps Script (⚙ Project Settings → Script Properties). The "Prefer email?" address on the page is `industryEmail` in `content/config.js` (blank uses `contactEmail`). If the Sheet can't take a message, the sender's email app opens with it already written.

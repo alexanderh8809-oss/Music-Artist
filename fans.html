@@ -35,7 +35,9 @@
     </nav>
   </header>
 
-  <main>
+  <main class="fans-page">
+    <!-- The back wall: every name in the register, written small behind the page (js/fans.js) -->
+    <div class="backwall" aria-hidden="true"></div>
     <section class="wrap fans-head">
       <h1>Founding Fans</h1>
       <p>The first 1,000 people on the mailing list. Your number is yours for life, and so is the early access.</p>
@@ -61,6 +63,21 @@
           </form>
           <div class="form-msg" role="status" aria-live="polite"></div>
         </div>
+      </section>
+
+      <!-- Share the music: each fan's own link. 5 friends who join the list = the Inner Circle.
+           Edit the promise to match what you'll really do for them (the 5 lives in js/fans.js). -->
+      <section class="share paper" id="share" aria-labelledby="share-title">
+        <h2 id="share-title">Share the music</h2>
+        <p class="share__how">Send your link to friends. When 5 of them join the list, you're in the <b>Inner Circle</b> and hear demos before anyone else.</p>
+        <div class="share__mine" hidden>
+          <p class="share__count" aria-live="polite"></p>
+          <div class="field">
+            <input class="share__url" readonly aria-label="Your share link">
+            <button class="btn btn--sig share__btn" type="button">Share your link</button>
+          </div>
+        </div>
+        <p class="share__locked">Claim a number above and you get your own link.</p>
       </section>
 
       <!-- The register: one numbered line per Founding Fan, in the order they joined -->
