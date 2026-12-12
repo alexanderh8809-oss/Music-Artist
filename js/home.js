@@ -31,6 +31,9 @@
         <span class="phone__text" aria-hidden="true"><strong>@xanderhudsonnyc</strong><em>&#9835; ${esc(t.title)}</em></span>
       </button></div>
     </li>`).join("");
+    // start centred on the middle video, so the row peeks out on both sides
+    const mid = list.children[Math.floor(tiks.length / 2)];
+    list.scrollLeft = mid.offsetLeft - (list.clientWidth - mid.offsetWidth) / 2;
     // Opened by a tap, so it plays with the sound on: once TikTok's player says
     // it's ready, tell it to unmute and play (TikTok's embed postMessage API).
     const tell = (f, type) => f.contentWindow && f.contentWindow.postMessage({ type, value: null, "x-tiktok-player": true }, "*");
