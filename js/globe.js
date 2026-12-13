@@ -47,6 +47,62 @@
     "Australia/Sydney": [-33.9, 151.2], "Australia/Melbourne": [-37.8, 145], "Australia/Hobart": [-42.9, 147.3], "Pacific/Auckland": [-36.8, 174.8],
     "Pacific/Fiji": [-18.1, 178.4], "Pacific/Guam": [13.5, 144.8]
   };
+  // Where people actually live in the bigger timezones: [region, [[lat, lon, people in millions], ...]].
+  // A timezone's listeners are shared out over its cities by population, so lights land on real cities, not one spot.
+  const C = {
+    "America/New_York": ["US East", [[40.7,-74,19.5],[25.8,-80.2,6.1],[33.75,-84.4,6.2],[38.9,-77,6.3],[39.95,-75.2,6.2],[42.36,-71.06,4.9],[42.33,-83.05,4.3],[27.95,-82.46,3.3],[28.54,-81.38,2.8],[35.23,-80.84,2.7],[39.29,-76.61,2.8],[40.44,-80,2.4],[39.1,-84.5,2.3],[41.5,-81.7,2.1],[39.96,-83,2.1],[39.77,-86.16,2.1],[35.78,-78.64,1.5],[30.33,-81.66,1.7],[37.54,-77.44,1.3],[42.89,-78.88,1.2],[38.25,-85.76,1.3],[41.76,-72.68,1.2],[41.82,-71.41,1.7]]],
+    "America/Chicago": ["US Central", [[41.88,-87.63,9.4],[32.78,-96.8,7.9],[29.76,-95.37,7.3],[29.42,-98.49,2.6],[30.27,-97.74,2.4],[44.98,-93.27,3.7],[38.63,-90.2,2.8],[39.1,-94.58,2.2],[36.16,-86.78,2],[43.04,-87.91,1.6],[35.47,-97.52,1.4],[35.15,-90.05,1.3],[29.95,-90.07,1.3],[33.52,-86.8,1.1],[41.26,-95.94,1],[36.15,-95.99,1]]],
+    "America/Denver": ["US Mountain", [[39.74,-104.99,3],[40.76,-111.89,1.3],[35.08,-106.65,0.9],[38.83,-104.82,0.75],[43.62,-116.2,0.8],[31.76,-106.49,0.87],[40.23,-111.66,0.7]]],
+    "America/Phoenix": ["Arizona", [[33.45,-112.07,5],[32.22,-110.97,1.05]]],
+    "America/Los_Angeles": ["US West", [[34.05,-118.24,13],[37.77,-122.42,4.7],[37.34,-121.89,2],[47.61,-122.33,4.1],[32.72,-117.16,3.3],[34.06,-117.3,4.6],[45.52,-122.68,2.5],[38.58,-121.49,2.4],[36.17,-115.14,2.3],[36.74,-119.79,1],[47.66,-117.43,0.6]]],
+    "America/Toronto": ["Canada East", [[43.65,-79.38,6.7],[45.5,-73.57,4.3],[45.42,-75.7,1.5],[46.81,-71.21,0.8],[43.26,-79.87,0.8]]],
+    "America/Vancouver": ["Canada West", [[49.28,-123.12,2.6],[48.43,-123.37,0.4]]],
+    "America/Edmonton": ["Alberta", [[51.05,-114.07,1.6],[53.55,-113.49,1.4]]],
+    "America/Mexico_City": ["Mexico", [[19.43,-99.13,21.8],[20.67,-103.35,5.3],[19.04,-98.2,3.2],[19.29,-99.66,2.4],[21.12,-101.68,1.9],[20.59,-100.39,1.6]]],
+    "America/Sao_Paulo": ["Brazil", [[-23.55,-46.63,22],[-22.91,-43.17,13.5],[-19.92,-43.94,6],[-15.79,-47.88,4.8],[-30.03,-51.23,4.4],[-25.43,-49.27,3.7],[-16.68,-49.25,2.6],[-22.91,-47.06,3.3]]],
+    "America/Argentina/Buenos_Aires": ["Argentina", [[-34.6,-58.38,15.5],[-31.42,-64.18,1.6],[-32.95,-60.65,1.4],[-32.89,-68.84,1.1]]],
+    "America/Bogota": ["Colombia", [[4.71,-74.07,11],[6.24,-75.58,4],[3.45,-76.53,2.8],[10.96,-74.8,2.3]]],
+    "America/Lima": ["Peru", [[-12.05,-77.04,11],[-16.4,-71.54,1.1],[-8.11,-79.03,1]]],
+    "Europe/London": ["UK", [[51.5,-0.13,14.3],[53.48,-2.24,2.9],[52.49,-1.89,2.9],[55.86,-4.25,1.8],[53.8,-1.55,1.9],[53.41,-2.98,1.4],[54.98,-1.61,1.1],[51.45,-2.59,1],[55.95,-3.19,0.9],[54.6,-5.93,0.7]]],
+    "Europe/Paris": ["France", [[48.86,2.35,12.3],[45.76,4.84,2.3],[43.3,5.37,1.9],[43.6,1.44,1.4],[50.63,3.06,1.2],[44.84,-0.58,1.3],[43.7,7.27,1],[47.22,-1.55,1]]],
+    "Europe/Berlin": ["Germany", [[52.52,13.4,6.1],[51.46,7.01,5.1],[53.55,9.99,3.4],[48.14,11.58,2.9],[50.11,8.68,2.7],[50.94,6.96,3.1],[48.78,9.18,2.7],[51.23,6.78,1.5],[51.34,12.37,1],[51.05,13.74,0.8],[52.37,9.73,1.1],[49.45,11.08,1.3]]],
+    "Europe/Madrid": ["Spain", [[40.42,-3.7,6.8],[41.39,2.17,5.6],[39.47,-0.38,1.6],[37.39,-5.98,1.5],[43.26,-2.93,1],[36.72,-4.42,1]]],
+    "Europe/Rome": ["Italy", [[41.9,12.5,4.3],[45.46,9.19,4.3],[40.85,14.27,3.1],[45.07,7.69,1.7],[38.12,13.36,1],[44.49,11.34,1],[43.77,11.26,1]]],
+    "Europe/Amsterdam": ["Netherlands", [[52.37,4.9,2.5],[51.92,4.48,1.8],[52.07,4.3,1],[52.09,5.12,0.9],[51.44,5.48,0.8]]],
+    "Europe/Warsaw": ["Poland", [[52.23,21.01,3.1],[50.06,19.94,1.5],[50.26,19.02,2.2],[54.35,18.65,1.1],[51.11,17.04,1.2],[52.41,16.93,1]]],
+    "Europe/Kyiv": ["Ukraine", [[50.45,30.52,3.5],[49.99,36.23,1.4],[46.48,30.72,1],[48.46,35.05,1],[49.84,24.03,0.7]]],
+    "Europe/Istanbul": ["Turkey", [[41.01,28.98,15.6],[39.93,32.86,5.7],[38.42,27.14,4.4],[40.19,29.06,3.1],[36.9,30.7,2.6],[37,35.32,2.2]]],
+    "Europe/Moscow": ["Russia (Moscow time)", [[55.76,37.62,17],[59.94,30.32,5.6],[56.33,44,1.2],[55.79,49.12,1.3],[47.24,39.71,1.1],[51.67,39.18,1]]],
+    "Africa/Lagos": ["Nigeria", [[6.52,3.38,15.4],[12,8.52,4.3],[7.38,3.95,3.6],[9.08,7.4,3.8],[4.82,7.03,3.3]]],
+    "Africa/Johannesburg": ["South Africa", [[-26.2,28.05,10],[-33.92,18.42,4.8],[-29.86,31.03,3.2],[-33.96,25.6,1.2]]],
+    "Africa/Cairo": ["Egypt", [[30.04,31.24,22],[31.2,29.92,5.5]]],
+    "Asia/Karachi": ["Pakistan", [[24.86,67,17],[31.55,74.34,13.5],[31.42,73.08,3.6],[33.68,73.05,2.3],[33.6,73.04,2.3],[34.01,71.58,2.3]]],
+    "Asia/Kolkata": ["India", [[28.61,77.21,32],[19.08,72.88,21],[22.57,88.36,15],[12.97,77.59,13],[13.08,80.27,11.5],[17.39,78.49,10.5],[23.02,72.57,8.5],[18.52,73.86,7],[21.17,72.83,7],[26.85,80.95,3.9],[26.91,75.79,4],[25.59,85.14,2.5]]],
+    "Asia/Bangkok": ["Thailand", [[13.76,100.5,17],[18.79,98.98,1.2]]],
+    "Asia/Ho_Chi_Minh": ["Vietnam", [[10.82,106.63,9.3],[21.03,105.85,8.4],[16.05,108.2,1.2]]],
+    "Asia/Jakarta": ["Indonesia", [[-6.2,106.85,34],[-7.25,112.75,9.9],[-6.92,107.62,8.5],[3.6,98.67,4.7],[-6.97,110.42,3.2],[-2.98,104.76,2.6]]],
+    "Asia/Manila": ["Philippines", [[14.6,120.98,24],[10.32,123.89,3],[7.19,125.46,1.8]]],
+    "Asia/Shanghai": ["China", [[31.23,121.47,29],[39.9,116.4,21.8],[23.13,113.26,19],[22.54,114.06,17.6],[30.57,104.07,16],[29.56,106.55,17],[39.34,117.36,13.9],[30.59,114.31,12],[34.34,108.94,13],[30.27,120.16,12],[32.06,118.8,9.3],[41.8,123.43,9],[45.8,126.53,10],[36.07,120.38,10],[34.75,113.63,12.6],[25.04,102.71,8.5],[43.83,87.62,4]]],
+    "Asia/Seoul": ["South Korea", [[37.57,126.98,25.5],[35.18,129.08,3.4],[35.87,128.6,2.4],[35.16,126.85,1.5],[36.35,127.38,1.5]]],
+    "Asia/Tokyo": ["Japan", [[35.68,139.69,37],[34.69,135.5,19],[35.18,136.91,9.5],[33.59,130.4,5.5],[43.06,141.35,2.6],[38.27,140.87,2.3],[34.39,132.46,2]]],
+    "Australia/Sydney": ["Sydney & NSW", [[-33.87,151.21,5.3],[-32.93,151.78,0.5],[-35.28,149.13,0.47],[-34.42,150.89,0.3]]]
+  };
+  // older names for the same timezones
+  C["America/Buenos_Aires"] = C["America/Argentina/Buenos_Aires"]; C["Europe/Kiev"] = C["Europe/Kyiv"];
+  C["Asia/Calcutta"] = C["Asia/Kolkata"]; C["Asia/Saigon"] = C["Asia/Ho_Chi_Minh"];
+  C["America/Detroit"] = C["America/Indiana/Indianapolis"] = C["America/Kentucky/Louisville"] = C["America/New_York"];
+  C["America/Boise"] = C["America/Denver"];
+
+  // n listeners in a timezone -> whole listeners per city, biggest share first (largest-remainder rounding),
+  // so 1 listener is 1 light in the biggest city, and 50 spread out the way people actually live.
+  function spread(tz, n) {
+    if (!C[tz]) return TZ[tz] ? [{ lat: TZ[tz][0], lon: TZ[tz][1], n }] : [];
+    const cities = C[tz][1], total = cities.reduce((a, c) => a + c[2], 0);
+    const raw = cities.map((c) => (n * c[2]) / total), got = raw.map(Math.floor);
+    let left = n - got.reduce((a, b) => a + b, 0);
+    raw.map((r, i) => [r - got[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { got[i]++; left--; } });
+    return cities.map((c, i) => ({ lat: c[0], lon: c[1], n: got[i] })).filter((x) => x.n > 0);
+  }
   const D = Math.PI / 180;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = $("canvas", root), ctx = canvas.getContext("2d");
@@ -179,13 +235,18 @@
   requestAnimationFrame(frame);
 
   // the places, from the Sheet
-  function place(tz) { return tz.split("/").pop().replace(/_/g, " "); }
+  // the list under the open globe: listeners per region (a timezone's region, or its city)
+  const region = (tz) => (C[tz] ? C[tz][0] : tz.split("/").pop().replace(/_/g, " "));
   function show(data) {
-    const known = ((data && data.places) || []).filter((p) => TZ[p.tz]);
-    const max = Math.max(1, ...known.map((p) => p.n));
-    lights = known.map((p) => ({ lat: TZ[p.tz][0], lon: TZ[p.tz][1], w: Math.sqrt(p.n / max) }));
-    list.innerHTML = known.length
-      ? known.slice(0, 8).map((p) => `<li><span>${esc(place(p.tz))}</span><b>${p.n.toLocaleString()}</b></li>`).join("")
+    const known = ((data && data.places) || []).filter((p) => C[p.tz] || TZ[p.tz]);
+    const spots = known.flatMap((p) => spread(p.tz, p.n));
+    const max = Math.max(1, ...spots.map((x) => x.n));
+    lights = spots.map((x) => ({ lat: x.lat, lon: x.lon, w: Math.sqrt(x.n / max) }));
+    const by = {};
+    known.forEach((p) => (by[region(p.tz)] = (by[region(p.tz)] || 0) + p.n));
+    const rows = Object.keys(by).map((k) => [k, by[k]]).sort((a, b) => b[1] - a[1]);
+    list.innerHTML = rows.length
+      ? rows.slice(0, 8).map(([k, n]) => `<li><span>${esc(k)}</span><b>${n.toLocaleString()}</b></li>`).join("")
       : `<li class="globe__empty">Lights show up here as people start listening.</li>`;
     if (still) requestAnimationFrame(frame);
   }
