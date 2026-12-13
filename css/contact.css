@@ -76,7 +76,15 @@
    the exact same page design"). Invisible click spots sit on top, in %.
    ============================================================ */
 .office { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
-.epk { position: relative; max-width: 1000px; margin: 0 auto; }
+.epk { position: relative; max-width: 620px; width: 100%; margin: 0 auto; }
+/* EPK on the left, the message slip on the right (Xander, Dec 13 2026) */
+.epk-page { padding: 32px var(--gutter) 88px; }
+.epk-page .office { padding: 40px 0 0; }
+@media (min-width: 960px) {
+  .epk-page { display: grid; grid-template-columns: minmax(0, 620px) minmax(340px, 560px); justify-content: center; gap: 48px; align-items: start; }
+  .epk-page .office { padding: 0; position: sticky; top: calc(var(--header-h) + 24px); }
+  .epk-page .slip { max-width: none; }
+}
 .epk__art { width: 100%; height: auto; }
 .epk__hit {
   position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%);
