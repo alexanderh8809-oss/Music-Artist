@@ -81,7 +81,7 @@
 .epk-page { padding: 32px var(--gutter) 88px; }
 .epk-page .office { padding: 40px 0 0; }
 @media (min-width: 960px) {
-  .epk-page { display: grid; grid-template-columns: minmax(0, 620px) minmax(340px, 560px); justify-content: center; gap: 48px; align-items: start; }
+  .epk-page { display: grid; grid-template-columns: minmax(400px, 620px) minmax(320px, 520px); justify-content: center; gap: 48px; align-items: start; }
   .epk-page .office { padding: 0; position: sticky; top: calc(var(--header-h) + 24px); }
   .epk-page .slip { max-width: none; }
 }
@@ -101,7 +101,7 @@
 
 /* icons and contact lines: a copy of that bit of the design sits on top and grows under the cursor */
 .epk__grow {
-  background: url(../images/epk/epk.jpg) no-repeat;
+  background: url(../images/epk/epk.jpg?v=2) no-repeat;
   background-size: calc(100% * 100 / var(--w)) calc(100% * 100 / var(--h));
   background-position: calc(var(--x) / (100 - var(--w)) * 100%) calc(var(--y) / (100 - var(--h)) * 100%);
   border-radius: 6px; transition: transform .2s var(--ease), box-shadow .2s;
