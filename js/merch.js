@@ -4,7 +4,8 @@
 (function () {
   const { $, esc } = window.XH;
   const all = window.MERCH || [];
-  const cards = all.filter((m) => !m.featured), set = all.find((m) => m.featured);
+  const soon = !!window.MUSIC_SOON;
+  const cards = all.filter((m) => !m.featured), set = !soon && all.find((m) => m.featured);
   const rack = $(".rack"), stage = $(".rack__stage"), spin = $(".rack__spin"), now = $(".rack__now"), song = $(".song");
   const flat = matchMedia("(prefers-reduced-motion: reduce)").matches || !CSS.supports("transform-style", "preserve-3d");
 
@@ -142,13 +143,17 @@
           <span class="label">No. ${esc(m.number)} of ${pad(n)}</span>
           <h2>${esc(m.title)}</h2>
           ${m.audio ? `<div class="player"><button class="player__btn" type="button" aria-label="Pause"></button><span class="player__bar"><i></i></span><span class="player__t">0:00</span></div>`
-            : s ? "" : `<p class="mail__soon">The song is on its way. Join the list to hear it first.</p>`}
+            : s ? "" : soon ? `<p class="mail__tease">${esc(m.tease || "")}</p><p class="mail__soon"><b>Coming soon.</b> Sealed until release day. The list hears it before anyone else.</p>`
+            : `<p class="mail__soon">The song is on its way. Join the list to hear it first.</p>`}
           ${s ? `<iframe class="mail__spotify" src="https://open.spotify.com/embed/${s[1]}/${s[2]}" title="${esc(m.title)} on Spotify" height="80" allow="encrypted-media" loading="lazy"></iframe>` : ""}
           ${videoHTML(m)}
-          <div class="mail__buy">
+          ${soon ? `<div class="mail__buy">
+            <span>Get it the day it drops</span>
+            <a class="btn btn--hit btn--sm" href="#join" data-join>Hear it first</a>
+          </div>` : `<div class="mail__buy">
             <span>The postcard, $${Number(m.price).toFixed(0)}</span>
             <a class="btn btn--hit btn--sm" href="${esc(buyHref(m))}" data-track="buy_${esc(m.id)}"${m.buy ? ' target="_blank" rel="noopener"' : ""}>Buy it</a>
-          </div>
+          </div>`}
         </article>
       </div>`;
     const mail = $(".mail", song), phone = matchMedia("(max-width: 719px)").matches;
@@ -177,7 +182,12 @@
     if (phone) song.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  if (song) song.innerHTML = `<div class="song__empty"><p>Pick a postcard.</p><span>Spin the rack and tap the card at the front. It opens here, with the song.</span></div>`;
+  if (song) song.innerHTML = soon
+    ? `<div class="song__empty"><p>Seven songs. All sealed.</p><span>Spin the rack and tap the card at the front to peek inside. Release day is coming.</span></div>`
+    : `<div class="song__empty"><p>Pick a postcard.</p><span>Spin the rack and tap the card at the front. It opens here, with the song.</span></div>`;
+
+  const note = document.querySelector(".shop-note");
+  if (soon && note) note.hidden = true;
 
   /* ---------- The full set ---------- */
   if (set) {

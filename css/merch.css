@@ -145,3 +145,9 @@
 .mail__buy span { font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; }
 @media (max-width: 719px) { .song { padding: 8px var(--gutter) 0; scroll-margin-top: 80px; } }
 @media (prefers-reduced-motion: reduce) { .mail__env { display: none; } .mail__letter { transform: none; max-height: none; margin: 0; transition: none; } }
+
+/* ---------- Coming soon (content/merch.js MUSIC_SOON) ---------- */
+.soon-tag { display: inline-block; margin-right: 8px; padding: 3px 9px 2px; background: #a3302a; color: var(--bone); font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; font-size: 12px; vertical-align: 2px; animation: soon-glow 2.4s ease-in-out infinite; }
+@keyframes soon-glow { 50% { box-shadow: 0 0 14px rgba(163,48,42,.8); } }
+.mail__tease { margin: 0 0 10px; font-family: var(--f-scrap); font-size: 22px; color: #1d2c55; }
+@media (prefers-reduced-motion: reduce) { .soon-tag { animation: none; } }
