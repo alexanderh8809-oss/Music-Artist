@@ -7,3 +7,9 @@ const ok = ['Cassandra','Titus','Xander','Maria-José','Hannah','Assia','Harsh I
 const bad = ['sh1t lord','ass hat','Fuuuck','f u c k','B00bs'];
 const wrong = ok.filter((n) => rude(n)).concat(bad.filter((n) => !rude(n)));
 wrong.length ? 'FAIL: ' + wrong.join(', ') : 'PASS'"
+# Names are capitalized: first and last names, hyphens and apostrophes; McDonald and @handles stay as typed.
+osascript -l JavaScript -e "$(cat Code.gs)
+const cases = { 'xander hudson': 'Xander Hudson', 'XANDER HUDSON': 'Xander Hudson', \"mary-jane o'brien\": \"Mary-Jane O'Brien\",
+  'ronald McDonald': 'Ronald McDonald', '@xander.music': '@xander.music', 'josé': 'José', '  sam   lee ': 'Sam Lee' };
+const wrong = Object.keys(cases).filter((k) => cleanName(k) !== cases[k]).map((k) => k + ' -> ' + cleanName(k));
+wrong.length ? 'FAIL: ' + wrong.join(', ') : 'PASS'"

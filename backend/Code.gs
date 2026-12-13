@@ -153,7 +153,12 @@ function onEdit(e) {
   if (e && e.range.getSheet().getName() === SUBS && e.range.getColumn() <= 10 && e.range.getLastColumn() >= 9) CacheService.getScriptCache().remove("wall");
 }
 
-const cleanName = (v) => clip(v, 40).replace(/[^\p{L}\p{N} @._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
+const cleanName = (v) => titleCase(clip(v, 40).replace(/[^\p{L}\p{N} @._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24));
+/* "xander hudson" / "XANDER HUDSON" -> "Xander Hudson", "mary-jane o'brien" -> "Mary-Jane O'Brien".
+   Mixed case they chose ("McDonald", "DeShawn") and @handles stay as typed. */
+const titleCase = (name) => String(name).split(" ").map((w) =>
+  w[0] === "@" || (w !== w.toLowerCase() && w !== w.toUpperCase()) ? w
+    : w.toLowerCase().replace(/(^|[-'])(\p{L})/gu, (m, a, c) => a + c.toUpperCase())).join(" ");
 
 function signWall(ss, b) {
   const name = cleanName(b.name);
@@ -212,7 +217,7 @@ function wall() {
   }
   const out = {
     ok: true, limit: FOUNDING, taken: Math.min(rows.length, FOUNDING),
-    names: rows.filter((r) => r[7] === "Yes" && r[8] && shown(r[9])).map((r) => ({ n: Number(r[6]), name: String(r[8]) })),
+    names: rows.filter((r) => r[7] === "Yes" && r[8] && shown(r[9])).map((r) => ({ n: Number(r[6]), name: titleCase(r[8]) })),
     shares, unlock
   };
   cache.put("wall", JSON.stringify(out), 120);

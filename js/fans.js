@@ -65,7 +65,7 @@
   }
 
   /* ---------- The back wall: tons of names, small and faint, behind the whole page ----------
-     The real names repeat (shuffled the same way every visit) until they fill the page. */
+     The real names repeat (shuffled the same way every visit) until they fill the page, with commas between. */
   const wallEl = $(".backwall");
   function drawWall(names) {
     if (!names.length) { wallEl.innerHTML = ""; return; }
@@ -73,8 +73,8 @@
     const fill = Math.max(names.length, Math.ceil((wallEl.offsetWidth * wallEl.offsetHeight) / 2600));
     let html = "";
     for (let i = 0; i < fill; i++) {
-      const name = names[Math.floor(rand(i, 1) * names.length)].name;
-      html += `<span style="font-size:${13 + Math.round(rand(i, 2) * 9)}px;opacity:${(0.5 + rand(i, 3) * 0.5).toFixed(2)}">${esc(name)}</span> `;
+      const name = String(names[Math.floor(rand(i, 1) * names.length)].name).trim();
+      html += `<span style="font-size:${13 + Math.round(rand(i, 2) * 9)}px;opacity:${(0.5 + rand(i, 3) * 0.5).toFixed(2)}">${esc(name)}${i < fill - 1 ? "," : ""}</span> `;
     }
     wallEl.innerHTML = html;
   }
