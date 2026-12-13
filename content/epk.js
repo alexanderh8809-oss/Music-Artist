@@ -3,10 +3,11 @@
    The design itself is images/epk/epk.jpg. To change it, export a new PNG
    from Canva and save it over that file (same layout = spots still line up).
 
-   songs:     audio = a clip in music/ (plays right on the page), or
-              youtube = a YouTube link (plays in a small player at the bottom).
-              Either way the record on the design spins while it plays.
-   video:     a YouTube link or an .mp4 path. Plays inside the gray box.
+   songs:     spotify = the song's Spotify link (plays in the side player), or
+              audio = a clip in music/ (plays with no player).
+              The record on the design spins while it plays.
+   video:     a YouTube link (pops up in the side player) or an .mp4 path
+              (plays inside the gray box).
    playlists: the three playlist covers, left to right: a link, a name and
               a line about it (shows when someone points at the cover).
    words:     links for the words that pop out of the bio.
@@ -17,8 +18,8 @@
 // PLACEHOLDERS (2026-12-13): other artists' songs and links, just to see it working. Swap in yours.
 window.EPK = {
   songs: {
-    lucia: { audio: "", youtube: "https://www.youtube.com/watch?v=OMOGaugKpzs" }, // stand-in: Every Breath You Take
-    leave: { audio: "", youtube: "https://www.youtube.com/watch?v=yKNxeF4KMsY" }  // stand-in: Yellow
+    lucia: { spotify: "https://open.spotify.com/track/1JSTJqkT5qHq8MDJnJbRE1", audio: "" }, // stand-in: Every Breath You Take
+    leave: { spotify: "https://open.spotify.com/track/3AJwUDP919kvQ9QcozQPxg", audio: "" }  // stand-in: Yellow
   },
   video: "https://www.youtube.com/watch?v=fJ9rUzIMcZQ", // stand-in music video
   playlists: [

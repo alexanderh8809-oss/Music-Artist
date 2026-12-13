@@ -31,56 +31,80 @@
     });
   });
 
-  // songs: a clip plays right here, or a YouTube link plays in the small player at the bottom. The record spins while it plays.
-  const player = $(".epk__player"), audio = new Audio(), discs = [...document.querySelectorAll(".epk [data-song]")];
-  let yt = null, ytLoad = null, now = "";
-  const spin = (id) => discs.forEach((d) => d.classList.toggle("is-playing", !!id && d.dataset.song === id));
-  const ytId = (u) => (String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
-  const loadYT = () => ytLoad || (ytLoad = new Promise((ok) => {
-    window.onYouTubeIframeAPIReady = ok;
-    const js = document.createElement("script"); js.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(js);
-  }));
+  // songs and the live video play in the side player (bottom right): songs on Spotify, the video on YouTube.
+  // A song's record spins while it plays. A clip in music/ (audio) plays without a player.
+  const player = $(".epk__player"), ytWrap = $(".epk__ytwrap", player), spWrap = $(".epk__spwrap", player);
+  const audio = new Audio(), discs = [...document.querySelectorAll(".epk [data-song]")], vbox = $(".epk__video"), V = E.video || "";
+  let yt = null, ytLoad = null, sp = null, spLoad = null, now = "", mode = "";
+  const spin = (id) => { discs.forEach((d) => d.classList.toggle("is-playing", !!id && d.dataset.song === id)); vbox.classList.toggle("is-playing", id === "video"); };
+  const ytId = (u) => (String(u || "").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+  const spUri = (u) => { const m = String(u || "").match(/open\.spotify\.com\/(?:intl-\w+\/)?(track|album|playlist|episode)\/(\w+)/); return m && `spotify:${m[1]}:${m[2]}`; };
+  const script = (src) => { const js = document.createElement("script"); js.src = src; js.async = true; document.head.appendChild(js); };
+  const loadYT = () => ytLoad || (ytLoad = new Promise((ok) => { window.onYouTubeIframeAPIReady = ok; script("https://www.youtube.com/iframe_api"); }));
+  const loadSP = () => spLoad || (spLoad = new Promise((ok) => { window.onSpotifyIframeApiReady = ok; script("https://open.spotify.com/embed/iframe-api/v1"); }));
+  // switch the side player to one source, pausing the others
+  function use(m) {
+    mode = m;
+    player.hidden = m === "audio";
+    ytWrap.hidden = m !== "yt"; spWrap.hidden = m !== "sp";
+    if (m !== "yt" && yt) yt.pauseVideo();
+    if (m !== "sp" && sp) sp.pause();
+    if (m !== "audio") audio.pause();
+  }
   audio.onplay = () => spin(now);
   audio.onpause = audio.onended = () => spin("");
-  $(".epk__player button").onclick = () => { player.hidden = true; if (yt) yt.stopVideo(); spin(""); };
-  function play(id) {
-    const s = (E.songs || {})[id] || {}, vid = ytId(s.youtube);
+  $(".epk__player > button").onclick = () => { if (yt) yt.stopVideo(); if (sp) sp.pause(); player.hidden = true; spin(""); };
+
+  function play(id, s) {
     window.XH.track("epk_play", id);
-    const same = now === id; now = id;
+    const again = now === id; now = id;
+    const vid = ytId(s.youtube), uri = spUri(s.spotify);
     if (s.audio) {
-      if (yt) yt.pauseVideo();
-      player.hidden = true;
-      if (same && !audio.paused) return audio.pause();
-      if (!same) audio.src = s.audio;
+      use("audio");
+      if (again && !audio.paused) return audio.pause();
+      if (!again || !audio.src) audio.src = s.audio;
       return audio.play();
     }
-    audio.pause();
-    if (same && yt && player.hidden === false) return yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo();
-    player.hidden = false;
-    loadYT().then(() => {
-      if (yt) return yt.loadVideoById(vid);
-      yt = new YT.Player($(".epk__yt", player), { videoId: vid, playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
-        events: { onReady: (e) => e.target.playVideo(), onStateChange: (e) => spin(e.data === 1 ? now : "") } });
-    });
+    if (uri) { // Spotify, in the side player
+      if (again && mode === "sp" && !player.hidden && sp) return sp.togglePlay();
+      use("sp");
+      return loadSP().then((API) => {
+        if (sp) { sp.loadUri(uri); return sp.play(); }
+        API.createController($(".epk__sp", player), { uri, width: "100%", height: 152 }, (c) => {
+          sp = c;
+          c.addListener("ready", () => c.play());
+          c.addListener("playback_update", (e) => spin(e.data.isPaused ? "" : now));
+        });
+      });
+    }
+    if (vid) { // YouTube, in the side player
+      if (again && mode === "yt" && !player.hidden && yt) return yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo();
+      use("yt");
+      return loadYT().then(() => {
+        if (yt) return yt.loadVideoById(vid);
+        yt = new YT.Player($(".epk__yt", player), { videoId: vid, playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+          events: { onReady: (e) => e.target.playVideo(), onStateChange: (e) => spin(e.data === 1 ? now : "") } });
+      });
+    }
   }
   discs.forEach((b) => {
     const s = (E.songs || {})[b.dataset.song] || {};
-    if (!s.audio && !ytId(s.youtube)) return soon(b);
-    b.addEventListener("pointerenter", () => { if (s.youtube) loadYT(); }, { once: true });
-    b.onclick = () => play(b.dataset.song);
+    if (!s.audio && !spUri(s.spotify) && !ytId(s.youtube)) return soon(b);
+    b.addEventListener("pointerenter", () => (spUri(s.spotify) ? loadSP() : ytId(s.youtube) && loadYT()), { once: true });
+    b.onclick = () => play(b.dataset.song, s);
   });
-  document.querySelectorAll(".epk [data-play]").forEach((a) => a.onclick = (e) => { e.preventDefault(); play(a.dataset.play); });
+  document.querySelectorAll(".epk [data-play]").forEach((a) => a.onclick = (e) => { e.preventDefault(); $(`.epk [data-song="${a.dataset.play}"]`)?.click(); });
 
-  // live performance: plays inside the gray box
-  const vbox = $(".epk__video"), V = E.video || "";
+  // live performance: a YouTube link pops up in the side player; an .mp4 plays inside the gray box
   if (!V) soon($("button", vbox));
-  else $("button", vbox).onclick = () => {
-    window.XH.track("epk_video", "");
-    const id = (V.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
-    vbox.innerHTML = id
-      ? `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Live performance"></iframe>`
-      : `<video src="${esc(V)}" controls autoplay playsinline></video>`;
-  };
+  else {
+    vbox.addEventListener("pointerenter", () => ytId(V) && loadYT(), { once: true });
+    $("button", vbox).onclick = () => {
+      if (ytId(V)) return play("video", { youtube: V });
+      window.XH.track("epk_video", "");
+      vbox.innerHTML = `<video src="${esc(V)}" controls autoplay playsinline></video>`;
+    };
+  }
 
   /* ---------- The slip ---------- */
   const form = $(".slip__form"), msg = $(".form-msg", form), btn = $("button[type=submit]", form);
