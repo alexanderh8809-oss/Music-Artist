@@ -70,3 +70,33 @@
 .glance__direct { color: var(--bone-dim); font-size: 15px; margin: 0; }
 .glance__direct a { color: var(--bone); overflow-wrap: anywhere; }
 
+
+/* ============================================================
+   EPK: Xander's own Canva design, shown as is (Dec 13 2026: "it should be
+   the exact same page design"). Invisible click spots sit on top, in %.
+   ============================================================ */
+.office { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
+.epk { position: relative; max-width: 1000px; margin: 0 auto; }
+.epk__art { width: 100%; height: auto; }
+.epk__hit {
+  position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%);
+  border: 0; padding: 0; background-color: transparent; border-radius: 10px; cursor: pointer; transition: background .2s, box-shadow .2s;
+}
+.epk__hit:hover, .epk__hit:focus-visible, .epk__hit.is-playing { background-color: rgba(255,255,255,.08); box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
+.epk__hit.is-playing::after { content: "❚❚"; position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(18px, 3vw, 34px); color: #fff; background: rgba(0,0,0,.45); border-radius: inherit; }
+.epk__video { border-radius: 0; }
+.epk__video button { width: 100%; height: 100%; border: 0; background: none; cursor: pointer; }
+.epk__video iframe, .epk__video video { width: 100%; height: 100%; border: 0; background: #000; }
+.epk__player { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 50; width: min(480px, calc(100% - 24px)); }
+.epk__player iframe { display: block; width: 100%; height: 152px; border: 0; border-radius: 12px; }
+.epk__player button { position: absolute; top: -12px; right: -12px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--bone); color: var(--ink); font-size: 18px; }
+
+/* icons and contact lines: a copy of that bit of the design sits on top and grows under the cursor */
+.epk__grow {
+  background: url(../images/epk/epk.jpg) no-repeat;
+  background-size: calc(100% * 100 / var(--w)) calc(100% * 100 / var(--h));
+  background-position: calc(var(--x) / (100 - var(--w)) * 100%) calc(var(--y) / (100 - var(--h)) * 100%);
+  border-radius: 6px; transition: transform .2s var(--ease), box-shadow .2s;
+}
+.epk__grow:hover, .epk__grow:focus-visible { background-color: transparent; transform: scale(1.12); box-shadow: 0 6px 18px rgba(0,0,0,.35); z-index: 2; }
+.epk__grow[data-mail]:hover, .epk__grow[href="./"]:hover { transform-origin: left center; transform: scale(1.08); }

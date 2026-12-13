@@ -7,21 +7,47 @@
   const API = window.XH.api;
   const to = (S.industryEmail || S.contactEmail || "").trim();
 
-  /* ---------- At a glance ---------- */
-  const F = S.featured || {}, L = S.links || {};
-  const link = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-track="${esc(t.toLowerCase())}">${esc(t)}</a>`;
-  const rows = [
-    ["Based in", "New York, NY"],
-    F.followers && ["TikTok followers", esc(F.followers)],
-    F.views && F.title && ["Most-played TikTok", `${link(F.video || L.tiktok, F.title)}<br><small>${esc(F.views)} views</small>`],
-    L.spotify && ["Spotify", link(L.spotify, "Listen")],
-    L.tiktok && ["TikTok", link(L.tiktok, "@" + (L.tiktok.match(/@([^/?]+)/) || [, "profile"])[1])],
-    L.instagram && ["Instagram", link(L.instagram, "Follow")],
-    L.youtube && ["YouTube", link(L.youtube, "Watch")]
-  ].filter(Boolean);
-  $(".glance__list").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-  const mail = $(".glance__mail");
-  if (to) { mail.href = `mailto:${to}`; mail.textContent = to; } else mail.parentElement.remove();
+  /* ---------- The EPK: click spots on the design (content/epk.js) ---------- */
+  const E = window.EPK || {}, L = S.links || {};
+  const out = (a, u) => { if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener"; } else a.hidden = true; };
+  document.querySelectorAll(".epk [data-social]").forEach((a) => { out(a, L[a.dataset.social]); a.dataset.track = a.dataset.social; });
+  document.querySelectorAll(".epk [data-playlist]").forEach((a) => out(a, (E.playlists || [])[a.dataset.playlist]));
+  const mails = { music: to, manager: E.manager };
+  document.querySelectorAll(".epk [data-mail]").forEach((a) => { const m = mails[a.dataset.mail]; if (m) a.href = "mailto:" + m; else a.hidden = true; });
+
+  // songs: a clip plays right here; otherwise the Spotify player opens at the bottom
+  const player = $(".epk__player"), audio = new Audio();
+  $(".epk__player button").onclick = () => { player.hidden = true; player.querySelector("iframe")?.remove(); };
+  document.querySelectorAll(".epk [data-song]").forEach((b) => {
+    const s = (E.songs || {})[b.dataset.song] || {};
+    if (!s.audio && !s.spotify) return (b.hidden = true);
+    b.onclick = () => {
+      window.XH.track("epk_play", b.dataset.song);
+      if (s.audio) {
+        const same = audio.src.endsWith(s.audio);
+        document.querySelectorAll(".epk [data-song]").forEach((o) => o.classList.remove("is-playing"));
+        if (same && !audio.paused) return audio.pause();
+        if (!same) audio.src = s.audio;
+        audio.play(); b.classList.add("is-playing");
+        audio.onended = audio.onpause = () => b.classList.remove("is-playing");
+      } else {
+        player.querySelector("iframe")?.remove();
+        player.insertAdjacentHTML("afterbegin", `<iframe src="${esc(s.spotify.replace("open.spotify.com/", "open.spotify.com/embed/"))}?autoplay=1" allow="autoplay; encrypted-media" title="Spotify player"></iframe>`);
+        player.hidden = false;
+      }
+    };
+  });
+
+  // live performance: plays inside the gray box
+  const vbox = $(".epk__video"), V = E.video || "";
+  if (!V) vbox.hidden = true;
+  else $("button", vbox).onclick = () => {
+    window.XH.track("epk_video", "");
+    const id = (V.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+    vbox.innerHTML = id
+      ? `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Live performance"></iframe>`
+      : `<video src="${esc(V)}" controls autoplay playsinline></video>`;
+  };
 
   /* ---------- The slip ---------- */
   const form = $(".slip__form"), msg = $(".form-msg", form), btn = $("button[type=submit]", form);
