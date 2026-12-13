@@ -14,12 +14,17 @@
       the demo fans break open together ("Unlock" tab).
    6. Keeps the lines of the home page's announcement strip, which
       you edit on the dashboard (admin.html).
+   7. Takes fan wall uploads ("Send yours" on the home page): the file
+      goes to the "Fan wall uploads" folder in your Drive, a row goes to
+      the "Submissions" tab, and you get an email.
 
    Setup steps are in backend/SETUP.md.
    ============================================================ */
 
 const TZ = "America/New_York";
-const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock";
+const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", SUBMIT = "Submissions";
+// Fan wall uploads. "Posted" is yours to tick once it's on the wall.
+const SUBMIT_HEAD = ["Time", "Name or @", "What", "Message", "File", "Link", "Page", "Visitor", "Posted"];
 const FOUNDING = 1000; // the first this-many signups are Founding Fans, for life
 // Fan # and Founding never change once written. "Show on wall" is a checkbox: untick it to hide a name.
 // It ticks itself for normal names; names that look rude start unticked, so tick them only if they're fine.
@@ -35,7 +40,7 @@ const EV_HEAD = ["Time", "Visitor", "Session", "Event", "Page", "Source", "Refer
    It makes the tabs and your admin key, and numbers anyone who joined before fan numbers existed. */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD], [UNLOCK, UNLOCK_HEAD]].forEach(([name, head]) => {
+  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD], [UNLOCK, UNLOCK_HEAD], [SUBMIT, SUBMIT_HEAD]].forEach(([name, head]) => {
     const sh = ss.getSheetByName(name) || ss.insertSheet(name);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
     sh.setFrozenRows(1);
@@ -53,6 +58,7 @@ function setup() {
     show.insertCheckboxes().setValues(vals);
   }
   MailApp.getRemainingDailyQuota(); // asks for permission to email you industry messages
+  uploadFolder(); // asks for permission to save fan uploads to your Drive
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty("ADMIN_KEY")) props.setProperty("ADMIN_KEY", Utilities.getUuid().replace(/-/g, "").slice(0, 20));
   Logger.log("Your admin key (paste it into the dashboard): " + props.getProperty("ADMIN_KEY"));
@@ -69,6 +75,7 @@ function doPost(e) {
     if (body.type === "signup") return json(addSubscriber(ss, body));
     if (body.type === "wall") return json(signWall(ss, body));
     if (body.type === "inquiry") return json(addInquiry(ss, body));
+    if (body.type === "fanwall") return json(addSubmission(ss, body));
     if (body.type === "ref") return json(addRef(ss, body));
     if (body.type === "announcements") return json(saveAnnouncements(body));
     if (body.type === "events" && Array.isArray(body.events)) {
@@ -192,6 +199,42 @@ function addInquiry(ss, b) {
         "About: " + (f.about || "General"), "", f.message, "", "Sent from the Industry page of your website. Reply to this email to answer them."].join("\n")
     });
   } catch (err) { /* it's still in the Inquiries tab */ }
+  return { ok: true };
+}
+
+/* The Drive folder fan uploads go into (made the first time). */
+function uploadFolder() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty("UPLOAD_FOLDER");
+  if (id) try { return DriveApp.getFolderById(id); } catch (err) { /* deleted: make a new one */ }
+  const f = DriveApp.createFolder("Fan wall uploads");
+  props.setProperty("UPLOAD_FOLDER", f.getId());
+  return f;
+}
+
+/* "Send yours" on the home page: a selfie, drawing, video, cover or comment for the fan wall. */
+function addSubmission(ss, b) {
+  if (b.website) return { ok: true }; // the hidden field only bots fill in
+  const name = clip(b.name, 60).trim(), what = clip(b.what, 30), message = clip(b.message, 2000).trim(), link = clip(b.link, 300).trim();
+  if (!name || (!b.file && !link)) return { ok: false, error: "fields" };
+  let url = "";
+  if (b.file) {
+    const type = clip(b.mime, 80);
+    if (!/^(image|video|audio)\//.test(type)) return { ok: false, error: "type" };
+    const bytes = Utilities.base64Decode(String(b.file));
+    if (bytes.length > 30 * 1024 * 1024) return { ok: false, error: "size" };
+    const stamp = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HHmm");
+    const file = uploadFolder().createFile(Utilities.newBlob(bytes, type, `${stamp} ${name.replace(/[\\/:*?"<>|]/g, "")} - ${clip(b.filename, 80)}`));
+    url = file.getUrl();
+  }
+  const sh = ss.getSheetByName(SUBMIT);
+  sh.appendRow([new Date(), name, what, message, url, link, clip(b.page, 80), clip(b.visitor, 40), false]);
+  sh.getRange(sh.getLastRow(), 9).insertCheckboxes();
+  try {
+    const to = PropertiesService.getScriptProperties().getProperty("NOTIFY_EMAIL") || Session.getEffectiveUser().getEmail();
+    MailApp.sendEmail({ to, subject: "Fan wall: " + (what || "something") + " from " + name,
+      body: [name + " sent " + (what || "something") + " for the fan wall.", "", message || "(no message)", "", url ? "File: " + url : "", link ? "Link: " + link : "",
+        "", "It's in the Submissions tab too. Add it to content/fanwall.js to put it up."].join("\n") });
+  } catch (err) { /* it's still in the Submissions tab */ }
   return { ok: true };
 }
 

@@ -97,8 +97,69 @@
   }
 
   /* ---------- The fan wall: two belts drifting opposite ways (content/fanwall.js) ---------- */
-  const send = $("[data-fan-send]");
-  send.href = `mailto:${S.contactEmail}?subject=${encodeURIComponent("For the fan wall")}&body=${encodeURIComponent("Attach your photo, drawing or video, and tell me your @ so I can credit you.\n\n")}`;
+  // "Send yours": fans upload straight from the site (backend/Code.gs addSubmission saves it to Drive)
+  const MAX_MB = 30;
+  let sendBox;
+  function buildSend() {
+    const d = document.createElement("dialog");
+    d.className = "dialog dialog--send";
+    d.setAttribute("aria-labelledby", "send-title");
+    d.innerHTML = `
+      <div class="dialog__card paper">
+        <button class="dialog__close" type="button" aria-label="Close">&times;</button>
+        <h2 id="send-title">Put it on the wall.</h2>
+        <p>Selfies, drawings, videos, covers, the comment that stuck. Send it here and I'll put it up.</p>
+        <form class="field" novalidate>
+          <label for="fw-file">Your photo, drawing or video <small>(up to ${MAX_MB} MB)</small></label>
+          <input id="fw-file" type="file" name="file" accept="image/*,video/*,audio/*">
+          <label for="fw-what">What is it?</label>
+          <select id="fw-what" name="what">
+            <option>Selfie</option><option>Drawing</option><option>Video</option><option>Cover</option><option>Comment</option><option>Something else</option>
+          </select>
+          <label for="fw-name">Your name or @ <small>(how I'll credit you)</small></label>
+          <input id="fw-name" name="name" maxlength="60" autocomplete="nickname" placeholder="@yourname" required>
+          <label for="fw-msg">A little note <small>(optional)</small></label>
+          <textarea id="fw-msg" name="message" maxlength="2000" rows="3" placeholder="Where it's from, who made it, credits, anything"></textarea>
+          <label for="fw-link">Or a link instead <small>(a TikTok, a big video)</small></label>
+          <input id="fw-link" name="link" type="url" maxlength="300" placeholder="https://">
+          <input class="visually-hidden" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn--hit" type="submit">Send it</button>
+        </form>
+        <div class="form-msg" role="status" aria-live="polite"></div>
+      </div>`;
+    document.body.appendChild(d);
+    $(".dialog__close", d).addEventListener("click", () => d.close());
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    const form = $("form", d), msg = $(".form-msg", d), btn = $("button[type=submit]", d);
+    const fail = (t) => { msg.className = "form-msg err"; msg.textContent = t; };
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = form.elements, file = f.file.files[0], name = f.name.value.trim(), link = f.link.value.trim();
+      if (!file && !link) return fail("Pick a file to send (or paste a link).");
+      if (file && file.size > MAX_MB * 1024 * 1024) return fail(`That file is over ${MAX_MB} MB. Paste a link to it instead.`);
+      if (!name) return fail("Add your name or @ so I can credit you.");
+      if (!window.XH.api) return fail("Uploads aren't switched on yet. Tag me instead!");
+      btn.disabled = true; msg.className = "form-msg"; msg.textContent = file ? "Sending… (big videos take a minute)" : "Sending…";
+      const read = file ? new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); }) : Promise.resolve("");
+      read.then((data) => window.XH.send({ type: "fanwall", name, what: f.what.value, message: f.message.value.trim(), link, website: f.website.value,
+        file: data, mime: file ? file.type : "", filename: file ? file.name : "" }))
+        .then((res) => {
+          if (res.ok === false) throw res;
+          form.hidden = true;
+          msg.innerHTML = `Got it, thank you! <span class="scrap">see you on the wall</span>`;
+          window.XH.track("fanwall_send", f.what.value);
+        })
+        .catch((res) => fail(res && res.error === "type" ? "That file type won't work. Send a photo, video or audio file." : "That didn't send. Try again in a moment."))
+        .finally(() => { btn.disabled = false; });
+    });
+    return d;
+  }
+  $("[data-fan-send]").addEventListener("click", (e) => {
+    e.preventDefault();
+    sendBox = sendBox || buildSend();
+    sendBox.showModal();
+    window.XH.track("open_fanwall_send");
+  });
 
   const pieces = (window.FAN_WALL || []).filter((f) => f && (f.src || f.text));
   const waiting = ["your selfie with Xander", "your drawing", "your cover", "the comment you left", "your concert photo", "your edit"];
