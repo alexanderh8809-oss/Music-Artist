@@ -143,7 +143,7 @@
     const niceDate = (s) => (s ? new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
     const when = (iso) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
     const linkName = (n) => ({ spotify: "Spotify", tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", tickets: "Tickets" }[n] || (n.startsWith("buy_") ? "Buy: " + n.slice(4).replace(/-/g, " ") : n));
-    const pageName = (p) => ({ "index.html": "Lobby (home)", "journey.html": "Journey", "merch.html": "Postcards", "fans.html": "Founding Fans", "contact.html": "Industry" }[p] || p);
+    const pageName = (p) => ({ "index.html": "Lobby (home)", "journey.html": "Journey", "merch.html": "Music", "fans.html": "Founding Fans", "contact.html": "Industry" }[p] || p);
     const eventName = (e) => ({ visit: "Visited", outbound_click: "Clicked", join_list: "Joined the list", popup_shown: "Saw the pop-up", popup_dismiss: "Closed the pop-up", open_join: "Opened sign-up", song_play: "Played a song", postcard_flip: "Flipped a postcard", sound_on: "Turned sound on", journey_stage: "Journey stage", region_open: "Checked shows", rack_spin: "Spun the rack", scroll_depth: "Scrolled", leave: "Left after (sec)", industry_inquiry: "Sent an industry message" }[e] || e);
 
     function render(d) {

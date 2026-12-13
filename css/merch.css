@@ -1,12 +1,18 @@
 /* ============================================================
-   Floor 2: a postcard spinner rack, like the one by a bodega
-   register. Cards sit on a ring in CSS 3D; the ring turns.
+   Floor 1, Music: a postcard spinner rack, like the one by a bodega
+   register, on the left. Cards sit on a ring in CSS 3D; the ring turns.
+   Tapping the front card opens it on the right: an envelope, the song inside.
    ============================================================ */
 .shop-head { padding: 56px var(--gutter) 8px; }
 .shop-head h1 { font-size: clamp(56px, 15vw, 120px); margin: 0 0 12px; line-height: .9; }
 .shop-head p { color: var(--bone-dim); max-width: 44ch; margin: 0; }
 
-.rack { --w: min(68vw, 300px); position: relative; padding: 40px 0 10px; overflow: hidden; }
+.music { display: grid; gap: 8px; max-width: 1240px; margin: 0 auto; }
+@media (min-width: 960px) {
+  .music { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; padding-right: var(--gutter); align-items: start; }
+  .song { position: sticky; top: 96px; padding-top: 40px; }
+}
+.rack { --w: min(68vw, 340px); position: relative; padding: 40px 0 10px; overflow: hidden; }
 .rack__sign {
   position: relative; z-index: 2; width: fit-content; margin: 0 auto 26px; padding: 10px 22px 8px; text-align: center;
   background: #a3302a; color: var(--bone); font-family: var(--f-head); font-size: 28px; line-height: 1;
@@ -15,13 +21,19 @@
 .rack__sign small { display: block; margin-top: 6px; font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; font-size: 12px; }
 
 .rack__stage {
-  position: relative; height: calc(var(--w) / 1.5 + 140px); perspective: 1100px; touch-action: pan-y; cursor: grab; outline-offset: -4px;
+  position: relative; height: calc(var(--w) / 1.5 + 140px); perspective: 1100px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline-offset: -4px;
 }
 .rack__stage.is-dragging { cursor: grabbing; }
 .rack__spin { position: absolute; left: 50%; top: 96px; width: var(--w); height: calc(var(--w) / 1.5); margin-left: calc(var(--w) / -2); transform-style: preserve-3d; will-change: transform; }
 .rack__spin.is-easing { transition: transform .7s var(--ease); }
-.rack__slot { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.rack__slot .pcard { --u: 3px; }
+.rack__slot { position: absolute; inset: 0; transform-style: preserve-3d; --shade: 0; }
+.rack__slot .pcard { --u: 3px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+/* the plain back of the card, seen on the far side of the rack */
+.rack__rear { --bg: #d8cfbd; position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rack__rear::before { content: ""; position: absolute; left: 50%; top: 14%; bottom: 14%; width: 1px; background: rgba(42,35,29,.35); }
+/* cards turning away from you fall into shadow */
+.rack__slot .pcard::after, .rack__rear::after { content: ""; position: absolute; inset: 0; z-index: 5; background: #0b0c0e; opacity: var(--shade); pointer-events: none; }
+.rack__slot.is-front .pcard { cursor: pointer; }
 .rack__slot:not(.is-front) { pointer-events: none; } /* only the card facing you takes taps */
 .rack__pole { position: absolute; left: 50%; top: -40px; bottom: 0; width: 6px; margin-left: -3px; z-index: -1; background: linear-gradient(90deg, #3a3c42, #8d8f96 40%, #2a2c31); }
 
@@ -56,7 +68,7 @@
 .rack.is-flat .rack__stage { height: auto; perspective: none; cursor: auto; }
 .rack.is-flat .rack__spin { position: static; width: auto; height: auto; margin: 0; transform: none !important; display: grid; grid-auto-flow: column; grid-auto-columns: var(--w); gap: 20px; overflow-x: auto; padding: 10px var(--gutter) 20px; scroll-snap-type: x mandatory; }
 .rack.is-flat .rack__slot { position: relative; transform: none !important; scroll-snap-align: start; }
-.rack.is-flat .rack__pole, .rack.is-flat .rack__controls, .rack.is-flat .rack__hint { display: none; }
+.rack.is-flat .rack__rear, .rack.is-flat .rack__pole, .rack.is-flat .rack__controls, .rack.is-flat .rack__hint { display: none; }
 
 /* ---------- The listener globe (js/globe.js) ----------
    Behind the page: a faint dome at the bottom of the screen. Open: the whole globe, up front. */
@@ -87,3 +99,48 @@
 .globe__list li { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(242,236,226,.15); padding: 4px 0; font-size: 15px; }
 .globe__list b { color: var(--sunset); font-weight: 700; }
 .globe__list .globe__empty { grid-column: 1 / -1; color: var(--bone-dim); border: 0; }
+
+/* ---------- The opened postcard: an envelope, and the song inside ---------- */
+.song__empty { border: 1px dashed rgba(242,236,226,.25); padding: 40px 28px; text-align: center; color: var(--bone-dim); }
+.song__empty p { margin: 0 0 6px; font-family: var(--f-head); font-size: 32px; color: var(--bone); }
+.song__empty span { font-size: 15px; }
+
+.mail { position: relative; min-height: 250px; padding: 0 0 8px; }
+.mail__env { position: absolute; left: 0; right: 0; top: 0; height: 230px; perspective: 900px; transition: transform .6s var(--ease), opacity .5s var(--ease); }
+.mail__back, .mail__pocket, .mail__flap { position: absolute; left: 0; right: 0; }
+.mail__back { inset: 0; background: #b89a6a; }
+.mail__pocket { inset: 0; z-index: 3; background: #cfb487; clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+.mail__pocket i { position: absolute; right: 18px; bottom: 14px; font-style: normal; font-family: var(--f-head); font-size: 28px; color: #7a3a26; }
+.mail__flap { top: 0; height: 56%; z-index: 4; background: #c4a876; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .4s var(--ease); }
+.mail.is-flap .mail__flap { transform: rotateX(180deg); z-index: 0; }
+
+.mail__letter {
+  --bg: #f1ebdf; --u: 3px; position: relative; z-index: 2; margin: 0 16px; padding: 26px clamp(18px, 3vw, 30px) 24px; color: var(--ink);
+  max-height: 170px; overflow: hidden; transform: translateY(70px);
+  transition: transform .55s var(--ease), max-height .8s var(--ease);
+}
+.mail.is-out .mail__letter { transform: translateY(-90px); }
+.mail.is-done .mail__env { transform: translateY(140px); opacity: 0; pointer-events: none; }
+.mail.is-done .mail__letter { z-index: 6; margin: 0; transform: none; max-height: 1400px; }
+.mail__letter > * { position: relative; z-index: 2; }
+.mail__letter .label { color: #a3302a; }
+.mail__letter h2 { font-size: clamp(36px, 5vw, 56px); margin: 4px 0 16px; line-height: .95; }
+.mail__soon { margin: 0 0 16px; color: #4a4339; }
+
+.player { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.player__btn { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--ink); position: relative; }
+.player__btn::before, .player__btn::after { content: ""; position: absolute; top: 15px; width: 5px; height: 16px; background: var(--bone); }
+.player__btn::before { left: 16px; } .player__btn::after { right: 16px; }
+.player__btn.is-paused::after { display: none; }
+.player__btn.is-paused::before { left: 18px; width: 0; height: 0; background: none; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent var(--bone); }
+.player__bar { flex: 1; height: 3px; background: rgba(42,35,29,.2); }
+.player__bar i { display: block; height: 100%; background: #a3302a; transform-origin: left; transform: scaleX(0); }
+.player__t { font-family: var(--f-label); font-stretch: 62%; font-weight: 700; font-size: 14px; min-width: 4ch; }
+
+.mail__spotify { display: block; width: 100%; border: 0; border-radius: 12px; margin-bottom: 18px; }
+.mail__video { position: relative; aspect-ratio: 16 / 9; margin-bottom: 18px; background: #111; }
+.mail__video iframe, .mail__video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mail__buy { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; border-top: 1px dashed rgba(42,35,29,.35); }
+.mail__buy span { font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; }
+@media (max-width: 959px) { .song { padding: 8px var(--gutter) 0; scroll-margin-top: 80px; } }
+@media (prefers-reduced-motion: reduce) { .mail__env { display: none; } .mail__letter { transform: none; max-height: none; margin: 0; transition: none; } }

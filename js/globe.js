@@ -1,4 +1,4 @@
-/* The listener globe on the Postcards page: the top of a globe sits faintly behind the page,
+/* The listener globe on the Music page: the top of a globe sits faintly behind the page,
    turning slowly, with a light wherever people are listening (more people, brighter light).
    Tap "Where people are listening" to bring it forward: the whole globe, drag to turn it.
    Places come from visitors' timezones (backend/Code.gs, places()). No location is ever asked for. */

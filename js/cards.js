@@ -1,4 +1,4 @@
-/* Postcards and tour tickets, shared by the home page and the merch page. */
+/* Postcards and tour tickets, shared by the home page and the Music page. */
 (function () {
   const { esc } = window.XH;
   const S = window.SITE || {};
