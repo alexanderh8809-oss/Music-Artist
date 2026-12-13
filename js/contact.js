@@ -95,16 +95,50 @@
   });
   document.querySelectorAll(".epk [data-play]").forEach((a) => a.onclick = (e) => { e.preventDefault(); $(`.epk [data-song="${a.dataset.play}"]`)?.click(); });
 
-  // live performance: a YouTube link pops up in the side player; an .mp4 plays inside the gray box
+  // live performance: the video's picture sits in the gray box. Tap = it pops up in the side player; ⤢ = full screen.
+  // An .mp4 instead of a YouTube link plays inside the box.
+  const vid = ytId(V);
   if (!V) soon($("button", vbox));
   else {
-    vbox.addEventListener("pointerenter", () => ytId(V) && loadYT(), { once: true });
-    $("button", vbox).onclick = () => {
-      if (ytId(V)) return play("video", { youtube: V });
+    const go = $("button", vbox);
+    if (vid) {
+      go.innerHTML = `<img src="https://i.ytimg.com/vi/${vid}/maxresdefault.jpg" alt=""><span class="epk__playmark" aria-hidden="true"></span>`;
+      // no big picture for this video: YouTube sends a tiny gray one, so use the standard picture (cropped past its black bars)
+      $("img", go).onload = function () { if (this.naturalWidth < 200) { this.onload = null; this.classList.add("is-hq"); this.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`; } };
+      vbox.insertAdjacentHTML("beforeend", `<button class="epk__full" type="button" aria-label="Watch full screen">⤢</button>`);
+      $(".epk__full", vbox).onclick = () => {
+        const fs = ytWrap.requestFullscreen || ytWrap.webkitRequestFullscreen;
+        if (!fs) return window.open(V, "_blank", "noopener"); // phones without full screen for this: open it on YouTube
+        if (!(now === "video" && mode === "yt" && !player.hidden)) play("video", { youtube: V });
+        fs.call(ytWrap);
+      };
+    }
+    vbox.addEventListener("pointerenter", () => vid && loadYT(), { once: true });
+    go.onclick = () => {
+      if (vid) return play("video", { youtube: V });
       window.XH.track("epk_video", "");
       vbox.innerHTML = `<video src="${esc(V)}" controls autoplay playsinline></video>`;
     };
   }
+
+  // follower numbers: the design prints these; when the real number has moved on, a fresh one is drawn over it
+  const printed = { tiktok: "38k", spotify: "112k", instagram: "17K", youtube: "23K" };
+  const short = (n, big) => {
+    const k = big ? "K" : "k";
+    if (n >= 1e6) return (Math.floor(n / 1e5) / 10).toString() + "M";
+    if (n >= 1e3) return Math.floor(n / 1e3) + k;
+    return String(n);
+  };
+  if (API) fetch(`${API}?socials=1`).then((r) => r.json()).then((d) => {
+    document.querySelectorAll(".epk__stat").forEach((el) => {
+      const n = Number((d.socials || {})[el.dataset.stat]);
+      if (!n) return;
+      const text = short(n, "big" in el.dataset);
+      if (text === printed[el.dataset.stat]) return;
+      el.textContent = text + (el.dataset.suffix || "");
+      el.hidden = false;
+    });
+  }).catch(() => {});
 
   /* ---------- The slip ---------- */
   const form = $(".slip__form"), msg = $(".form-msg", form), btn = $("button[type=submit]", form);

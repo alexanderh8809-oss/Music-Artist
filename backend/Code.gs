@@ -14,6 +14,8 @@
       the demo fans break open together ("Unlock" tab).
    6. Keeps the lines of the home page's announcement strip, which
       you edit on the dashboard (admin.html).
+   8. Keeps the follower numbers shown on the EPK ("socials"): TikTok is sent
+      by the My Label app after each sync; the rest you set on the dashboard.
    7. Takes fan wall uploads ("Send yours" on the home page): the file
       goes to the "Fan wall uploads" folder in your Drive, a row goes to
       the "Submissions" tab, and you get an email.
@@ -78,6 +80,7 @@ function doPost(e) {
     if (body.type === "fanwall") return json(addSubmission(ss, body));
     if (body.type === "ref") return json(addRef(ss, body));
     if (body.type === "announcements") return json(saveAnnouncements(body));
+    if (body.type === "socials") return json(saveSocials(body));
     if (body.type === "events" && Array.isArray(body.events)) {
       const rows = body.events.slice(0, 50).map(eventRow);
       if (rows.length) {
@@ -306,12 +309,34 @@ function saveAnnouncements(b) {
   return { ok: true, lines };
 }
 
+/* ---------- Follower numbers for the EPK ---------- */
+// { tiktok, spotify, instagram, youtube, at }: whole numbers. Saved in Script Properties.
+const SOCIALS = ["tiktok", "spotify", "instagram", "youtube"];
+function socials() {
+  const raw = PropertiesService.getScriptProperties().getProperty("SOCIALS");
+  return { ok: true, socials: raw ? JSON.parse(raw) : {} };
+}
+function saveSocials(b) {
+  const props = PropertiesService.getScriptProperties();
+  if (!b.key || b.key !== props.getProperty("ADMIN_KEY")) return { ok: false, error: "key" };
+  const cur = socials().socials, given = b.socials || {};
+  SOCIALS.forEach((k) => {
+    if (given[k] === undefined || given[k] === null || given[k] === "") return;
+    const n = Number(String(given[k]).replace(/[^0-9.]/g, ""));
+    if (isFinite(n) && n >= 0) cur[k] = Math.round(n);
+  });
+  cur.at = new Date().toISOString();
+  props.setProperty("SOCIALS", JSON.stringify(cur));
+  return { ok: true, socials: cur };
+}
+
 /* ---------- Reads for the private dashboard ---------- */
 function doGet(e) {
   const p = e.parameter || {};
   if (p.wall) return json(wall());
   if (p.places) return json(places());
   if (p.announcements) return json(announcements());
+  if (p.socials) return json(socials());
   const key = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
   if (!key || p.key !== key) return json({ ok: false, error: "key" });
   const days = Math.min(365, Math.max(1, Number(p.days) || 30));

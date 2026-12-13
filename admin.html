@@ -66,6 +66,8 @@
     .announce li { display: grid; grid-template-columns: 28px 1.4fr 1fr; gap: 8px; align-items: center; }
     .announce li > span { font-family: var(--f-label); font-stretch: 62%; font-weight: 800; color: var(--bone-dim); }
     .announce input { width: 100%; min-height: 40px; padding: 0 12px; border-radius: 3px; border: 1.5px solid rgba(242,236,226,.2); background: var(--ink); color: var(--bone); font: inherit; font-size: 15px; }
+    #socials ol { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    #socials li { display: block; } #socials label { display: grid; gap: 4px; font-size: 13px; color: var(--bone-dim); }
     @media (max-width: 640px) { .announce li { grid-template-columns: 28px 1fr; } .announce li input + input { grid-column: 2; } }
   </style>
 </head>
@@ -175,6 +177,15 @@
           </form>
         </section>
 
+        <section class="card announce" id="socials" aria-labelledby="socials-title">
+          <h2 id="socials-title">EPK follower numbers</h2>
+          <p>The numbers beside the social icons on the EPK. TikTok updates itself each time the My Label app syncs; type the others in when they change. The EPK rounds them (38,400 shows as 38k).</p>
+          <form id="socialsform">
+            <ol>${[["tiktok", "TikTok followers"], ["spotify", "Spotify monthly listeners"], ["instagram", "Instagram followers"], ["youtube", "YouTube subscribers"]].map(([k, l]) => `<li><label>${l}<input name="${k}" inputmode="numeric" aria-label="${l}"></label></li>`).join("")}</ol>
+            <div class="bar-actions"><button class="btn btn--hit btn--sm" type="submit">Save numbers</button><span id="socialsmsg" class="empty" role="status"></span></div>
+          </form>
+        </section>
+
         <section class="tiles" aria-label="Totals">
           ${tile("Visits", fmt(t.visits))}
           ${tile("People", fmt(t.visitors), "different visitors")}
@@ -227,6 +238,7 @@
 
       root.querySelectorAll("[data-days]").forEach((b) => b.addEventListener("click", () => { days = +b.dataset.days; set("xh_admin_days", days); load(); }));
       setupAnnounce();
+      setupSocials();
       document.getElementById("logout").addEventListener("click", () => { set("xh_admin_key", ""); askKey(); });
     }
 
@@ -248,7 +260,24 @@
       });
     }
 
-    /* tooltips for the day columns */
+    /* ---------- EPK follower numbers ---------- */
+    function setupSocials() {
+      const form = document.getElementById("socialsform"), msg = document.getElementById("socialsmsg");
+      const fill = (n) => form.querySelectorAll("input").forEach((i) => { i.value = n[i.name] ?? ""; });
+      const when = (n) => n.at ? "Last updated " + new Date(n.at).toLocaleString() : "";
+      fetch(`${API}?socials=1`).then((r) => r.json()).then((d) => { if (d.ok) { fill(d.socials); msg.textContent = when(d.socials); } }).catch(() => {});
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const socials = Object.fromEntries([...form.querySelectorAll("input")].map((i) => [i.name, i.value.replace(/[^0-9]/g, "")]));
+        msg.textContent = "Saving…";
+        fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "socials", key: get("xh_admin_key"), socials }) })
+          .then((r) => r.json())
+          .then((d) => { msg.textContent = d.ok ? "Saved. It's live on the EPK." : "Didn't save. Has the new Code.gs been deployed?"; if (d.ok) fill(d.socials); })
+          .catch(() => (msg.textContent = "Couldn't reach the Google Sheet."));
+      });
+    }
+
+        /* tooltips for the day columns */
     const tip = document.createElement("div");
     tip.className = "tip"; tip.hidden = true; document.body.appendChild(tip);
     const showTip = (b) => { const r = b.getBoundingClientRect(); tip.innerHTML = b.dataset.tip; tip.style.left = r.left + r.width / 2 + "px"; tip.style.top = r.top + "px"; tip.hidden = false; };
