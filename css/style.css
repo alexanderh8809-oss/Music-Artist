@@ -297,3 +297,5 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
   .follow--head { order: 9; margin: 0; padding-top: 12px; border-top: 1px solid rgba(242,236,226,.1); gap: 10px; }
   .follow--head .follow__btn { width: 40px; height: 40px; }
 }
+.welcome__share { margin-top: 12px; font-size: 15px; line-height: 1.5; color: #4a4339; }
+.welcome__share .btn { margin-top: 8px; display: inline-block; }

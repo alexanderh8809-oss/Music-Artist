@@ -111,6 +111,14 @@
   function welcome(msg, res, onDone) {
     const fan = Number(res.fan) || 0;
     if (fan) store("xh_fan", String(fan));
+    // their own share link, right where they joined (the Founding Fans page has its own share box)
+    if (fan && !$(".share__mine")) {
+      const p = document.createElement("p");
+      p.className = "welcome__share";
+      p.innerHTML = `Your own link: when 5 friends join through it, you're in the <b>Inner Circle</b>. <button class="btn btn--sig btn--sm" type="button">Share your link</button>`;
+      msg.after(p);
+      $("button", p).addEventListener("click", (e) => window.XH.share(window.XH.shareLink(fan), e.target, "Listen to Xander Hudson"));
+    }
     if (!res.founding || !fan) {
       msg.innerHTML = res.already ? "You're already on the list." : `You're on the list. <span class="scrap">see you soon</span>`;
       onDone && onDone();
@@ -240,7 +248,7 @@
       <p>The first 1,000 are Founding Fans, for life.</p>
       ${formHTML("pop-email")}`;
     document.body.appendChild(pop);
-    wireForm(pop, "popup", () => setTimeout(hidePop, 3600));
+    wireForm(pop, "popup", () => { if (!$(".welcome__share", pop)) setTimeout(hidePop, 3600); }); // stays up if it's showing their link
     $(".pop__close", pop).addEventListener("click", () => {
       hidePop();
       store("xh_pop_until", String(Date.now() + 7 * 864e5));

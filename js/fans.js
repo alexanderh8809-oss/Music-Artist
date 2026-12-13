@@ -11,8 +11,9 @@
 
   /* ---------- The sign-up on the pass ---------- */
   wireForm(join, "fans", () => store("xh_sign_done", "1"));
-  if (store("xh_joined") === "1") {
+  if (store("xh_joined") === "1" && mine()) {
     // already joined in this browser: show their number instead of the form
+    // (joined before numbers were saved? the form stays, so typing their email again gets their number and link back)
     $("form", join).hidden = true;
     const fan = mine(), key = store("xh_fan_key");
     if (fan && fan <= 1000 && key && !store("xh_sign_done")) welcome(msg, { fan, founding: true, already: true, key }, () => store("xh_sign_done", "1"));
