@@ -7,7 +7,9 @@
   const box = document.querySelector(".ticker");
   if (!box) return;
   const esc = window.XH.esc;
-  const fallback = (S.links && S.links.spotify) || "#songs";
+  const P = S.presave || {};
+  const presaving = P.url && !(Date.parse(P.release) <= Date.now());
+  const fallback = (presaving && P.url) || (S.links && S.links.spotify) || "#songs";
   let shown = "";
 
   function draw(lines) {

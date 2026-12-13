@@ -67,14 +67,36 @@
   const S = window.SITE || {};
   const sp = String((S.links || {}).spotify || "").match(/open\.spotify\.com\/(?:intl-\w+\/)?(artist|album|playlist|track)\/(\w+)/);
   const listen = $(".listen");
-  if (sp) {
-    listen.innerHTML = `<div class="listen__player"></div>`;
+  const narrow = matchMedia("(max-width: 960px)"), pin = $(".stage__pin"), slot = $(".listen-slot");
+  // phones: the player moves under the opening, where there's room for it
+  const show = () => {
     listen.hidden = false;
     document.body.classList.add("has-listen");
-    // phones: the player moves under the opening, where there's room for it
-    const narrow = matchMedia("(max-width: 960px)"), pin = $(".stage__pin"), slot = $(".listen-slot");
     const seat = () => (narrow.matches ? slot : pin).appendChild(listen);
     seat(); narrow.addEventListener("change", seat);
+  };
+
+  /* Pre-save (content/config.js presave): until release, a countdown + button takes the player's spot */
+  const ps = S.presave || {}, out = Date.parse(ps.release);
+  if (ps.url && !(out <= Date.now())) {
+    listen.innerHTML = `<div class="presave">
+        <p class="presave__kicker">New song</p>
+        <p class="presave__song">${esc(ps.song || "")}</p>
+        <p class="presave__count" aria-live="off"></p>
+        <a class="btn btn--hit presave__btn" href="${esc(ps.url)}" target="_blank" rel="noopener" data-track="presave">Pre-save on Spotify</a>
+      </div>`;
+    show();
+    const count = $(".presave__count", listen), pad = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      const s = Math.max(0, Math.floor((out - Date.now()) / 1000));
+      if (isNaN(out)) count.textContent = "Coming soon";
+      else if (!s) { count.textContent = "Out now"; clearInterval(t); }
+      else count.textContent = `${Math.floor(s / 86400)}d ${pad(Math.floor(s / 3600) % 24)}h ${pad(Math.floor(s / 60) % 60)}m ${pad(s % 60)}s`;
+    };
+    const t = setInterval(tick, 1000); tick();
+  } else if (sp) {
+    listen.innerHTML = `<div class="listen__player"></div>`;
+    show();
 
     // the full player with its track list where there's room (phones, big screens); the slim one on laptops, so it clears the name
     const tall = narrow.matches || matchMedia("(min-width: 1280px) and (min-height: 880px)").matches;

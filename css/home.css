@@ -123,3 +123,11 @@
 .phone__text strong { font-size: 15px; }
 .phone__text em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+
+/* ---------- Pre-save: countdown + button where the Spotify player goes (content/config.js presave) ---------- */
+.presave { background: rgba(11, 11, 12, .82); padding: 16px 18px 18px; backdrop-filter: blur(6px); }
+.presave p { margin: 0; max-width: none; }
+.presave__kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--bone-dim); }
+.presave__song { font-family: Anton, sans-serif; font-size: 32px; line-height: 1.05; text-transform: uppercase; color: var(--bone, #f2ede4); }
+.presave__count { font-family: Doto, monospace; font-weight: 900; font-size: 22px; color: #ffb43a; text-shadow: 0 0 6px rgba(255, 170, 40, .65); margin: 4px 0 12px !important; font-variant-numeric: tabular-nums; }
+.presave__btn { width: 100%; }
