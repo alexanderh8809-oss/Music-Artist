@@ -83,26 +83,72 @@
     });
     ctx.stroke();
   }
+  /* ---------- Land: Natural Earth (public domain) at 1:110m, from the world-atlas package ----------
+     Drawn as a field of dots (the continents) plus coastlines. If it can't load, the globe works without land. */
+  let dots = [], coasts = [];
+  fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json").then((r) => r.json()).then((topo) => {
+    const [sx, sy] = topo.transform.scale, [tx, ty] = topo.transform.translate;
+    // TopoJSON arcs are delta-encoded; turn each into [lat, lon] points
+    const arcs = topo.arcs.map((a) => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [y * sy + ty, x * sx + tx]; }); });
+    const ring = (ids) => ids.flatMap((i, k) => { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; return k ? a.slice(1) : a; });
+    const polys = [];
+    topo.objects.land.geometries.forEach((g) => (g.type === "Polygon" ? [g.arcs] : g.arcs).forEach((p) => polys.push(p.map(ring))));
+    coasts = polys.flat();
+    const inRing = (r, la, lo) => {
+      let c = false;
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const [ya, xa] = r[i], [yb, xb] = r[j];
+        if ((ya > la) !== (yb > la) && lo < ((xb - xa) * (la - ya)) / (yb - ya) + xa) c = !c;
+      }
+      return c;
+    };
+    const boxes = polys.map((p) => { const la = p[0].map((q) => q[0]), lo = p[0].map((q) => q[1]); return [Math.min(...la), Math.max(...la), Math.min(...lo), Math.max(...lo)]; });
+    const isLand = (la, lo) => polys.some((p, k) => { const b = boxes[k]; return la >= b[0] && la <= b[1] && lo >= b[2] && lo <= b[3] && inRing(p[0], la, lo) && !p.slice(1).some((h) => inRing(h, la, lo)); });
+    const out = [];
+    for (let la = -58; la <= 80; la += 2.2) {
+      const step = 2.2 / Math.max(0.2, Math.cos(la * D)); // same spacing on the ground, not crowded near the poles
+      for (let lo = -180; lo < 180; lo += step) if (isLand(la, lo)) out.push([la, lo]);
+    }
+    dots = out;
+    if (still) requestAnimationFrame(frame);
+  }).catch(() => {});
+
+  // a spot's colour: few people = a dim ember, many = white-hot
+  const heat = (w) => [255, Math.round(106 + 134 * w), Math.round(61 + 149 * w)].join(",");
+
   function frame(t) {
     ctx.clearRect(0, 0, W, H);
     // the sphere: a soft edge glow and a dark body
     const g = ctx.createRadialGradient(cx, cy - R * 0.3, R * 0.1, cx, cy, R * 1.05);
     g.addColorStop(0, "rgba(43,184,163,.10)"); g.addColorStop(0.9, "rgba(19,20,23,.0)"); g.addColorStop(1, "rgba(43,184,163,.18)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
-    ctx.strokeStyle = "rgba(242,236,226,.16)"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(242,236,226,.08)"; ctx.lineWidth = 1;
     for (let la = -60; la <= 60; la += 30) line(Array.from({ length: 73 }, (_, i) => [la, i * 5 - 180]));
     for (let lo = -180; lo < 180; lo += 30) line(Array.from({ length: 37 }, (_, i) => [i * 5 - 90, lo]));
-    ctx.strokeStyle = "rgba(242,236,226,.3)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
-    // the lights: bigger and brighter where more people listen, each breathing on its own beat
+    // the continents: dots for the land, a thin line for the coast
+    const ds = Math.max(1.2, R / 220);
+    dots.forEach(([la, lo]) => {
+      const [x, y, z] = proj(la, lo);
+      if (z <= 0) return;
+      ctx.fillStyle = `rgba(242,236,226,${(0.12 + 0.33 * z).toFixed(2)})`;
+      ctx.fillRect(x - ds / 2, y - ds / 2, ds, ds);
+    });
+    ctx.strokeStyle = "rgba(242,236,226,.4)"; ctx.lineWidth = 0.8;
+    coasts.forEach(line);
+    ctx.strokeStyle = "rgba(242,236,226,.3)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+    // the lights: bigger, brighter and hotter in colour where more people listen, each breathing on its own beat.
+    // "lighter" adds them up, so spots close together glow brighter where they overlap.
+    ctx.globalCompositeOperation = "lighter";
     lights.forEach((L, i) => {
       const [x, y, z] = proj(L.lat, L.lon);
       if (z < 0.02) return;
       const pulse = still ? 1 : 0.8 + 0.2 * Math.sin(t / 700 + i * 1.7);
       const r = (4 + 22 * L.w) * pulse * (open ? 1 : 1.3) * (0.4 + 0.6 * z);
       const h = ctx.createRadialGradient(x, y, 0, x, y, r);
-      h.addColorStop(0, `rgba(255,214,170,${0.95 * z})`); h.addColorStop(0.25, `rgba(255,106,61,${0.65 * z})`); h.addColorStop(1, "rgba(255,106,61,0)");
+      h.addColorStop(0, `rgba(${heat(L.w)},${(0.55 + 0.45 * L.w) * z})`); h.addColorStop(0.3, `rgba(255,106,61,${(0.35 + 0.4 * L.w) * z})`); h.addColorStop(1, "rgba(255,106,61,0)");
       ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
     });
+    ctx.globalCompositeOperation = "source-over";
     if (!still && !dragging) rot += open ? 0.0016 : 0.0006;
     if (!still || dragging) requestAnimationFrame(frame);
   }
