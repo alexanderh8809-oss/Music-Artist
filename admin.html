@@ -61,6 +61,12 @@
     .key p { color: var(--bone-dim); }
     .bar-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .note { color: var(--bone-dim); font-size: 13px; margin-top: 22px; }
+    .announce { margin-bottom: 14px; }
+    .announce ol { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px; }
+    .announce li { display: grid; grid-template-columns: 28px 1.4fr 1fr; gap: 8px; align-items: center; }
+    .announce li > span { font-family: var(--f-label); font-stretch: 62%; font-weight: 800; color: var(--bone-dim); }
+    .announce input { width: 100%; min-height: 40px; padding: 0 12px; border-radius: 3px; border: 1.5px solid rgba(242,236,226,.2); background: var(--ink); color: var(--bone); font: inherit; font-size: 15px; }
+    @media (max-width: 640px) { .announce li { grid-template-columns: 28px 1fr; } .announce li input + input { grid-column: 2; } }
   </style>
 </head>
 <body>
@@ -158,6 +164,17 @@
           </div>
         </div>
 
+        <section class="card announce" id="announce" aria-labelledby="announce-title">
+          <h2 id="announce-title">Announcement strip</h2>
+          <p>The glowing lines that slide across the top of the home page. Fill as many as you like; empty ones are skipped and the dots go between them on their own. Link is optional (blank = your Spotify, or the Music section).</p>
+          <form id="announceform">
+            <ol>${Array.from({ length: 6 }, (_, i) => `<li><span>${i + 1}</span>
+              <input name="text" maxlength="80" placeholder="${i ? "" : "e.g. Now arriving: Lucia"}" aria-label="Line ${i + 1}">
+              <input name="link" type="url" placeholder="Link (optional)" aria-label="Line ${i + 1} link"></li>`).join("")}</ol>
+            <div class="bar-actions"><button class="btn btn--hit btn--sm" type="submit">Save strip</button><span id="announcemsg" class="empty" role="status"></span></div>
+          </form>
+        </section>
+
         <section class="tiles" aria-label="Totals">
           ${tile("Visits", fmt(t.visits))}
           ${tile("People", fmt(t.visitors), "different visitors")}
@@ -209,7 +226,26 @@
         <p class="note">Visits from this browser count too. <button class="btn btn--sm" type="button" id="logout">Forget my key</button></p>`;
 
       root.querySelectorAll("[data-days]").forEach((b) => b.addEventListener("click", () => { days = +b.dataset.days; set("xh_admin_days", days); load(); }));
+      setupAnnounce();
       document.getElementById("logout").addEventListener("click", () => { set("xh_admin_key", ""); askKey(); });
+    }
+
+    /* ---------- Announcement strip editor ---------- */
+    function setupAnnounce() {
+      const form = document.getElementById("announceform"), msg = document.getElementById("announcemsg");
+      const rows = [...form.querySelectorAll("li")];
+      const fill = (lines) => rows.forEach((li, i) => { const l = lines[i] || {}; li.children[1].value = l.text || ""; li.children[2].value = l.link || ""; });
+      fill((window.SITE || {}).announcements || []);
+      fetch(`${API}?announcements=1`).then((r) => r.json()).then((d) => { if (d.ok && Array.isArray(d.lines)) fill(d.lines); }).catch(() => {});
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const lines = rows.map((li) => ({ text: li.children[1].value.trim(), link: li.children[2].value.trim() })).filter((l) => l.text);
+        msg.textContent = "Saving…";
+        fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "announcements", key: get("xh_admin_key"), lines }) })
+          .then((r) => r.json())
+          .then((d) => { msg.textContent = d.ok ? (lines.length ? "Saved. It's live on the home page." : "Saved. The strip is hidden.") : "Didn't save. Has the new Code.gs been deployed?"; if (d.ok) fill(d.lines); })
+          .catch(() => (msg.textContent = "Couldn't reach the Google Sheet."));
+      });
     }
 
     /* tooltips for the day columns */

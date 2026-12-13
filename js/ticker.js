@@ -1,14 +1,38 @@
-/* Announcement strip: the lines in content/config.js, doubled so the loop is seamless */
+/* Announcement strip: lines you set on the dashboard (saved in the Google Sheet backend),
+   or the ones in content/config.js until you do. Each line gets a lit dot before it (css/ticker.css).
+   The set is repeated so the loop is seamless and fills wide screens. */
 (function () {
   const S = window.SITE || {};
-  const lines = S.announcements || [];
+  const API = (S.backend || "").trim();
   const box = document.querySelector(".ticker");
-  if (!box || !lines.length) return;
+  if (!box) return;
   const esc = window.XH.esc;
   const fallback = (S.links && S.links.spotify) || "#songs";
-  let set = lines.map((l) => `<a href="${esc(l.link || fallback)}"${/^https?:/.test(l.link || fallback) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.text)}</a>`).join("");
-  set = set.repeat(Math.max(1, Math.ceil(8 / lines.length))); // wide enough to fill big screens
-  box.innerHTML = `<div class="ticker__track"><div class="ticker__set">${set}</div><div class="ticker__set" aria-hidden="true">${set}</div></div>`;
-  box.querySelectorAll('[aria-hidden] a').forEach((a) => a.tabIndex = -1);
-  box.hidden = false;
+  let shown = "";
+
+  function draw(lines) {
+    const sig = JSON.stringify(lines);
+    if (sig === shown) return;
+    shown = sig;
+    if (!lines.length) { box.hidden = true; box.innerHTML = ""; return; }
+    let set = lines.map((l) => {
+      const href = l.link || fallback;
+      return `<a href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.text)}</a>`;
+    }).join("");
+    set = set.repeat(Math.max(1, Math.ceil(8 / lines.length)));
+    box.innerHTML = `<div class="ticker__track"><div class="ticker__set">${set}</div><div class="ticker__set" aria-hidden="true">${set}</div></div>`;
+    box.querySelectorAll("[aria-hidden] a").forEach((a) => (a.tabIndex = -1));
+    box.hidden = false;
+  }
+
+  // show the last lines this browser saw (or config.js) at once, then swap in the latest
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem("xh_announce")); } catch {}
+  draw(Array.isArray(cached) ? cached : S.announcements || []);
+  if (!API) return;
+  fetch(API + "?announcements=1").then((r) => r.json()).then((d) => {
+    if (!d.ok || !Array.isArray(d.lines)) return; // never set on the dashboard: keep config.js
+    try { localStorage.setItem("xh_announce", JSON.stringify(d.lines)); } catch {}
+    draw(d.lines);
+  }).catch(() => {});
 })();

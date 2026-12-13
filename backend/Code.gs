@@ -12,6 +12,8 @@
       Founding Fans register (names only, never emails) is public.
    5. Counts who fans' share links bring in ("Shares" tab), and opens
       the demo fans break open together ("Unlock" tab).
+   6. Keeps the lines of the home page's announcement strip, which
+      you edit on the dashboard (admin.html).
 
    Setup steps are in backend/SETUP.md.
    ============================================================ */
@@ -61,6 +63,7 @@ function doPost(e) {
     if (body.type === "wall") return json(signWall(ss, body));
     if (body.type === "inquiry") return json(addInquiry(ss, body));
     if (body.type === "ref") return json(addRef(ss, body));
+    if (body.type === "announcements") return json(saveAnnouncements(body));
     if (body.type === "events" && Array.isArray(body.events)) {
       const rows = body.events.slice(0, 50).map(eventRow);
       if (rows.length) {
@@ -211,11 +214,28 @@ function eventRow(x) {
     clip(x.referrer, 80), clip(x.detail, 120), clip(x.device, 12), clip(x.tz, 40), clip(x.lang, 12), clip(x.screen, 12)];
 }
 
+/* ---------- The home page's announcement strip ---------- */
+// Saved in Script Properties. null = never set (the site uses content/config.js); [] = strip hidden.
+function announcements() {
+  const raw = PropertiesService.getScriptProperties().getProperty("ANNOUNCEMENTS");
+  return { ok: true, lines: raw ? JSON.parse(raw) : null };
+}
+function saveAnnouncements(b) {
+  const props = PropertiesService.getScriptProperties();
+  if (!b.key || b.key !== props.getProperty("ADMIN_KEY")) return { ok: false, error: "key" };
+  const lines = (Array.isArray(b.lines) ? b.lines : []).slice(0, 8)
+    .map((l) => ({ text: clip(l && l.text, 80).trim(), link: clip(l && l.link, 300).trim() }))
+    .filter((l) => l.text);
+  props.setProperty("ANNOUNCEMENTS", JSON.stringify(lines));
+  return { ok: true, lines };
+}
+
 /* ---------- Reads for the private dashboard ---------- */
 function doGet(e) {
   const p = e.parameter || {};
   if (p.wall) return json(wall());
   if (p.places) return json(places());
+  if (p.announcements) return json(announcements());
   const key = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
   if (!key || p.key !== key) return json({ ok: false, error: "key" });
   const days = Math.min(365, Math.max(1, Number(p.days) || 30));

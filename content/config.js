@@ -30,8 +30,9 @@ window.SITE = {
     { video: "https://www.tiktok.com/@xanderhudsonnyc/video/7591370688758402334", poster: "images/tiktok-until-i-found-you.jpg", title: "Until I Found You", views: "1.5M" }
   ],
 
-  // The announcement strip that slides across the top of the home page,
-  // worded like subway announcements. Add, remove or reword lines freely.
+  // The announcement strip that slides across the top of the home page.
+  // Easiest: change it on your dashboard (admin.html), no code needed. These lines
+  // are only used until you save it there once.
   // link: where a click goes. Leave "" to use your Spotify link (or the Music section).
   // Set announcements: [] to hide the strip.
   announcements: [
