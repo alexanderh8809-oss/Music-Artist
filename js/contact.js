@@ -17,8 +17,7 @@
     L.spotify && ["Spotify", link(L.spotify, "Listen")],
     L.tiktok && ["TikTok", link(L.tiktok, "@" + (L.tiktok.match(/@([^/?]+)/) || [, "profile"])[1])],
     L.instagram && ["Instagram", link(L.instagram, "Follow")],
-    L.youtube && ["YouTube", link(L.youtube, "Watch")],
-    ["The story so far", `<a href="journey.html">The Journey</a>`]
+    L.youtube && ["YouTube", link(L.youtube, "Watch")]
   ].filter(Boolean);
   $(".glance__list").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   const mail = $(".glance__mail");
