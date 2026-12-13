@@ -151,7 +151,7 @@
           </div>
         </article>
       </div>`;
-    const mail = $(".mail", song), phone = matchMedia("(max-width: 959px)").matches;
+    const mail = $(".mail", song), phone = matchMedia("(max-width: 719px)").matches;
     const step = (cls, ms) => timers.push(setTimeout(() => mail.classList.add(cls), ms + (phone ? 450 : 0))); // phones: open once the scroll lands
     step("is-flap", 30); step("is-out", 420); step("is-done", 1000);
 

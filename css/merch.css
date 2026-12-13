@@ -8,8 +8,9 @@
 .shop-head p { color: var(--bone-dim); max-width: 44ch; margin: 0; }
 
 .music { display: grid; gap: 8px; max-width: 1240px; margin: 0 auto; }
-@media (min-width: 960px) {
+@media (min-width: 720px) {
   .music { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; padding-right: var(--gutter); align-items: start; }
+  .music .rack { --w: min(30vw, 340px); }
   .song { position: sticky; top: 96px; padding-top: 40px; }
 }
 .rack { --w: min(68vw, 340px); position: relative; padding: 40px 0 10px; overflow: hidden; }
@@ -142,5 +143,5 @@
 .mail__video iframe, .mail__video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .mail__buy { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; border-top: 1px dashed rgba(42,35,29,.35); }
 .mail__buy span { font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; }
-@media (max-width: 959px) { .song { padding: 8px var(--gutter) 0; scroll-margin-top: 80px; } }
+@media (max-width: 719px) { .song { padding: 8px var(--gutter) 0; scroll-margin-top: 80px; } }
 @media (prefers-reduced-motion: reduce) { .mail__env { display: none; } .mail__letter { transform: none; max-height: none; margin: 0; transition: none; } }
