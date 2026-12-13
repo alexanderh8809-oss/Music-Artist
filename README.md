@@ -65,7 +65,7 @@ Everyone hears the preview; the full link stays in the Sheet until the goal is h
 
 ## The back wall
 
-Behind the Founding Fans page, fans' names fill the whole background, small and faint, repeating until the page is covered. Names come from the **Wall name** column (everyone gives one when they join). To hide someone, type **No** in **Show on wall**.
+Behind the Founding Fans page, fans' names fill the whole background, small and faint, repeating until the page is covered. Names come from the **Wall name** column (everyone gives one when they join). **Show on wall** is a checkbox: untick it to hide a name, tick it to show it (the site updates right away). It ticks itself for normal names; names that look rude start unticked.
 
 ## The listener globe
 

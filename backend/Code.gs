@@ -21,7 +21,8 @@
 const TZ = "America/New_York";
 const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock";
 const FOUNDING = 1000; // the first this-many signups are Founding Fans, for life
-// Fan # and Founding never change once written. "Show on wall": type No to hide a name from the register.
+// Fan # and Founding never change once written. "Show on wall" is a checkbox: untick it to hide a name.
+// It ticks itself for normal names; names that look rude start unticked, so tick them only if they're fine.
 const SUB_HEAD = ["Time", "Email", "Source", "Page", "Visitor", "How", "Fan #", "Founding", "Wall name", "Show on wall", "Key", "Ref"];
 // One row per new person a fan's share link brought: "listen" (opened it) or "join" (joined the list).
 const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind"];
@@ -44,6 +45,12 @@ function setup() {
     const range = subs.getRange(2, 7, n, 2), vals = range.getValues();
     vals.forEach((v, i) => { if (!v[0]) { v[0] = i + 1; v[1] = i + 1 <= FOUNDING ? "Yes" : "No"; } });
     range.setValues(vals);
+  }
+  // "Show on wall" becomes a checkbox; old Yes/No/blank values carry over
+  if (n > 0) {
+    const show = subs.getRange(2, 10, n, 1), names = subs.getRange(2, 9, n, 1).getValues();
+    const vals = show.getValues().map((v, i) => [!!names[i][0] && String(v[0]).toLowerCase() !== "no" && v[0] !== false]);
+    show.insertCheckboxes().setValues(vals);
   }
   MailApp.getRemainingDailyQuota(); // asks for permission to email you industry messages
   const props = PropertiesService.getScriptProperties();
@@ -91,9 +98,10 @@ function addSubscriber(ss, b) {
   const fan = sh.getLastRow(), founding = fan <= FOUNDING;
   const key = Utilities.getUuid().replace(/-/g, "");
   const ref = referrer(sh, b.ref, b.visitor), name = cleanName(b.name);
-  // the name they typed goes straight onto the wall; type No in "Show on wall" to hide it
+  // the name they typed goes straight onto the wall, unless it looks rude; untick "Show on wall" to hide it
   sh.appendRow([new Date(), email, clip(b.source, 40), clip(b.page, 80), clip(b.visitor, 40), clip(b.how, 20),
-    fan, founding ? "Yes" : "No", name, name ? "Yes" : "", key, ref || ""]);
+    fan, founding ? "Yes" : "No", name, "", key, ref || ""]);
+  sh.getRange(sh.getLastRow(), 10).insertCheckboxes().setValue(!!name && !rude(name));
   if (ref) { ss.getSheetByName(SHARES).appendRow([new Date(), ref, clip(b.visitor, 40), "join"]); CacheService.getScriptCache().remove("wall"); }
   if (founding) CacheService.getScriptCache().remove("wall");
   // the signup also counts as an event, so the dashboard can see where it happened
@@ -126,6 +134,25 @@ function addRef(ss, b) {
 
 /* A Founding Fan puts a name in the register. The key came back with their signup,
    so only the browser that joined can name that line. */
+/* Names that look rude start hidden. Long words are caught anywhere in the name (also with 0/1/3/4/5/@/$ for letters);
+   short ones only as a whole word, so "Cassandra" or "Titus" still show. Add words to either list. */
+const RUDE_ANY = ["fuck", "shit", "bitch", "cunt", "dick", "cock", "pussy", "nigg", "fagg", "whore", "slut", "penis", "vagina",
+  "porn", "rape", "nazi", "hitler", "retard", "wank", "twat", "boob", "dildo", "anal", "jizz", "kkk"];
+const RUDE_WORD = ["ass", "cum", "fag", "tit", "tits", "sex", "hoe", "fap", "nut", "poop", "pee", "butt"];
+function rude(name) {
+  const t = String(name).toLowerCase().replace(/[0134@5$]/g, (c) => ({ 0: "o", 1: "i", 3: "e", 4: "a", "@": "a", 5: "s", $: "s" })[c]);
+  // each word, plus spaced-out letters joined ("f u c k"), each also with repeats cut ("fuuuck")
+  const words = t.replace(/\b([a-z])[^a-z]+(?=[a-z]\b)/g, "$1").split(/[^a-z]+/).filter(Boolean);
+  const forms = words.concat(words.map((w) => w.replace(/(.)\1+/g, "$1")));
+  return forms.some((w) => RUDE_WORD.includes(w) || RUDE_ANY.some((r) => w.includes(r)));
+}
+const shown = (v) => v === true || String(v).toLowerCase() === "yes";
+
+/* Ticking or unticking "Show on wall" updates the site right away (no two-minute wait). */
+function onEdit(e) {
+  if (e && e.range.getSheet().getName() === SUBS && e.range.getColumn() <= 10 && e.range.getLastColumn() >= 9) CacheService.getScriptCache().remove("wall");
+}
+
 const cleanName = (v) => clip(v, 40).replace(/[^\p{L}\p{N} @._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
 
 function signWall(ss, b) {
@@ -135,7 +162,8 @@ function signWall(ss, b) {
   const sh = ss.getSheetByName(SUBS);
   const hit = sh.getRange("K:K").createTextFinder(key).matchEntireCell(true).findNext();
   if (!hit || sh.getRange(hit.getRow(), 8).getValue() !== "Yes") return { ok: false };
-  sh.getRange(hit.getRow(), 9, 1, 2).setValues([[name, "Yes"]]);
+  sh.getRange(hit.getRow(), 9).setValue(name);
+  sh.getRange(hit.getRow(), 10).insertCheckboxes().setValue(!rude(name));
   CacheService.getScriptCache().remove("wall");
   return { ok: true, name };
 }
@@ -184,7 +212,7 @@ function wall() {
   }
   const out = {
     ok: true, limit: FOUNDING, taken: Math.min(rows.length, FOUNDING),
-    names: rows.filter((r) => r[7] === "Yes" && r[8] && String(r[9]).toLowerCase() !== "no").map((r) => ({ n: Number(r[6]), name: String(r[8]) })),
+    names: rows.filter((r) => r[7] === "Yes" && r[8] && shown(r[9])).map((r) => ({ n: Number(r[6]), name: String(r[8]) })),
     shares, unlock
   };
   cache.put("wall", JSON.stringify(out), 120);
