@@ -93,6 +93,18 @@
 .epk__hit:hover, .epk__hit:focus-visible, .epk__hit.is-playing { background-color: rgba(255,255,255,.08); box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
 .epk__hit.is-playing::after { content: "❚❚"; position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(18px, 3vw, 34px); color: #fff; background: rgba(0,0,0,.45); border-radius: inherit; }
 .epk__video { border-radius: 0; }
+/* no link yet: hovering or tapping shows "Coming soon" */
+.epk__hit.is-soon, .epk__video .is-soon { cursor: help; }
+.is-soon::before {
+  content: "Coming soon"; position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 4px; z-index: 3;
+  padding: 5px 10px; border-radius: 4px; background: var(--ink, #111); color: var(--bone, #f2ece2); font-size: 13px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .15s, translate .15s;
+}
+.epk__video .is-soon { position: relative; }
+.epk__video .is-soon::before { bottom: auto; top: 50%; translate: -50% -50%; }
+.is-soon:hover::before, .is-soon:focus-visible::before, .is-soon.is-ping::before { opacity: 1; translate: -50% 0; }
+.epk__video .is-soon:hover::before, .epk__video .is-soon:focus-visible::before, .epk__video .is-soon.is-ping::before { translate: -50% -50%; }
+.epk__video:has(.is-soon:hover) { background-color: rgba(255,255,255,.08); box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
 .epk__video button { width: 100%; height: 100%; border: 0; background: none; cursor: pointer; }
 .epk__video iframe, .epk__video video { width: 100%; height: 100%; border: 0; background: #000; }
 .epk__player { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 50; width: min(480px, calc(100% - 24px)); }

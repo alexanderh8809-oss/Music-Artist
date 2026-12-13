@@ -9,18 +9,20 @@
 
   /* ---------- The EPK: click spots on the design (content/epk.js) ---------- */
   const E = window.EPK || {}, L = S.links || {};
-  const out = (a, u) => { if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener"; } else a.hidden = true; };
+  // a spot with no link yet still lights up and says "Coming soon", so the design never feels dead
+  const soon = (el) => { el.classList.add("is-soon"); if (el.tagName === "A") el.tabIndex = 0; el.onclick = (e) => { e.preventDefault(); el.classList.add("is-ping"); clearTimeout(el.pingT); el.pingT = setTimeout(() => el.classList.remove("is-ping"), 1400); }; };
+  const out = (a, u) => { if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener"; } else soon(a); };
   document.querySelectorAll(".epk [data-social]").forEach((a) => { out(a, L[a.dataset.social]); a.dataset.track = a.dataset.social; });
   document.querySelectorAll(".epk [data-playlist]").forEach((a) => out(a, (E.playlists || [])[a.dataset.playlist]));
   const mails = { music: to, manager: E.manager };
-  document.querySelectorAll(".epk [data-mail]").forEach((a) => { const m = mails[a.dataset.mail]; if (m) a.href = "mailto:" + m; else a.hidden = true; });
+  document.querySelectorAll(".epk [data-mail]").forEach((a) => { const m = mails[a.dataset.mail]; if (m) a.href = "mailto:" + m; else soon(a); });
 
   // songs: a clip plays right here; otherwise the Spotify player opens at the bottom
   const player = $(".epk__player"), audio = new Audio();
   $(".epk__player button").onclick = () => { player.hidden = true; player.querySelector("iframe")?.remove(); };
   document.querySelectorAll(".epk [data-song]").forEach((b) => {
     const s = (E.songs || {})[b.dataset.song] || {};
-    if (!s.audio && !s.spotify) return (b.hidden = true);
+    if (!s.audio && !s.spotify) return soon(b);
     b.onclick = () => {
       window.XH.track("epk_play", b.dataset.song);
       if (s.audio) {
@@ -40,7 +42,7 @@
 
   // live performance: plays inside the gray box
   const vbox = $(".epk__video"), V = E.video || "";
-  if (!V) vbox.hidden = true;
+  if (!V) soon($("button", vbox));
   else $("button", vbox).onclick = () => {
     window.XH.track("epk_video", "");
     const id = (V.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
