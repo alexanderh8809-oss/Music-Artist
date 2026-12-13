@@ -301,13 +301,12 @@
         <ul class="directory">
           <li><a href="merch.html"><b>1</b>Music</a></li>
           <li><a href="fans.html"><b>2</b>Founding Fans</a></li>
-          <li><a href="contact.html"><b>3</b>Industry</a></li>
           <li><a href="./#shows"><b>X</b>Shows</a></li>
         </ul>
       </div>
       <div>
         <span class="label">Labels, booking, press</span>
-        <a href="contact.html">Industry contact</a><br>
+        <a href="contact.html">EPK</a><br>
         <a href="mailto:${esc(S.industryEmail || S.contactEmail)}">${esc(S.industryEmail || S.contactEmail)}</a>
       </div>
       ${socials ? `<nav class="follow" aria-label="Follow Xander">${socials}</nav>` : ""}
