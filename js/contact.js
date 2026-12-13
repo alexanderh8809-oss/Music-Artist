@@ -12,33 +12,64 @@
   // a spot with no link yet still lights up and says "Coming soon", so the design never feels dead
   const soon = (el) => { el.classList.add("is-soon"); if (el.tagName === "A") el.tabIndex = 0; el.onclick = (e) => { e.preventDefault(); el.classList.add("is-ping"); clearTimeout(el.pingT); el.pingT = setTimeout(() => el.classList.remove("is-ping"), 1400); }; };
   const out = (a, u) => { if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener"; } else soon(a); };
-  document.querySelectorAll(".epk [data-social]").forEach((a) => { out(a, L[a.dataset.social]); a.dataset.track = a.dataset.social; });
-  document.querySelectorAll(".epk [data-playlist]").forEach((a) => out(a, (E.playlists || [])[a.dataset.playlist]));
+  document.querySelectorAll(".epk [data-social]").forEach((a) => { out(a, (E.socials || {})[a.dataset.social] || L[a.dataset.social]); a.dataset.track = a.dataset.social; });
+  document.querySelectorAll(".epk [data-word]").forEach((a) => out(a, (E.words || {})[a.dataset.word]));
   const mails = { music: to, manager: E.manager };
   document.querySelectorAll(".epk [data-mail]").forEach((a) => { const m = mails[a.dataset.mail]; if (m) a.href = "mailto:" + m; else soon(a); });
 
-  // songs: a clip plays right here; otherwise the Spotify player opens at the bottom
-  const player = $(".epk__player"), audio = new Audio();
-  $(".epk__player button").onclick = () => { player.hidden = true; player.querySelector("iframe")?.remove(); };
-  document.querySelectorAll(".epk [data-song]").forEach((b) => {
-    const s = (E.songs || {})[b.dataset.song] || {};
-    if (!s.audio && !s.spotify) return soon(b);
-    b.onclick = () => {
-      window.XH.track("epk_play", b.dataset.song);
-      if (s.audio) {
-        const same = audio.src.endsWith(s.audio);
-        document.querySelectorAll(".epk [data-song]").forEach((o) => o.classList.remove("is-playing"));
-        if (same && !audio.paused) return audio.pause();
-        if (!same) audio.src = s.audio;
-        audio.play(); b.classList.add("is-playing");
-        audio.onended = audio.onpause = () => b.classList.remove("is-playing");
-      } else {
-        player.querySelector("iframe")?.remove();
-        player.insertAdjacentHTML("afterbegin", `<iframe src="${esc(s.spotify.replace("open.spotify.com/", "open.spotify.com/embed/"))}?autoplay=1" allow="autoplay; encrypted-media" title="Spotify player"></iframe>`);
-        player.hidden = false;
-      }
-    };
+  // playlists: the cover you point at grows and says what the playlist is; on phones the first tap opens it, the second follows the link
+  const touch = matchMedia("(hover: none)").matches;
+  document.querySelectorAll(".epk .pl").forEach((a) => {
+    const p = (E.playlists || [])[a.dataset.playlist] || {};
+    a.setAttribute("aria-label", p.name || "Playlist");
+    $(".pl__card", a).innerHTML = `<b>${esc(p.name || "Playlist")}</b>${p.about ? `<span>${esc(p.about)}</span>` : ""}<i>${p.url ? "Open on Spotify ↗" : "Coming soon"}</i>`;
+    out(a, p.url);
+    a.addEventListener("click", (e) => {
+      if (!touch || a.classList.contains("is-open")) return;
+      e.preventDefault();
+      document.querySelectorAll(".epk .pl").forEach((o) => o.classList.toggle("is-open", o === a));
+    });
   });
+
+  // songs: a clip plays right here, or a YouTube link plays in the small player at the bottom. The record spins while it plays.
+  const player = $(".epk__player"), audio = new Audio(), discs = [...document.querySelectorAll(".epk [data-song]")];
+  let yt = null, ytLoad = null, now = "";
+  const spin = (id) => discs.forEach((d) => d.classList.toggle("is-playing", !!id && d.dataset.song === id));
+  const ytId = (u) => (String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+  const loadYT = () => ytLoad || (ytLoad = new Promise((ok) => {
+    window.onYouTubeIframeAPIReady = ok;
+    const js = document.createElement("script"); js.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(js);
+  }));
+  audio.onplay = () => spin(now);
+  audio.onpause = audio.onended = () => spin("");
+  $(".epk__player button").onclick = () => { player.hidden = true; if (yt) yt.stopVideo(); spin(""); };
+  function play(id) {
+    const s = (E.songs || {})[id] || {}, vid = ytId(s.youtube);
+    window.XH.track("epk_play", id);
+    const same = now === id; now = id;
+    if (s.audio) {
+      if (yt) yt.pauseVideo();
+      player.hidden = true;
+      if (same && !audio.paused) return audio.pause();
+      if (!same) audio.src = s.audio;
+      return audio.play();
+    }
+    audio.pause();
+    if (same && yt && player.hidden === false) return yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo();
+    player.hidden = false;
+    loadYT().then(() => {
+      if (yt) return yt.loadVideoById(vid);
+      yt = new YT.Player($(".epk__yt", player), { videoId: vid, playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+        events: { onReady: (e) => e.target.playVideo(), onStateChange: (e) => spin(e.data === 1 ? now : "") } });
+    });
+  }
+  discs.forEach((b) => {
+    const s = (E.songs || {})[b.dataset.song] || {};
+    if (!s.audio && !ytId(s.youtube)) return soon(b);
+    b.addEventListener("pointerenter", () => { if (s.youtube) loadYT(); }, { once: true });
+    b.onclick = () => play(b.dataset.song);
+  });
+  document.querySelectorAll(".epk [data-play]").forEach((a) => a.onclick = (e) => { e.preventDefault(); play(a.dataset.play); });
 
   // live performance: plays inside the gray box
   const vbox = $(".epk__video"), V = E.video || "";

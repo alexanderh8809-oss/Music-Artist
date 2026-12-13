@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1213s">
-  <link rel="stylesheet" href="css/contact.css?v=1213epk5">
+  <link rel="stylesheet" href="css/contact.css?v=1213epk6">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/Music-Artist/*"},"eagerness":"moderate"}]}</script>
@@ -41,21 +41,37 @@
          Spots are placed in % of the image, so they line up at any size. Links: content/epk.js -->
     <article class="epk">
       <img class="epk__art" src="images/epk/epk.jpg?v=2" alt="Xander Hudson EPK" width="1728" height="2304">
-      <button class="epk__hit" data-song="lucia" style="--x:4.7;--y:8.9;--w:19.3;--h:11.4" aria-label="Play Lucia"></button>
-      <button class="epk__hit" data-song="leave" style="--x:5.3;--y:23.8;--w:19.3;--h:10.6" aria-label="Play Leave"></button>
+      <!-- songs: on hover the cover slides one way and the record comes out the other; it spins while playing.
+           Spots below here are in pixels of the 1728px-wide design (--u is one of them). -->
+      <button class="epk__disc" data-song="lucia" style="--x:20;--y:192;--w:450;--h:284;--label:#c7a3d6" aria-label="Play Lucia">
+        <span class="disc__back"></span><span class="disc__vinyl"></span><img class="disc__cover" src="images/epk/cover-lucia.jpg" alt="">
+      </button>
+      <button class="epk__disc epk__disc--flip" data-song="leave" style="--x:50;--y:535;--w:430;--h:268;--label:#e2703c" aria-label="Play Leave">
+        <span class="disc__back"></span><span class="disc__vinyl"></span><img class="disc__cover" src="images/epk/cover-leave.jpg" alt="">
+      </button>
+      <!-- words in the bio that pop out -->
+      <a class="epk__hit epk__grow epk__word" data-play="lucia" href="#" style="--x:79.4;--y:12.3;--w:5.4;--h:2.1" aria-label="Play Lucia" data-tip="Play ▸"></a>
+      <a class="epk__hit epk__grow epk__word" data-word="people" style="--x:55;--y:19.6;--w:19;--h:2.1" aria-label="Read the People magazine feature" data-tip="Read in People ↗"></a>
+      <a class="epk__hit epk__grow epk__word" data-social="tiktok" style="--x:63.2;--y:22;--w:7;--h:2.1" aria-label="TikTok" data-tip="TikTok ↗"></a>
+      <a class="epk__hit epk__grow epk__word" data-word="ep" style="--x:67.5;--y:31.8;--w:25;--h:2.1" aria-label="Listen to the debut EP, Postcards" data-tip="Listen to the EP ↗"></a>
+      <a class="epk__hit epk__grow epk__word" data-word="freshFinds" style="--x:45.6;--y:34.25;--w:21.7;--h:2.1" aria-label="Spotify Fresh Finds" data-tip="Open the playlist ↗"></a>
       <div class="epk__hit epk__video" style="--x:38;--y:43.1;--w:31.9;--h:14.3"><button aria-label="Play live performance"></button></div>
       <a class="epk__hit epk__grow" data-social="tiktok" style="--x:2.2;--y:42.6;--w:5.6;--h:4.2" aria-label="TikTok"></a>
       <a class="epk__hit epk__grow" data-social="spotify" style="--x:2.2;--y:47.6;--w:5.6;--h:4" aria-label="Spotify"></a>
       <a class="epk__hit epk__grow" data-social="instagram" style="--x:2.2;--y:52.2;--w:5.6;--h:4" aria-label="Instagram"></a>
       <a class="epk__hit epk__grow" data-social="youtube" style="--x:2.2;--y:56.4;--w:5.6;--h:4" aria-label="YouTube"></a>
-      <a class="epk__hit" data-playlist="0" style="--x:52.8;--y:65.2;--w:14.7;--h:10.9" aria-label="Playlist 1"></a>
-      <a class="epk__hit" data-playlist="1" style="--x:68.1;--y:65.2;--w:14.7;--h:10.9" aria-label="Today's Top Hits"></a>
-      <a class="epk__hit" data-playlist="2" style="--x:83.7;--y:65.2;--w:14.7;--h:10.9" aria-label="Top 50 Global"></a>
+      <!-- playlists: the one you point at grows and tells you about itself; the others step aside -->
+      <div class="epk__pls" style="--x:896;--y:1488;--w:820;--h:282">
+        <span class="disc__back"></span>
+        <a class="pl" data-playlist="0" style="--px:16"><img src="images/epk/playlist-0.jpg" alt=""><span class="pl__card"></span></a>
+        <a class="pl" data-playlist="1" style="--px:283"><img src="images/epk/playlist-1.jpg" alt=""><span class="pl__card"></span></a>
+        <a class="pl" data-playlist="2" style="--px:549"><img src="images/epk/playlist-2.jpg" alt=""><span class="pl__card"></span></a>
+      </div>
       <a class="epk__hit epk__grow" href="./" style="--x:65.1;--y:92;--w:17.2;--h:1.3" aria-label="xanderhudson.com"></a>
       <a class="epk__hit epk__grow" data-mail="music" style="--x:65.1;--y:93.3;--w:24;--h:1.3" aria-label="Email music@xanderhudson.com"></a>
       <a class="epk__hit epk__grow" data-mail="manager" style="--x:65.1;--y:94.6;--w:31.9;--h:1.3" aria-label="Email the manager"></a>
     </article>
-    <div class="epk__player" hidden><button type="button" aria-label="Close player">×</button></div>
+    <div class="epk__player" hidden><div class="epk__yt"></div><button type="button" aria-label="Close player">×</button></div>
 
     <div class="wrap office">
       <!-- The contact form -->
@@ -96,7 +112,7 @@
 
   <script src="content/config.js"></script>
   <script src="js/site.js?v=1213epk"></script>
-  <script src="content/epk.js?v=1213epk2"></script>
-  <script src="js/contact.js?v=1213epk3"></script>
+  <script src="content/epk.js?v=1213epk3"></script>
+  <script src="js/contact.js?v=1213epk4"></script>
 </body>
 </html>

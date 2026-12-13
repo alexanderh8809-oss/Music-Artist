@@ -76,7 +76,7 @@
    the exact same page design"). Invisible click spots sit on top, in %.
    ============================================================ */
 .office { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
-.epk { position: relative; max-width: 620px; width: 100%; margin: 0 auto; }
+.epk { position: relative; max-width: 620px; width: 100%; margin: 0 auto; container-type: inline-size; --u: calc(100cqw / 1728); }
 /* EPK on the left, the message slip on the right (Xander, Dec 13 2026) */
 .epk-page { padding: 32px var(--gutter) 88px; }
 .epk-page .office { padding: 40px 0 0; }
@@ -107,8 +107,8 @@
 .epk__video:has(.is-soon:hover) { background-color: rgba(255,255,255,.08); box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
 .epk__video button { width: 100%; height: 100%; border: 0; background: none; cursor: pointer; }
 .epk__video iframe, .epk__video video { width: 100%; height: 100%; border: 0; background: #000; }
-.epk__player { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 50; width: min(480px, calc(100% - 24px)); }
-.epk__player iframe { display: block; width: 100%; height: 152px; border: 0; border-radius: 12px; }
+.epk__player { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: min(320px, calc(100% - 32px)); }
+.epk__player iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .epk__player button { position: absolute; top: -12px; right: -12px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--bone); color: var(--ink); font-size: 18px; }
 
 /* icons and contact lines: a copy of that bit of the design sits on top and grows under the cursor */
@@ -120,3 +120,77 @@
 }
 .epk__grow:hover, .epk__grow:focus-visible { background-color: transparent; transform: scale(1.12); box-shadow: 0 6px 18px rgba(0,0,0,.35); z-index: 2; }
 .epk__grow[data-mail]:hover, .epk__grow[href="./"]:hover { transform-origin: left center; transform: scale(1.08); }
+
+/* ---------- Songs: cover slides one way, the record comes out the other, and spins while playing ---------- */
+/* sizes are in pixels of the 1728px-wide design: --u is one of them */
+.epk__disc, .epk__pls {
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); padding: 0; border: 0; background: none;
+}
+.epk__disc { cursor: pointer; --patch: #0b0e1b; }
+.epk__disc[data-song="lucia"] { --patch: linear-gradient(90deg, #0c0f1f, #0a1229 70%, #061834); }
+.epk__pls { --patch: linear-gradient(#0d162a, #021e3f); }
+.disc__back { /* a patch of the background colour, so the moved pieces don't leave copies behind */
+  position: absolute; inset: 0; background: var(--patch, #0b0e1b); opacity: 0; transition: opacity .2s;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.disc__cover, .disc__vinyl { position: absolute; transition: left .5s var(--ease), top .5s var(--ease), width .5s var(--ease), height .5s var(--ease), opacity .2s, rotate .8s var(--ease); }
+.disc__cover { left: calc(153 * var(--u)); top: calc(16 * var(--u)); width: calc(237 * var(--u)); height: calc(258 * var(--u)); object-fit: cover; box-shadow: 0 0 0 rgba(0,0,0,0); }
+.disc__vinyl {
+  left: calc(47 * var(--u)); top: calc(35 * var(--u)); width: calc(205 * var(--u)); aspect-ratio: 1; height: auto; border-radius: 50%; opacity: 0;
+  background:
+    conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.18) 12%, transparent 18% 55%, rgba(255,255,255,.12) 60%, transparent 66%),
+    radial-gradient(circle, #0d0d10 0 2.5%, var(--label) 3% 29%, #1a1a1f 29.5% 31%, transparent 31.5%),
+    repeating-radial-gradient(circle, #121216 0 2px, #1d1d23 2.5px 4px);
+  box-shadow: 0 4px 18px rgba(0,0,0,.5);
+}
+.epk__disc:is(:hover, :focus-visible, .is-playing) .disc__back,
+.epk__disc:is(:hover, :focus-visible, .is-playing) .disc__vinyl { opacity: 1; }
+.epk__disc:is(:hover, :focus-visible, .is-playing) .disc__cover { left: calc(193 * var(--u)); box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+.epk__disc:is(:hover, :focus-visible, .is-playing) .disc__vinyl { left: 0; top: calc(17 * var(--u)); width: calc(250 * var(--u)); rotate: -90deg; }
+/* Leave: the other way round (record on the right) */
+.epk__disc--flip .disc__cover { left: calc(44 * var(--u)); top: calc(14 * var(--u)); height: calc(241 * var(--u)); }
+.epk__disc--flip .disc__vinyl { left: calc(187 * var(--u)); top: calc(24 * var(--u)); }
+.epk__disc--flip:is(:hover, :focus-visible, .is-playing) .disc__cover { left: 0; }
+.epk__disc--flip:is(:hover, :focus-visible, .is-playing) .disc__vinyl { left: calc(172 * var(--u)); top: calc(5 * var(--u)); rotate: 90deg; }
+.epk__disc.is-playing .disc__vinyl { animation: disc-spin 1.8s linear infinite; }
+@keyframes disc-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+.epk__disc:focus-visible { outline: none; }
+
+/* ---------- Playlists: the one you point at grows and says what it is; the others step aside ---------- */
+.epk__pls { z-index: 4; }
+.epk__pls:is(:hover, :focus-within, :has(.is-open)) .disc__back { opacity: 1; }
+.pl {
+  position: absolute; left: calc(var(--px) * var(--u)); top: calc(14 * var(--u)); width: calc(254 * var(--u)); aspect-ratio: 1;
+  transition: translate .45s var(--ease), scale .45s var(--ease); color: var(--bone, #f2ece2); text-decoration: none;
+}
+.pl img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; transition: box-shadow .3s; }
+.pl__card {
+  position: absolute; top: calc(100% + 10px); left: 50%; translate: -50% -6px; width: max(190px, calc(560 * var(--u)));
+  padding: 10px 12px; border-radius: 8px; background: #f2ece2; color: #16161a; box-shadow: 0 12px 30px rgba(0,0,0,.45);
+  display: grid; gap: 3px; font-size: max(12px, calc(26 * var(--u))); line-height: 1.35; text-align: left;
+  opacity: 0; pointer-events: none; transition: opacity .2s, translate .3s var(--ease);
+}
+.pl__card b { font-size: 1.12em; }
+.pl__card i { font-style: normal; font-weight: 700; color: #1a7f45; margin-top: 2px; }
+.pl[data-playlist="0"] .pl__card { left: 0; translate: 0 -6px; }
+.pl[data-playlist="2"] .pl__card { left: auto; right: 0; translate: 0 -6px; }
+.pl:is(:hover, :focus-visible, .is-open) { z-index: 2; scale: 1.12; }
+.pl:is(:hover, :focus-visible, .is-open) img { box-shadow: 0 12px 28px rgba(0,0,0,.55); }
+.pl:is(:hover, :focus-visible, .is-open) .pl__card { opacity: 1; pointer-events: auto; translate: -50% 0; }
+.pl[data-playlist="0"]:is(:hover, :focus-visible, .is-open) .pl__card, .pl[data-playlist="2"]:is(:hover, :focus-visible, .is-open) .pl__card { translate: 0 0; }
+/* the others step aside, and shrink a little */
+.pl:is(:hover, :focus-visible, .is-open) ~ .pl { translate: calc(46 * var(--u)) 0; scale: .82; }
+.pl:has(~ .pl:is(:hover, :focus-visible, .is-open)) { translate: calc(-46 * var(--u)) 0; scale: .82; }
+.pl.is-soon { cursor: help; }
+
+/* ---------- Bio words that pop out ---------- */
+.epk__word { z-index: 3; overflow: visible; }
+.epk__word::after {
+  content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 6px); translate: -50% -4px; white-space: nowrap;
+  padding: 4px 9px; border-radius: 4px; background: #f2ece2; color: #16161a; font-size: 12px; font-weight: 700;
+  opacity: 0; pointer-events: none; transition: opacity .15s, translate .15s; box-shadow: 0 6px 16px rgba(0,0,0,.4);
+}
+.epk__word:is(:hover, :focus-visible)::after { opacity: 1; translate: -50% 0; }
+.epk__grow.epk__word:hover, .epk__grow.epk__word:focus-visible { transform: scale(1.18); transform-origin: center; box-shadow: 0 0 0 2px #f2ece2, 0 8px 22px rgba(0,0,0,.5); }
