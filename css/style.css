@@ -273,6 +273,22 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .pop .form-msg .scrap { color: var(--verdigris-deep); }
 .pop p { margin: -8px 0 12px; font-size: 15px; color: #4a4339; }
 
+/* just joined: the Join button becomes their number, then beats twice with an orange ring going out each time (js/site.js) */
+.joined {
+  padding: 14px 18px; text-align: center; background: var(--sunset); color: var(--ink);
+  font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 16px; line-height: 1.2;
+  animation: joined-in .5s var(--ease), joined-beat .7s .7s ease-out 2;
+}
+.joined b { display: block; font-family: var(--f-head); font-stretch: 100%; font-weight: 400; font-size: 60px; line-height: 1.15; letter-spacing: 0; }
+@keyframes joined-in { from { transform: scaleY(.4); opacity: 0; } }
+@keyframes joined-beat {
+  0% { box-shadow: 0 0 0 0 rgba(255,106,61,.75); }
+  20% { transform: scale(1.05); }
+  45% { transform: scale(.99); }
+  100% { box-shadow: 0 0 0 24px rgba(255,106,61,0); }
+}
+@media (prefers-reduced-motion: reduce) { .joined { animation: none; } }
+
 /* after joining: sign the Founding Fans register */
 .form-msg b { font-weight: 700; color: var(--ink); }
 .form-msg a, .dialog p a { color: var(--verdigris-deep); }
@@ -297,7 +313,7 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
   .follow--head { order: 9; margin: 0; padding-top: 12px; border-top: 1px solid rgba(242,236,226,.1); gap: 10px; }
   .follow--head .follow__btn { width: 40px; height: 40px; }
 }
-.welcome__share { margin-top: 12px; font-size: 15px; line-height: 1.5; color: #4a4339; }
+.welcome__share, .pop .welcome__share { margin-top: 12px; font-size: 15px; line-height: 1.5; color: #4a4339; }
 .welcome__share .btn { margin-top: 8px; display: inline-block; }
 
 /* a "Coming soon" band across the front of a card */

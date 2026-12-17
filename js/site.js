@@ -150,6 +150,14 @@
   }
   window.XH.welcome = welcome;
 
+  // Officially in: the orange Join button becomes their number and beats twice, like a heart.
+  // Only for new sign-ups. Hidden from screen readers because the message under it says the same.
+  function beat(msg, res) {
+    const fan = Number(res.fan) || 0;
+    msg.insertAdjacentHTML("beforebegin", `<div class="joined" aria-hidden="true">You're in${fan ? `<b>No.&nbsp;${pad(fan)}</b>` : ""}</div>`);
+    if (navigator.vibrate) navigator.vibrate([40, 660, 40, 660, 40]); // Android phones feel the landing and each beat
+  }
+
   // one form, used by the dialog, the pop-up and the Founding Fans page
   function wireForm(root, how, onDone) {
     const form = $("form", root), msg = $(".form-msg", root), btn = $("button[type=submit]", root);
@@ -168,6 +176,7 @@
         if (res.ok === false) throw 0;
         store("xh_joined", "1");
         form.hidden = true;
+        if (!res.already) beat(msg, res);
         welcome(msg, res, onDone);
         dispatchEvent(new CustomEvent("xh:joined", { detail: res }));
       }).catch(() => {
