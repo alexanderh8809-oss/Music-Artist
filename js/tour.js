@@ -317,14 +317,15 @@
       return d.ok ? await image("data:image/jpeg;base64," + d.file) : null;
     } catch { return null; }
   }
+  // a small copy to start with, so the whole poster shows at once; the full photo takes its place when it arrives
+  const small = (v) => load((window.TOUR_FIRST || {})[v] || window.tourPhoto(v).replace(/=w1600$/, "=w360"), !v.includes("/")).catch(() => photo(v));
   const paper = image("images/tour/paper.jpg").catch(() => null), camera = image(cam.src).catch(() => null);
   async function show(page) {
     const sig = JSON.stringify(page);
     if (sig === shown) return;
     shown = sig;
-    line.textContent = page.line || "";
-    const list = page.stops || [], imgs = await Promise.all(list.map((s) => photo(s.image)));
-    const sheet = await paper, photoOfCam = await camera;
+    const list = page.stops || [];
+    const [sheet, photoOfCam, ...imgs] = await Promise.all([paper, camera, ...list.map((s) => (s.image ? small(s.image) : null))]);
     if (sig !== shown) return; // newer words came in while these loaded
     if (gl && !paperTex) {
       build(); paperTex = texture(sheet || new ImageData(new Uint8ClampedArray([255, 255, 255, 255]), 1, 1), gl.REPEAT); // no paper: no dust, same photos
@@ -334,16 +335,19 @@
     stops.forEach((s) => s.tex && gl.deleteTexture(s.tex));
     stops = list.map((s, i) => ({ ...s, fx: s.fx ?? 0.5, fy: s.fy ?? 0.4, w: imgs[i] ? imgs[i].naturalWidth : 4, h: imgs[i] ? imgs[i].naturalHeight : 3, tex: gl && imgs[i] ? texture(imgs[i], gl.MIRRORED_REPEAT) : null }));
     open = lens = -1; held = false; info.innerHTML = "";
+    line.textContent = page.line || "";
     drawTags();
     size();
-    if (stops.length) {
-      tell(stops.find((s) => dates(s).length) || stops[0]);
-      if (!still.matches) { // the fan opens out of the camera
-        const mid = (P.from + P.to) / 2, n = stops.length;
-        for (let i = 0; i <= n; i++) now[i] = mid + (now[i] - mid) * 0.02;
-        go();
-      }
-    }
+    if (stops.length) { tell(stops.find((s) => dates(s).length) || stops[0]); go(); }
+    poster.classList.add("is-ready"); // camera, photos and tags appear together
+    stops.forEach(async (s) => {
+      const full = gl && (await photo(s.image));
+      if (!full || sig !== shown || !paperTex) return;
+      const old = s.tex;
+      s.tex = texture(full, gl.MIRRORED_REPEAT); // same w and h as the small one, so nothing shifts
+      if (old) gl.deleteTexture(old);
+      if (!raf) draw();
+    });
   }
 
   if (gl) cv.addEventListener("webglcontextlost", () => { paperTex = camTex = null; poster.classList.remove("is-live"); cancelAnimationFrame(raf); raf = 0; });
@@ -351,14 +355,11 @@
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && stops.length) go(); }).observe(poster);
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem("xh_tour")); } catch {}
-  if (saved) show(saved);
-  // a first visit waits a moment for your photos, so the stand-ins don't flash up first
-  const fallback = setTimeout(() => { if (!shown) show(window.TOUR_PAGE); }, API ? 3500 : 0);
+  show(saved || window.TOUR_PAGE); // never waits for the dashboard's answer, which takes about a second
   if (!API) return;
   fetch(API + "?tour=1").then((r) => r.json()).then((d) => {
-    clearTimeout(fallback);
-    if (!d.ok || !d.tour) return show(saved || window.TOUR_PAGE); // never set on the dashboard
+    if (!d.ok || !d.tour) return; // never set on the dashboard
     try { localStorage.setItem("xh_tour", JSON.stringify(d.tour)); } catch {}
     show(d.tour);
-  }).catch(() => { clearTimeout(fallback); if (!shown) show(window.TOUR_PAGE); });
+  }).catch(() => {});
 })();
