@@ -328,3 +328,20 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
   background: #a3302a; color: var(--bone); box-shadow: 0 3px 8px rgba(0,0,0,.35);
   font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; font-size: 11px;
 }
+
+/* after a share link is copied: a row of apps to send it through (js/site.js) */
+.send { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.send a, .send button {
+  flex: 1 0 64px; display: grid; justify-items: center; gap: 7px; padding: 13px 2px 10px; border: 0; background: var(--ink-3); color: var(--bone); text-decoration: none;
+  font-family: var(--f-label); font-stretch: 75%; font-weight: 600; font-size: 13px; line-height: 1; letter-spacing: 0; text-transform: none;
+  touch-action: manipulation; transition: background-color .15s ease, color .15s ease, transform .16s cubic-bezier(.23,1,.32,1);
+  animation: send-in .32s cubic-bezier(.23,1,.32,1) both;
+}
+.send > :nth-child(2) { animation-delay: .04s; } .send > :nth-child(3) { animation-delay: .07s; } .send > :nth-child(4) { animation-delay: .1s; }
+.send > :nth-child(5) { animation-delay: .13s; } .send > :nth-child(n+6) { animation-delay: .16s; }
+@keyframes send-in { from { opacity: 0; transform: translateY(-14px) scale(.94); } }
+.send svg { width: 24px; height: 24px; }
+.send a:active, .send button:active { transform: scale(.95); }
+@media (hover: hover) and (pointer: fine) { .send a:hover, .send button:hover { background: var(--bone); color: var(--ink); } }
+.send p { flex: 1 0 100%; margin: 2px 0 0; font-size: 13px; line-height: 1.4; color: inherit; }
+.form-msg + .welcome__share .send a { color: var(--bone); }

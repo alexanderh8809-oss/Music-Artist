@@ -218,10 +218,11 @@
     const ok = document.execCommand("copy"); t.remove();
     return ok ? Promise.resolve() : Promise.reject();
   }
-  // Phones get the share sheet, computers copy. The link itself is never put on the page. Resolves true once it's out.
+  /* Copies a new link, then opens a row of apps to send it through. The link itself is never put on the page as text.
+     Resolves true once it's copied or the row is open. */
   window.XH.share = async (btn, text) => {
     const label = $("[data-label]", btn) || btn, was = btn.dataset.was || (btn.dataset.was = label.textContent);
-    const say = (t) => { label.textContent = t; clearTimeout(btn.sayT); btn.sayT = setTimeout(() => (label.textContent = was), 2200); };
+    const say = (t) => { label.textContent = t; clearTimeout(btn.sayT); btn.sayT = setTimeout(() => (label.textContent = was), 2600); };
     if (!codes.length) {
       label.textContent = "One second…";
       const c = await window.XH.circle(circleP && (await circleP) === null); // try again if the last fetch failed
@@ -233,15 +234,41 @@
     if (code && codes.length < 2) window.XH.circle(true);
     window.XH.track("share_click", page);
     const url = new URL(code ? `in/?i=${code}` : `./?utm_source=fan&ref=${store("xh_fan")}`, location.href).href;
-    try {
-      if (navigator.share && device !== "computer") { label.textContent = was; await navigator.share({ title: "Xander Hudson", text, url }); }
-      else { await copy(url); say("Copied. Now send it"); }
-      return true;
-    } catch (err) {
-      if (err && err.name === "AbortError") return false; // they closed the share sheet
-      say("Tap again"); return false;
-    }
+    const copied = await copy(url).then(() => true, () => false);
+    say(copied ? "Copied. Send it" : "Pick where to send it");
+    sendRow(btn, text, url, copied);
+    return true;
   };
+  const SEND = {
+    Messages: '<path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.5 4.8 3.8 6.2-.2 1.3-.9 2.6-2 3.6 2 0 3.9-.7 5.3-1.9.9.2 1.9.3 2.9.3 5.5 0 10-3.6 10-8.1S17.5 3 12 3Z"/>',
+    WhatsApp: '<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>',
+    Snapchat: '<path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z"/>',
+    X: '<path d="M18.2 2.2h3.3l-7.2 8.3 8.5 11.2h-6.7l-5.2-6.8-6 6.8H1.6l7.7-8.8L1.200 2.2H8l4.7 6.2 5.5-6.2Zm-1.200 17.6h1.8L7 4.1H5.1l11.9 15.7Z"/>',
+    Email: '<path d="M2 5h20v1.6l-10 6.2L2 6.600V5Zm0 4 10 6.2L22 9v10H2V9Z"/>',
+    More: '<path d="M3 10h4v4H3v-4Zm7 0h4v4h-4v-4Zm7 0h4v4h-4v-4Z"/>'
+  };
+  function sendRow(btn, text, url, copied) {
+    const t = encodeURIComponent(`${text} ${url}`), u = encodeURIComponent(url);
+    const to = [["Messages", `sms:?&body=${t}`], ["Instagram", "https://www.instagram.com/direct/inbox/"], ["WhatsApp", `https://wa.me/?text=${t}`],
+      ["Snapchat", `https://www.snapchat.com/share?link=${u}`], ["X", `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${u}`],
+      ["Email", `mailto:?subject=${encodeURIComponent("You've been pulled in")}&body=${t}`]].filter(([n]) => copied || n !== "Instagram"); // Instagram can't be pre-filled, so it needs the copy
+    let row = btn.nextElementSibling;
+    if (!row || !row.classList.contains("send")) {
+      row = document.createElement("div");
+      row.className = "send"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Send your link with");
+      btn.after(row);
+    }
+    const svg = (n) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SEND[n] || icons[n.toLowerCase()]}</svg>${n}`;
+    row.innerHTML = to.map(([n, href]) => `<a href="${esc(href)}"${/^https/.test(href) ? ' target="_blank" rel="noopener"' : ""} data-to="${n}">${svg(n)}</a>`).join("")
+      + (navigator.share ? `<button type="button" data-to="More">${svg("More")}</button>` : "")
+      + (copied ? `<p>On Instagram, paste it into a chat. It's already copied.</p>` : "");
+    row.onclick = (e) => {
+      const b = e.target.closest("[data-to]");
+      if (!b) return;
+      window.XH.track("share_to", b.dataset.to);
+      if (b.dataset.to === "More") navigator.share({ title: "Xander Hudson", text, url }).catch(() => {});
+    };
+  }
   const formHTML = (id) => `
     <form class="field" novalidate>
       <label class="visually-hidden" for="${id}-name">Your name</label>

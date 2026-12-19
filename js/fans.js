@@ -23,7 +23,7 @@
 
   /* ---------- Inner Circle: friends who joined through your links fill the ring and uncover the demo's title. ---------- */
   const CIRCLE = 5;
-  const ring = $(".ring"), shareBtn = $(".venom");
+  const ring = $(".ring"), shareBtn = $(".sleeve");
   function drawCircle(c, w) {
     if (!mine()) return;
     $(".share__mine").hidden = false;
@@ -52,10 +52,38 @@
     $(".share__friends").textContent = c && c.friends && c.friends.length ? `In because of you: ${c.friends.join(", ")}` : "";
   }
   shareBtn.addEventListener("click", () => share(shareBtn, "I got you into something early. Listen to Xander Hudson")
-    .then((sent) => { if (sent) shareBtn.dispatchEvent(new Event("venom:strike")); }));
+    .then((sent) => { if (sent) celebrate(); }));
+
+  /* A link is on its way: the record shoots out of the sleeve, the big one spins up, fans' names fly out
+     of the button, and a wave of light runs through the names behind the page. */
+  let names = [];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  function celebrate() {
+    if (calm.matches) return; // the words on the button and the row of apps say it
+    const r = shareBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, out = "cubic-bezier(.16,1,.3,1)";
+    $(".sleeve__face", shareBtn).animate([{ transform: "scale(1)" }, { transform: "scale(1.05,1.1)", offset: 0.25 }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+    $(".sleeve__disc", shareBtn).animate([{ transform: "translateX(0) rotate(0)" }, { transform: "translateX(62%) rotate(540deg)", offset: 0.45 }, { transform: "translateX(0) rotate(1080deg)" }], { duration: 1700, easing: "cubic-bezier(.3,.7,.3,1)" });
+    $(".ring__disc").animate([{ transform: "rotate(0)" }, { transform: "rotate(1440deg)" }], { duration: 2400, easing: out, composite: "add" });
+    ring.animate([{ transform: "scale(1)" }, { transform: "scale(1.09)", offset: 0.2 }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" });
+    window.XH.wallWave(x, y);
+    const sky = document.createElement("div");
+    sky.className = "flyers"; sky.setAttribute("aria-hidden", "true");
+    document.body.append(sky);
+    const words = names.length ? names : ["Xander Hudson"], small = innerWidth < 700, N = small ? 11 : 18, from = Math.floor(Math.random() * words.length);
+    const all = Array.from({ length: N }, (_, i) => {
+      const s = document.createElement("span"), side = (i / (N - 1)) * 2 - 1, far = 0.6 + Math.random() * 0.4;
+      s.textContent = words[(from + i) % words.length];
+      s.style.cssText = `left:${x}px;top:${y}px;font-size:${(small ? 15 : 18) + Math.random() * (small ? 15 : 26)}px`;
+      sky.append(s);
+      // fanned out over the button, up and then falling a little
+      const dx = side * Math.min(innerWidth * 0.42, 460) * far, up = -(330 - Math.abs(side) * 150) * (small ? 0.55 + (i * 5 % N) / N * 0.6 : far), at = (a, b, k, o) => ({ transform: `translate(-50%,-50%) translate(${a}px,${b}px) rotate(${side * 14 * k}deg) scale(${0.5 + k * 0.5})`, opacity: o });
+      return s.animate([at(0, 0, 0, 0), { ...at(dx * 0.55, up * 0.8, 0.8, 1), offset: 0.25 }, { ...at(dx * 0.9, up, 1, 1), offset: 0.6 }, at(dx, up + 70, 1, 0)], { duration: 1500 + Math.random() * 500, delay: i % 6 * 25, easing: out, fill: "both" }).finished;
+    });
+    Promise.allSettled(all).then(() => sky.remove());
+  }
 
   /* ---------- Break open the demo ---------- */
-  const box = $(".unlock");
+  const box = $(".unlock__body");
   const audio = (src, label) => `<audio class="unlock__audio" controls preload="none" src="${esc(src)}" aria-label="${esc(label)}"></audio>`;
   const isAudio = (u) => /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(u);
   function drawUnlock(u) {
@@ -88,7 +116,8 @@
       ? `All <b>${limit.toLocaleString()}</b> taken`
       : `<b>${(limit - taken).toLocaleString()}</b> of ${limit.toLocaleString()} left`;
     drawUnlock(w.unlock);
-    window.XH.backwall((w.names || []).map((f) => f.name));
+    names = (w.names || []).map((f) => f.name);
+    window.XH.backwall(names);
   }
 
   const load = (again) => {
