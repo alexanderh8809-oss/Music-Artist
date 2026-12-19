@@ -347,3 +347,46 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 @media (hover: hover) and (pointer: fine) { .send a:hover, .send button:hover { background: var(--bone); color: var(--ink); } }
 .send p { flex: 1 0 100%; margin: 2px 0 0; font-size: 13px; line-height: 1.4; color: inherit; }
 .form-msg + .welcome__share .send a { color: var(--bone); }
+
+/* ---------- The Founding Fan card (js/site.js): metal in the site's colors, reflecting the city lights from the stage photo ----------
+   Every size is in --w, the card's width, so the big one and the floating one are the same card. Only transforms move. */
+.fcard { --w: min(310px, 74vw, 46svh); position: relative; display: block; width: var(--w); height: calc(var(--w) * 1.56); perspective: calc(var(--w) * 4); color: var(--bone); text-align: left; }
+.fcard__turn { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.fcard__turn > i, .fcard__face { position: absolute; inset: 0; border-radius: calc(var(--w) * .065); }
+.fcard__turn > i { background: #8a4a33; } /* the edge: three thin layers, so it has a thickness when it's side-on */
+.fcard__turn > i:nth-child(1) { transform: translateZ(calc(var(--w) * -.004)); }
+.fcard__turn > i:nth-child(3) { transform: translateZ(calc(var(--w) * .004)); }
+.fcard__face { overflow: hidden; background: var(--ink); backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(calc(var(--w) * .008)); }
+.fcard__back { transform: rotateY(180deg) translateZ(calc(var(--w) * .008)); }
+.fcard__face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(transparent 45%, rgba(19,20,23,.72)); box-shadow: inset 0 0 0 calc(var(--w) * .005) rgba(255,226,196,.5); }
+.fcard__face > * { position: absolute; z-index: 1; }
+.fcard__light, .fcard__sheen { z-index: 0 !important; top: 0; left: 0; height: 100%; translate: calc(var(--x, 0) * 12%) 0; }
+.fcard__light { left: -60%; width: 520%; background: url(../images/fans/reflection.jpg) 0 0 / 50% 100%; }
+.fcard__sheen { left: -90%; width: 800%; background: linear-gradient(105deg, transparent 40%, rgba(255,240,222,.34) 49%, rgba(255,240,222,.1) 52%, transparent 60%) 0 0 / 25% 100%; }
+.fcard__top { inset: 6% 7% auto; display: flex; justify-content: space-between; font-size: calc(var(--w) * .052); font-weight: 600; line-height: 1.2; text-shadow: 0 0 .5em var(--ink), 0 0 .2em rgba(19,20,23,.6); }
+.fcard__top > span { display: flex; align-items: center; gap: .45em; }
+.fcard__top svg { width: .95em; }
+.fcard__n { left: 6%; bottom: 27%; font-family: var(--f-head); font-weight: 400; font-size: calc(var(--w) * .56); line-height: .95; }
+.fcard__name { left: 7%; right: 7%; bottom: 13.5%; font-family: var(--f-scrap); font-size: calc(var(--w) * .115 * var(--fit)); line-height: 1.3; white-space: nowrap; text-transform: capitalize; }
+.fcard__foot { left: 7%; bottom: 6%; font-size: calc(var(--w) * .05); line-height: 1.2; }
+.fcard__back b { left: 7%; top: 5%; font-family: var(--f-head); font-weight: 400; font-size: calc(var(--w) * .3); line-height: 1; text-transform: uppercase; }
+
+/* flying in over everything */
+.show { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--bone); place-content: center; justify-items: center; gap: 26px; touch-action: none; }
+.show[open] { display: grid; }
+.show::backdrop { background: none; }
+.show__dim { position: absolute; inset: 0; background: rgba(10,10,12,.86); }
+.show p { position: relative; min-height: 1.5em; margin: 0; font-size: 18px; }
+.show__close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 48px; height: 48px; border: 0; background: none; font-size: 32px; line-height: 1; }
+
+/* living on the Fans page: floats on the right, turning slowly */
+.dock { position: absolute; z-index: 2; top: 20px; right: var(--gutter); padding: 0; border: 0; background: none; animation: dock-float 3.6s ease-in-out infinite alternate; }
+.dock.is-out { visibility: hidden; }
+.dock .fcard { --w: 92px; }
+.dock .fcard__turn { animation: dock-turn 14s linear infinite; }
+.dock :is(.fcard__light, .fcard__sheen) { animation: dock-light 14s linear infinite; }
+@keyframes dock-float { to { translate: 0 -12px; } }
+@keyframes dock-turn { to { transform: rotateY(360deg); } }
+@keyframes dock-light { from { transform: translateX(-50%); } }
+@media (min-width: 900px) { .dock { top: 50%; margin-top: -170px; } .dock .fcard { --w: 200px; } }
+@media (prefers-reduced-motion: reduce) { .dock, .dock * { animation: none !important; } }

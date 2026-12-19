@@ -193,7 +193,7 @@
       btn.disabled = true; msg.textContent = "Adding you…";
       send({ type: "signup", email, name, how, city, ref: store("xh_ref") || "" }).then((res) => {
         if (res.ok === false) throw 0;
-        store("xh_joined", "1");
+        store("xh_joined", "1"); store("xh_name", name);
         form.hidden = true;
         if (!res.already) beat(msg, res);
         welcome(msg, res, onDone);
@@ -281,6 +281,108 @@
       if (b.dataset.to === "More") navigator.share({ title: "Xander Hudson", text, url }).catch(() => {});
     };
   }
+  /* ---------- The Founding Fan card: metal that reflects the city lights from the stage photo (css/style.css, .fcard) ----------
+     A new Founding Fan sees it fly in and spin, then it goes to the Fans page, where it floats on the right. Tapping it there opens it again. */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const PICK = '<svg viewBox="0 0 30 34" aria-hidden="true"><path fill="currentColor" d="M15 33C10 33 1 15 1 7.5 1 2 7 1 15 1s14 1 14 6.5C29 15 20 33 15 33Z"/></svg>';
+  const cardFan = () => { const n = Number(store("xh_fan")) || 0; return joined() && n <= 1000 ? n : 0; };
+  function cardHTML() {
+    const name = store("xh_name") || "", metal = `<span class="fcard__light"></span><span class="fcard__sheen"></span>`;
+    return `<span class="fcard" aria-hidden="true"><span class="fcard__turn">
+      <i></i><i></i><i></i>
+      <span class="fcard__face">${metal}
+        <span class="fcard__top"><span>${PICK}Founding Fan</span><span>For life</span></span>
+        <b class="fcard__n"${cardFan() > 999 ? ' style="font-size:calc(var(--w) * .42)"' : ""}>${pad(cardFan())}</b>
+        <span class="fcard__name" style="--fit:${Math.min(1, 11 / Math.max(1, name.length))}">${esc(name)}</span>
+        <span class="fcard__foot">One of the first 1,000</span>
+      </span>
+      <span class="fcard__face fcard__back">${metal}<b>Xander<br>Hudson</b><span class="fcard__foot">You were here early.</span></span>
+    </span></span>`;
+  }
+
+  let dock = null;
+  function drawDock() {
+    const home = $(".fans-page .open");
+    if (!home || !cardFan()) return;
+    if (!dock) {
+      dock = document.createElement("button");
+      dock.type = "button"; dock.className = "dock";
+      dock.addEventListener("click", () => showCard());
+      home.append(dock);
+    }
+    dock.setAttribute("aria-label", `Open your Founding Fan card, number ${cardFan()}`);
+    dock.innerHTML = cardHTML();
+  }
+
+  // auto: just joined, so it leaves by itself. Opened from the Fans page it stays until they close it.
+  function showCard(auto) {
+    if (!cardFan() || $(".show")) return;
+    const d = document.createElement("dialog");
+    d.className = "show";
+    d.setAttribute("aria-label", `Your Founding Fan card, number ${cardFan()}`);
+    d.innerHTML = `<span class="show__dim"></span>${cardHTML()}<p>${auto ? "This is yours. It lives on the Fans page." : ""}</p><button class="show__close" type="button" aria-label="Close">&times;</button>`;
+    document.body.append(d);
+    d.showModal(); // a dialog, so it can sit over the join window
+    const card = $(".fcard", d), turn = $(".fcard__turn", d), small = [$(".show__dim", d), $("p", d), $(".show__close", d)];
+    const metal = d.querySelectorAll(".fcard__light, .fcard__sheen");
+    const spin = (from, to, o) => {
+      turn.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], o);
+      metal.forEach((m) => m.animate([{ transform: "translateX(-50%)" }, { transform: "none" }], o)); // the reflection slides as it turns
+    };
+    // where it lives: the floating card, or the Fans link in the menu on other pages
+    const home = () => [dock, $('.site-nav a[href="fans.html"]'), $(".floors-btn")].find((el) => el && el.offsetWidth);
+    const away = () => {
+      const a = card.getBoundingClientRect(), el = home(), b = el ? el.getBoundingClientRect() : { left: innerWidth, top: 0, width: 0, height: 0 };
+      return `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${el === dock && dock ? b.width / a.width : 0.06})`;
+    };
+    const tucked = (on) => { if (dock) dock.classList.toggle("is-out", on); };
+    let gone = false, timer = 0;
+    const end = () => { d.close(); d.remove(); drawDock(); tucked(false); if (dock && !auto) dock.focus({ preventScroll: true }); }; // drawn again so its slow spin starts face-on, where this one stopped
+    const leave = () => {
+      if (gone) return;
+      gone = true; clearTimeout(timer);
+      if (calm.matches) return end();
+      const o = { duration: auto ? 1500 : 900, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" };
+      spin(0, auto ? 1080 : 360, o);
+      small.forEach((el) => el.animate({ opacity: 0 }, { duration: 500, fill: "forwards" }));
+      const to = away();
+      card.animate([{ transform: "none" }, ...(auto ? [{ transform: "scale(1.06)", offset: 0.3 }] : []), { transform: to }], o).finished.then(end, end);
+    };
+    const from = auto ? "translate(-70vw,60vh) rotate(-40deg) scale(.35)" : away();
+    tucked(true);
+    if (!calm.matches) {
+      const o = { duration: auto ? 1900 : 1000, easing: "cubic-bezier(.16,.8,.3,1)" };
+      spin(auto ? -1080 : -360, 0, o);
+      card.animate([{ transform: from }, { transform: "none" }], o);
+      small.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "backwards" }));
+      if (auto) timer = setTimeout(leave, 4600);
+    }
+    d.addEventListener("cancel", (e) => { e.preventDefault(); leave(); });
+    d.addEventListener("click", leave);
+    d.addEventListener("pointermove", (e) => { // it leans toward the cursor or finger and the light moves across it
+      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+      turn.style.cssText = `--rx:${-y * 24}deg;--ry:${x * 44}deg;--x:${x}`;
+    });
+  }
+  drawDock();
+  // the name on the wall is the one the Sheet tidied up (and the only one a fan has who joined before names were saved here)
+  function wallName() {
+    if (!dock) return;
+    window.XH.wall().then((w) => {
+      const me = w && w.names && w.names.find((f) => f.n === cardFan());
+      if (me && me.name !== store("xh_name")) { store("xh_name", me.name); drawDock(); }
+    });
+  }
+  wallName();
+  addEventListener("xh:signed", () => setTimeout(wallName, 50));
+  addEventListener("xh:joined", ({ detail: r }) => {
+    drawDock();
+    setTimeout(wallName, 900); // js/fans.js fetches the wall again at 400
+    if (!r.founding || r.already) return;
+    if (dock) dock.classList.add("is-out");
+    setTimeout(() => showCard(true), 1900); // after "You're in" has had its two beats
+  });
+
   const formHTML = (id) => `
     <form class="field" novalidate>
       <label class="visually-hidden" for="${id}-name">Your name</label>
