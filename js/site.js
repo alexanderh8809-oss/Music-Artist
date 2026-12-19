@@ -317,7 +317,7 @@
   let pop = null;
   function hidePop() { if (pop) pop.classList.remove("is-in"); }
   function showPop() {
-    if (pop || joined() || editing || ["admin.html", "404.html", "fans.html", "contact.html"].includes(page)) return;
+    if (pop || joined() || editing || ["admin.html", "404.html", "fans.html", "contact.html", "message.html"].includes(page)) return;
     const until = Number(store("xh_pop_until") || 0);
     if (Date.now() < until) return;
     pop = document.createElement("aside");
@@ -394,6 +394,7 @@
           <li><a href="merch.html"><b>1</b>Music</a></li>
           <li><a href="fans.html"><b>2</b>Founding Fans</a></li>
           <li><a href="./#shows"><b>X</b>Shows</a></li>
+          <li><a href="message.html">Contact</a></li>
         </ul>
       </div>
       <div>

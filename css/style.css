@@ -84,7 +84,7 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .floor[aria-current="page"] { color: var(--bone); }
 @media (hover: hover) and (pointer: fine) { .floor:hover { color: var(--bone); } }
 .floors-btn { display: none; }
-@media (max-width: 560px) {
+@media (max-width: 720px) {
   /* phones: the floors fold into one button, lit with the floor you're on (js/site.js) */
   .floors-btn {
     display: inline-flex; align-items: center; gap: 10px; margin-left: auto; padding: 8px 0; border: 0; background: none; color: var(--bone);
@@ -314,7 +314,7 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .follow--head .follow__btn svg { width: 17px; height: 17px; }
 .follow--head .follow__btn:focus-visible { background: none; color: var(--bone); }
 @media (hover: hover) and (pointer: fine) { .follow--head .follow__btn:hover { background: none; color: var(--bone); } }
-@media (max-width: 560px) {
+@media (max-width: 720px) {
   .follow--head { order: 9; margin: 0; padding-top: 12px; border-top: 1px solid rgba(242,236,226,.1); gap: 10px; }
   .follow--head .follow__btn { width: 40px; height: 40px; }
 }

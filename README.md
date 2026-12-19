@@ -6,6 +6,7 @@ A fast, mobile-first artist site. Plain HTML/CSS/JS, no build step.
 - **journey.html**: life in music, stage by stage
 - **merch.html**: postcards and prices
 - **fans.html**: Founding Fans: the first 1,000 on the mailing list, share links, the demo fans break open, and the wall of names
+- **message.html**: Contact: pick Business or Fan inquiry, then name, email and message (same Inquiries tab as the EPK form)
 - **contact.html**: Industry, a contact form for labels, booking, management, publishing, brands and press
 
 ## Editing (no code needed)
