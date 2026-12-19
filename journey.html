@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Locked for now (journeyLocked in content/config.js): visitors go to the About page. journey.html?edit still opens for editing. -->
+  <script src="content/config.js?v=1219b"></script>
+  <script>if (SITE.journeyLocked !== false && !new URLSearchParams(location.search).has("edit")) location.replace("about.html#journey");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Journey · Xander Hudson</title>
   <meta name="description" content="Xander Hudson's life in music, stage by stage.">
@@ -34,6 +37,7 @@
       <a class="floor" href="merch.html"><i>2</i>Music</a>
       <a class="floor" href="tour.html"><i>T</i>Tour</a>
       <a class="floor" href="fans.html"><i>3</i>Fans</a>
+      <a class="floor" href="about.html">About</a>
       <a class="floor" href="message.html">Contact</a>
       <a class="btn btn--hit btn--sm hide-sm" href="#join" data-join>Join</a>
     </nav>
@@ -63,9 +67,8 @@
     <button class="btn btn--sm" type="button" data-act="reset">Discard edits</button>
   </div>
 
-  <script src="content/config.js"></script>
   <script src="content/journey.js"></script>
-  <script src="js/site.js?v=1219i"></script>
+  <script src="js/site.js?v=1219k"></script>
   <script src="js/journey.js"></script>
 </body>
 </html>

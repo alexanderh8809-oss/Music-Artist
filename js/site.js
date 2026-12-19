@@ -406,6 +406,7 @@
           <li><a href="merch.html"><b>1</b>Music</a></li>
           <li><a href="fans.html"><b>2</b>Founding Fans</a></li>
           <li><a href="./#shows"><b>X</b>Shows</a></li>
+          <li><a href="about.html">About</a></li>
           <li><a href="message.html">Contact</a></li>
         </ul>
       </div>

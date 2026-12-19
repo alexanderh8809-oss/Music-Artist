@@ -1,0 +1,50 @@
+/* About: one crumpled-paper poster (after the poster Xander sent, 2026-12-18), then the locked Journey.
+   Paper and cut-out are real photos: images/about/. Wide type is Archivo at full width, no new font. */
+.poster {
+  --pen: #1d1c1b; --rule: 5px;
+  position: relative; overflow: hidden; color: var(--pen);
+  background: #c9c5bb url(../images/about/paper-tall.webp) center / cover;
+  padding: 26px var(--gutter) 34px;
+}
+.poster__hi, .locked h2 { font-family: var(--f-body); font-stretch: 125%; font-weight: 900; letter-spacing: -.045em; line-height: .8; }
+.poster__hi { position: relative; width: max-content; font-size: 20.5vw; margin-left: -.05em; }
+/* the H's left leg runs on down the page */
+.poster__hi::before { content: ""; position: absolute; left: .073em; top: .6em; width: .2525em; height: var(--leg, 1.05em); background: currentColor; }
+.poster__lead { position: relative; margin: 22px 0 0; padding: 0 0 12px 18vw; font-size: clamp(17px, 2.6vw, 24px); font-weight: 600; line-height: 1.4; }
+.poster__me {
+  position: relative; display: block; width: 84vw; height: auto; max-width: none; margin: 8px 0 0 8vw;
+  filter: drop-shadow(0 3px 3px rgba(20,18,16,.35)) drop-shadow(10px 16px 18px rgba(20,18,16,.35));
+  animation: stick .7s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes stick { from { opacity: 0; transform: translateY(26px); } }
+.poster__lines { position: relative; border-top: var(--rule) solid; padding-top: 22px; font-size: clamp(17px, 2.4vw, 22px); font-weight: 600; line-height: 1.4; }
+.poster__lines p { margin: 0 0 16px; }
+.poster__bar { display: block; width: 190px; height: 48px; margin-top: 28px; fill: currentColor; }
+
+@media (min-width: 800px) and (min-aspect-ratio: 6/5) {
+  /* everything scales together, from whichever of width and height is tighter */
+  .poster { --u: min(1vw, 1.75svh); height: max(600px, calc(100svh - var(--header-h))); padding: 0; background-image: url(../images/about/paper.webp); }
+  .poster__hi { position: absolute; left: 4vw; top: calc(3.6 * var(--u)); margin: 0; font-size: calc(18.5 * var(--u)); --leg: .95em; }
+  .poster__lead {
+    position: absolute; left: calc(4vw + 7.2 * var(--u)); top: calc(20 * var(--u)); width: calc(33 * var(--u)); margin: 0; padding: 0 0 calc(1.4 * var(--u));
+    font-size: max(16px, calc(1.55 * var(--u))); border-bottom: var(--rule) solid;
+  }
+  .poster__me { position: absolute; right: 6.5vw; bottom: 0; width: auto; height: 93%; margin: 0; }
+  .poster__lines {
+    position: absolute; left: calc(4vw + 7.2 * var(--u)); bottom: calc(3.4 * var(--u)); padding: 0 0 0 calc(2 * var(--u));
+    border: 0; border-left: var(--rule) solid; font-size: max(14px, calc(1.25 * var(--u)));
+  }
+  .poster__lines p { margin: 0 0 .8em; }
+  .poster__lines p:last-child { margin: 0; }
+  .poster__bar { position: absolute; right: 2vw; bottom: calc(3.4 * var(--u)); width: calc(9.5 * var(--u)); height: calc(3 * var(--u)); margin: 0; }
+}
+
+/* Journey, locked */
+.locked { position: relative; overflow: hidden; display: grid; align-items: end; min-height: min(78svh, 680px); }
+.locked__photos { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.locked::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(19,20,23,.35), rgba(19,20,23,.55) 45%, var(--ink)); }
+.locked__words { position: relative; z-index: 1; padding: 72px var(--gutter) 64px; }
+.locked__lock { display: block; width: clamp(44px, 6vw, 72px); fill: var(--bone); margin: 0 0 18px -5px; }
+.locked h2 { font-size: min(14vw, 170px); margin-left: -.04em; }
+.locked p { margin: 22px 0 20px; max-width: 34em; font-size: 18px; }
+@media (max-width: 799px) { .locked__photos { object-fit: fill; } } /* phones: all five photos, squeezed (they're only blur) */

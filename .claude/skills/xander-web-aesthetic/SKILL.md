@@ -153,7 +153,7 @@ Use these before inventing new decoration. Each one comes from his songs or his 
 ## 8. Anti-patterns (instant rejects)
 
 - **The music comes first; TikTok goes at the bottom** (Xander, Dec 12, 2026: "TikTok phone shouldn't be in front, that's not the most important part as a music artist, TikTok social should be on the bottom"). No TikTok phone, TikTok stats or floating social buttons in the hero or up the page. The Most played section sits last on the home page, and social links live in the footer only.
-- **The bio is for industry only** (Xander, Dec 12, 2026: "don't need bio for any of the audience, just have that for the EPK if industry executive wants it"). No bio section on fan-facing pages. The full bio lives on the Industry page under At a glance.
+- **The full bio is for industry only (EPK). Fans get the short About page** (Xander, Dec 18, 2026: "add an about section it should be very aesthetic like EPK but shorter easier to read only about what fans want to see"; this replaces the Dec 12 "no bio for the audience" rule). No streams, press or awards on it, and still no bio on the home page. Its crumpled paper and cut-out are an approved exception to the paper rule because they are real photos.
 - **No bio line on the home hero** (Xander, Dec 12, 2026: "don't need bio in beginning page"). The opening is the photo, his name and the Join button only.
 - **Keep pages clean** (same day: "too much weird stuff going on"). The hero is the name, one photo, one line and the Join button. No vinyl/sleeve props, tracklist corner text, intro animation or scroll-zoom.
 

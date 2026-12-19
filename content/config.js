@@ -21,6 +21,10 @@ window.SITE = {
     youtube: ""
   },
 
+  // The Journey page. true = locked: it shows as a locked section at the bottom of the
+  // About page. Set to false to open it.
+  journeyLocked: true,
+
   // The TikToks shown on the home page, in this order. Update the views whenever you like.
   tiktoks: [
     { video: "https://www.tiktok.com/@xanderhudsonnyc/video/7652202639958052126", poster: "images/tiktok-delilah.jpg", title: "Hey There Delilah", views: "6.7M" },

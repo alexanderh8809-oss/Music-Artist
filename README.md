@@ -3,7 +3,8 @@
 A fast, mobile-first artist site. Plain HTML/CSS/JS, no build step.
 
 - **index.html**: link-in-bio home (mailing list, Spotify, TikTok), shows & merch by continent, the first postcards, the bio
-- **journey.html**: life in music, stage by stage
+- **about.html**: About, one poster with short lines, and the locked Journey under it
+- **journey.html**: life in music, stage by stage (locked: set `journeyLocked` to false in `content/config.js` to open it)
 - **merch.html**: postcards and prices
 - **fans.html**: Founding Fans: the first 1,000 on the mailing list, share links, the demo fans break open, and the wall of names
 - **message.html**: Contact: pick Business or Fan inquiry, then name, email and message (same Inquiries tab as the EPK form)
