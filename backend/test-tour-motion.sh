@@ -1,5 +1,6 @@
 #!/bin/sh
 # Checks the Tour page's fan (js/tour.js): on every possible move, at five screen sizes, each photo fills its slice and nothing jolts.
+# Also the city search.
 # Run: sh backend/test-tour-motion.sh   (macOS, no installs needed)
 cd "$(dirname "$0")"
 # every script the Tour page and dashboard share has to at least load
@@ -12,6 +13,12 @@ osascript -l JavaScript -e 'ObjC.import("Foundation"); function run(a) { const w
 grep -q '^  show(saved || window.TOUR_PAGE)' ../js/tour.js || { echo "FAIL: the Tour page waits before showing"; exit 1; }
 # a locked photo has to look locked
 grep -q 'classList.toggle("is-held", held)' ../js/tour.js && grep -q 'is-held .poster__tags' ../css/tour.css || { echo "FAIL: a locked photo does not show it"; exit 1; }
+# "Search your city": the real code, cut out of tour.js
+find=$(awk '/const plain =/{on=1} /const asked =/{on=0} /const NICK =/{on=1} /find.addEventListener/{on=0} on' ../js/tour.js)
+osascript -l JavaScript -e "const window = { XH: { shows: [{ city: 'Austin, TX' }] } }, box = {}, swap = 0, info = { classList: { remove() {} } }, clearTimeout = () => {}; let said;
+const stops = ['New York', 'Paris', 'Bogotá'].map((title) => ({ title })), hold = (i) => (said = i < 0 ? '' : stops[i].title), tell = (s) => (said = '+' + s.title); $find
+const bad = Object.entries({ ' paris ': 'Paris', NYC: 'New York', bogota: 'Bogotá', 'Paris, France': 'Paris', austin: '+Austin', 'são paulo': '+São Paulo', '<b>': '+B' }).filter(([q, want]) => { box.value = q; search(); return said !== want; });
+box.value = ' , '; if (search()) bad.push('empty'); if (bad.length) throw new Error('city search: ' + bad);" >/dev/null || { echo "FAIL: the city search"; exit 1; }
 # the real placement code, cut out of tour.js
 code=$(awk '/const bigger =/{on=1} /Everything that moves, as one list/{on=0} on' ../js/tour.js)
 osascript -l JavaScript -e "let W, H, ax, ay; $code"'

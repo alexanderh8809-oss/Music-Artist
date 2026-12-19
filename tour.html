@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1219i">
   <link rel="stylesheet" href="css/home.css?v=1219w">
-  <link rel="stylesheet" href="css/tour.css?v=1219n">
+  <link rel="stylesheet" href="css/tour.css?v=1219x">
   <link rel="preload" as="image" href="images/tour/camera.webp" fetchpriority="high">
   <link rel="preload" as="image" href="images/tour/paper.jpg" fetchpriority="high">
   <link rel="preconnect" href="https://script.google.com">
@@ -48,6 +48,12 @@
       <header class="tour__head">
         <h1>Tour</h1>
         <p class="tour__line"></p>
+        <form class="tour__find" role="search">
+          <label class="visually-hidden" for="find-city">Search your city</label>
+          <input id="find-city" name="city" type="search" list="find-cities" maxlength="40" placeholder="Search your city" autocomplete="off" enterkeyhint="search">
+          <datalist id="find-cities"></datalist>
+          <button class="btn btn--sm" type="submit">Search</button>
+        </form>
       </header>
       <div class="poster">
         <canvas aria-hidden="true"></canvas>
@@ -74,6 +80,6 @@
   <script src="content/tour-first.js?v=1219m"></script>
   <script src="js/site.js?v=1219w"></script>
   <script src="js/cards.js?v=1219i"></script>
-  <script src="js/tour.js?v=1219n"></script>
+  <script src="js/tour.js?v=1219x"></script>
 </body>
 </html>

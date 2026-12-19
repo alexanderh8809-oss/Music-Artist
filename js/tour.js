@@ -236,6 +236,29 @@
       : asked().includes(s.title) ? `<p>You'll hear first when I play ${esc(s.title)}.</p>`
       : `<p class="tour__sub">No date yet.</p><button class="btn btn--sm" type="button" data-want>Tell me when you come here</button>`}`;
   }
+  /* ---------- Search your city ---------- */
+  const find = $(".tour__find"), box = find.elements.city;
+  const NICK = { nyc: "new york", "new york city": "new york", la: "los angeles", cdmx: "mexico city" };
+  // A city with a photo swings open and locks. Any other city shows its dates, or the button to hear when there is one.
+  // shortcut: goes by the part before the comma, like the dates do, so "London, Ontario" finds London; compare countries if fans ask
+  function search() {
+    const typed = box.value.replace(/[^\p{L}\p{N} .,'-]/gu, "").trim(), key = plain(typed).split(",")[0].trim(), name = NICK[key] || key;
+    if (!name) return false;
+    const i = stops.findIndex((s) => plain(s.title) === name);
+    hold(i, "search");
+    if (i >= 0) return true;
+    clearTimeout(swap); info.classList.remove("is-off"); // a photo's words may have been on their way in
+    const gig = dates({ title: name })[0];
+    tell({ title: gig ? gig.city.split(",")[0].trim() : typed.split(",")[0].trim().replace(/(^|[\s-])\p{Ll}/gu, (c) => c.toUpperCase()) });
+    return true;
+  }
+  find.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!search()) return box.focus();
+    track("tour_search", box.value.trim());
+    if (matchMedia("(hover: none)").matches) box.blur(); // puts the phone's keyboard away
+    info.scrollIntoView({ block: "nearest", behavior: still.matches ? "auto" : "smooth" }); // on a phone the answer is under the photos
+  });
   function wanted(city) {
     try { localStorage.setItem("xh_cities", JSON.stringify([...new Set([...asked(), city])])); } catch {}
     if (told && told.title === city) tell(told);
@@ -261,6 +284,8 @@
       return `<li><button type="button" data-i="${i}" aria-pressed="${i === open}">${esc(s.title)}${next ? `<span class="poster__date"> ${window.XH.day(next.date)}</span>` : ""}</button></li>`;
     }).join("");
     placeTags();
+    const known = [...stops.map((s) => s.title), ...(window.XH.shows || []).map((d) => d.city.split(",")[0].trim())];
+    $("#find-cities").innerHTML = [...new Set(known)].map((c) => `<option value="${esc(c)}">`).join("");
   }
 
   // tested against where the slices are heading, so one sliding under a resting mouse can't flip it back
@@ -353,7 +378,7 @@
     line.textContent = page.line || "";
     drawTags();
     size();
-    if (stops.length) { tell(stops.find((s) => dates(s).length) || stops[0]); go(); }
+    if (!search() && stops.length) { tell(stops.find((s) => dates(s).length) || stops[0]); go(); } // a search made while the dashboard was answering stays
     poster.classList.add("is-ready"); // camera, photos and tags appear together
     stops.forEach(async (s) => {
       const full = gl && (await photo(s.image));
