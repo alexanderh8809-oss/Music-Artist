@@ -76,7 +76,7 @@ Behind the Founding Fans page, fans' names run in moving lines, and some letters
 
 ## The listener globe
 
-On the Music page, the top of a globe sits faintly behind everything. Put your real listener numbers (Spotify for Artists, DistroKid) in `listeners` in `content/config.js` and it gets a light wherever people are listening, plus a **Where people are listening** button that opens the whole globe. Site visitors are never counted. While the list is empty there are no lights and no button.
+On the Music page, the top of a globe sits faintly behind everything. Put your real listener numbers (Spotify for Artists, DistroKid) in `listeners` in `content/config.js` and it gets a light wherever people are listening. The **Where people are listening** button opens the whole globe. Site visitors are never counted. While the list is empty there are no lights, but the button and globe stay.
 
 ## Industry contact
 

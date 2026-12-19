@@ -217,7 +217,11 @@
     pick(i, how);
     if (stops.length) go(); // the mouse had often opened it already, so pick() alone would change nothing
     if (held && speed.length && !still.matches) speed[speed.length - 2] = 20;
+    if (held && narrow.matches) reveal();
   }
+  // on a phone the words and their button sit under the photos, so bring them up once they've changed (pick() takes 180 ms)
+  const reveal = () => setTimeout(() => info.scrollIntoView({ block: "nearest", behavior: still.matches ? "auto" : "smooth" }), 200);
+  const narrow = matchMedia("(max-width: 760px)");
   function nudge() { // the mouse is on another photo while one is locked: the lock shakes
     const b = tags.querySelector('[aria-pressed="true"]');
     if (!b || still.matches) return;
@@ -257,7 +261,7 @@
     if (!search()) return box.focus();
     track("tour_search", box.value.trim());
     if (matchMedia("(hover: none)").matches) box.blur(); // puts the phone's keyboard away
-    info.scrollIntoView({ block: "nearest", behavior: still.matches ? "auto" : "smooth" }); // on a phone the answer is under the photos
+    reveal();
   });
   function wanted(city) {
     try { localStorage.setItem("xh_cities", JSON.stringify([...new Set([...asked(), city])])); } catch {}

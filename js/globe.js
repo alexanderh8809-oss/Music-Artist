@@ -1,7 +1,7 @@
 /* The listener globe on the Music page: the top of a globe sits faintly behind the page,
    turning slowly, with a light wherever people are listening (more people, brighter light).
    Tap "Where people are listening" to bring it forward: the whole globe, drag to turn it.
-   The numbers are real listeners, typed into content/config.js (listeners). None yet = no lights and no button. */
+   The numbers are real listeners, typed into content/config.js (listeners). None yet = no lights, but the globe and its button stay. */
 (function () {
   const { $, esc } = window.XH;
   const root = $(".globe");
@@ -246,7 +246,6 @@
     list.innerHTML = rows.length
       ? rows.slice(0, 8).map(([k, n]) => `<li><span>${esc(k)}</span><b>${n.toLocaleString()}</b></li>`).join("")
       : `<li class="globe__empty">Lights show up here as people start listening.</li>`;
-    openBtn.hidden = !rows.length;
     if (still) requestAnimationFrame(frame);
   }
   show({ places: (window.SITE || {}).listeners });

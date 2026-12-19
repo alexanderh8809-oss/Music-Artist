@@ -35,5 +35,6 @@ grep -q 'everyone can read it' message.html || no "the form no longer says postc
 [ "$(grep -n 'id="most-played"' index.html | cut -d: -f1)" -lt "$(grep -n 'id="songs"' index.html | cut -d: -f1)" ] || no "TikToks are not right under the opening"
 grep -q 'class="board"' index.html || no "the arrival board is gone"
 grep -q 'places=1' js/globe.js && no "the globe counts site visitors again"
+grep -q 'class="globe__open"' merch.html && ! grep -q 'openBtn.hidden' js/globe.js || no "the listening button is gone from the Music page"
 [ $fail = 0 ] && echo "PASS: page rules hold"
 exit $fail
