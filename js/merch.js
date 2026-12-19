@@ -22,7 +22,33 @@
     turn(angle, false);
   }
   const front = () => ((Math.round(-angle / step) % n) + n) % n;
+  /* Sparks spray from one spot, the pole where the cards meet, while the rack turns (js/confetti.js).
+     The faster it goes, the more there are. They follow the turn as drawn, so flings and buttons look the same. */
+  const STAR = { type: "path", path: "M0-5Q.7-.7 5 0Q.7.7 0 5Q-.7.7-5 0Q-.7-.7 0-5Z", matrix: [1, 0, 0, 1, 0, 0] };
+  const GLINT = ["#fff6dc", "#ffd27a", "#ffb05c", "#eac392"];
+  const sparkRate = (d) => Math.abs(d) < 0.05 ? 0 : Math.min(5, 0.2 + Math.abs(d) * 0.6); // per frame, d = degrees turned
+  const drawn = () => { const m = new DOMMatrix(getComputedStyle(spin).transform); return Math.atan2(m.m31, m.m11) * 180 / Math.PI; };
+  let sparking = 0;
+  function spark() {
+    if (flat || sparking || !window.confetti) return;
+    let was = drawn(), still = 0;
+    const tick = () => {
+      const at = drawn(), d = ((at - was + 540) % 360) - 180, rate = sparkRate(d);
+      was = at; still = rate ? 0 : still + 1;
+      if (still > 10) { sparking = 0; return; }
+      const r = stage.getBoundingClientRect(), page = document.documentElement;
+      for (let k = rate && Math.floor(rate + Math.random()); k > 0; k--) window.confetti({
+        particleCount: 1, shapes: [STAR], colors: [GLINT[Math.floor(Math.random() * GLINT.length)]], scalar: 0.5 + Math.random() ** 2 * 1.3,
+        origin: { x: (r.left + r.width / 2) / page.clientWidth, y: (r.top + 92) / page.clientHeight }, // 92px down: the cards' top edge
+        angle: 90 - Math.sign(d) * 20, spread: 120, startVelocity: 7 + Math.min(Math.abs(d), 12) * 0.5, decay: 0.93, gravity: 0.6, ticks: 40 + Math.random() * 40,
+        zIndex: 5,
+      });
+      sparking = requestAnimationFrame(tick);
+    };
+    sparking = requestAnimationFrame(tick);
+  }
   function turn(a, ease = true) {
+    if (a !== angle) spark();
     angle = a;
     spin.classList.toggle("is-easing", ease);
     spin.style.transform = `translateZ(${-R}px) rotateX(-7deg) rotateY(${angle}deg)`;
