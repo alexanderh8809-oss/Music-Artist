@@ -42,6 +42,38 @@
     // start centred on the middle video, so the row peeks out on both sides
     const mid = list.children[Math.floor(tiks.length / 2)];
     list.scrollLeft = mid.offsetLeft - (list.clientWidth - mid.offsetWidth) / 2;
+    // Rubber band: pushing past either end drags with growing resistance, then eases back.
+    // The curve is Apple's, from @use-gesture (MIT, pmndrs). Wheel/trackpad only: phones do this themselves.
+    const rubberband = (d, dim, c = 0.55) => (d * dim * c) / (dim + c * d);
+    let push = 0, x = 0, last = 0, going = false;
+    // Browsers don't say when the fingers let go, so: no scrolling for a moment, or a steady fade (the trackpad coasting)
+    let heard = -1e9, dir = 0, prev = 0, top = 0, falls = 0, coasting = false, pulled = false;
+    const settle = (now) => {
+      const dt = Math.min(32, Math.max(0, now - last)); last = now;
+      const held = pulled && !coasting && now - heard < 120;
+      if (!held) push *= Math.exp(-dt / 130);
+      x += (Math.sign(push) * rubberband(Math.abs(push), list.clientWidth) - x) * (1 - Math.exp(-dt / 70));
+      going = held || Math.abs(push) > 0.5 || Math.abs(x) > 0.1;
+      if (!going) push = x = 0;
+      list.style.transform = going ? `translate3d(${x}px, 0, 0)` : "";
+      if (going) requestAnimationFrame(settle);
+    };
+    if (!reduced) list.addEventListener("wheel", (e) => {
+      const d = e.deltaX || (e.shiftKey ? e.deltaY : 0), size = Math.abs(d), now = performance.now();
+      if (!d || e.ctrlKey || (!e.shiftKey && Math.abs(e.deltaY) > size)) return;
+      // a new scroll: after a pause, the other way, or a fresh push while the last one coasts
+      if (now - heard > 120 || Math.sign(d) !== dir || (coasting && size > prev * 1.5 + 2)) {
+        dir = Math.sign(d); top = falls = 0; coasting = pulled = false;
+      }
+      falls = size <= prev ? falls + 1 : 0;
+      top = Math.max(top, size); prev = size; heard = now;
+      if (falls >= 5 && size < top * 0.8) coasting = true;
+      const atEnd = d < 0 ? list.scrollLeft <= 1 : list.scrollLeft >= list.scrollWidth - list.clientWidth - 1;
+      if (!atEnd) return;
+      if (!coasting) pulled = true;
+      push -= d; // pulling: follows the fingers; coasting: the leftover speed carries it past while it springs back
+      if (!going) { going = true; last = now; requestAnimationFrame(settle); }
+    }, { passive: true });
     // Opened by a tap, so it plays with the sound on: once TikTok's player says
     // it's ready, tell it to unmute and play (TikTok's embed postMessage API).
     const tell = (f, type) => f.contentWindow && f.contentWindow.postMessage({ type, value: null, "x-tiktok-player": true }, "*");
