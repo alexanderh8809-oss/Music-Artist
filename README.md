@@ -36,8 +36,8 @@ Everything you'd change lives in the **`content/`** folder. On GitHub, open a fi
 Every email and every visit, click and song play goes into a Google Sheet you own. Your private dashboard is **`yoursite/admin.html`**. Setup takes about 5 minutes; follow **`backend/SETUP.md`**.
 
 **Tip:** tag each link-in-bio URL so the dashboard knows exactly where people came from:
-- TikTok bio: `https://alexanderh8809-oss.github.io/Music-Artist/?utm_source=tiktok`
-- Instagram bio: `https://alexanderh8809-oss.github.io/Music-Artist/?utm_source=instagram`
+- TikTok bio: `https://xanderhudson.com/?utm_source=tiktok`
+- Instagram bio: `https://xanderhudson.com/?utm_source=instagram`
 
 Until the Sheet is connected, the Join form opens an email to your music address instead.
 
@@ -88,6 +88,6 @@ Paste your Spotify link into `content/config.js` under `spotify` (your artist pa
 
 ## Publishing
 
-**GitHub Pages (simplest):** repo → Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`. The site will be at `https://alexanderh8809-oss.github.io/Music-Artist/`.
+**GitHub Pages (simplest):** repo → Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`. The site will be at `https://xanderhudson.com/`.
 
 **Firebase Hosting (custom domain friendly):** with the Firebase CLI, run `firebase deploy` from this folder. `firebase.json` is already set up.

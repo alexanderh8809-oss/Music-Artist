@@ -29,7 +29,7 @@ Your Sheet now has two tabs: **Subscribers** and **Events**.
 Send the URL (not the admin key) and Claude will put it in `content/config.js` and publish it. Or do it yourself: on GitHub, open `content/config.js`, click the pencil, paste it between the quotes of `backend: ""`, then **Commit changes**.
 
 ## 6. Open your dashboard
-Go to **https://alexanderh8809-oss.github.io/Music-Artist/admin.html** and paste your admin key. Your browser remembers it.
+Go to **https://xanderhudson.com/admin.html** and paste your admin key. Your browser remembers it.
 
 ---
 
