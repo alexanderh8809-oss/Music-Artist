@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1218y">
-  <link rel="stylesheet" href="css/fans.css?v=1218y">
+  <link rel="stylesheet" href="css/fans.css?v=1218z">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/Music-Artist/*"},"eagerness":"moderate"}]}</script>
@@ -37,47 +37,44 @@
   </header>
 
   <main class="fans-page">
-    <!-- The back wall: fans' names as moving ASCII, faint, behind everything (js/backwall.js) -->
-    <div class="backwall" aria-hidden="true"><canvas></canvas></div>
-    <section class="wrap fans-head">
-      <h1>Founding Fans</h1>
-      <p>The first 1,000 people on the mailing list. Your number is yours for life, and so is the early access.</p>
-    </section>
+    <!-- No boxes on this page: photos run edge to edge and the words sit straight on them. -->
 
-    <div class="wrap fans">
-      <!-- The pass: what it gets you, how many are left, and the sign-up -->
-      <section class="pass shot" id="pass" aria-labelledby="pass-title">
-        <img class="shot__img" src="images/journey/1st%20Performance.JPG" alt="" width="1400" height="1050">
-        <h2 id="pass-title">Founding Fan</h2>
-        <p class="pass__count" aria-live="polite"><b>1,000</b> spots</p>
-        <!-- What Founding Fans get. Edit these lines to match what you'll really do for them. -->
-        <ul class="pass__perks">
-          <li>Hear new songs before they come out</li>
-          <li>First pick of every postcard drop</li>
-          <li>Tickets before they go on sale</li>
-          <li>Your name on the back wall of this page</li>
-        </ul>
+    <!-- Opening: him on stage, the sign-up. Fans who joined see their number here (js/fans.js). -->
+    <section class="open" id="pass" aria-labelledby="pass-title">
+      <img class="open__photo" src="images/fans/stage.jpg" alt="Xander singing on stage at night, city lights behind him" width="1206" height="1496" fetchpriority="high">
+      <div class="open__words">
+        <h1 id="pass-title">Founding Fans</h1>
+        <p class="open__lead">The first 1,000 people on my list. Your number is yours for life, and so is the early access.</p>
         <div class="pass__join">
           <form class="field" novalidate>
             <label class="visually-hidden" for="fan-name">Your name</label>
             <input id="fan-name" name="fan_name" maxlength="24" autocomplete="given-name" placeholder="Your name (goes on the fan wall)" required>
             <label class="visually-hidden" for="fan-email">Email address</label>
             <input id="fan-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required>
-            <button class="btn btn--hit" type="submit">Claim a number</button>
+            <button class="btn btn--hit" type="submit">Get my number</button>
           </form>
           <div class="form-msg" role="status" aria-live="polite"></div>
         </div>
-      </section>
+        <p class="pass__count" aria-live="polite"></p>
+      </div>
+    </section>
 
-      <!-- The Inner Circle: 5 friends who join the list through your links. The ring on the right fills, the demo's title
-           uncovers, and at 5 the private demo opens. Set the demo in the Google Sheet's "Inner Circle" tab (row 2). -->
-      <section class="share shot" id="share" aria-labelledby="share-title">
-        <img class="shot__img" src="images/share.jpg" alt="" width="1200" height="630">
-        <div class="share__text">
+    <!-- The fans' names, moving (js/backwall.js), and what Founding Fans get. Edit the sentence to match what you'll really do for them. -->
+    <section class="names" aria-label="What Founding Fans get">
+      <div class="backwall" aria-hidden="true"><canvas></canvas></div>
+      <p>You hear new songs before they come out. You get first pick of every postcard drop, tickets before they go on sale, and your name up here with everyone else's.</p>
+    </section>
+
+    <!-- The Inner Circle: 5 friends who join the list through your links. The ring on the right fills, the demo's title
+         uncovers, and at 5 the private demo opens. Set the demo in the Google Sheet's "Inner Circle" tab (row 2). -->
+    <section class="share" id="share" aria-labelledby="share-title">
+      <img class="share__photo" src="images/fans/studio.jpg" alt="Xander at a studio mixing desk" width="1800" height="1440" loading="lazy">
+      <div class="share__row">
+        <div class="share__words">
           <h2 id="share-title">The Inner Circle</h2>
-          <p class="share__how">Bring 5 friends onto the list and you hear demos nobody else has.</p>
+          <p class="share__how">Bring 5 friends in and you hear demos nobody else has.</p>
           <div class="vault" hidden>
-            <p class="vault__label">Locked demo</p>
+            <p class="vault__label">Still locked</p>
             <p class="vault__title" role="img"></p>
           </div>
         </div>
@@ -95,27 +92,26 @@
           <a class="btn btn--hit vault__open" target="_blank" rel="noopener" data-track="inner_circle_demo" hidden>Hear the demo</a>
           <button class="sleeve" type="button"><span class="vinyl sleeve__disc" aria-hidden="true"></span><span class="sleeve__face" data-label aria-live="polite">Pull a friend in</span></button>
         </div>
-        <p class="share__locked">Claim a number first, then start pulling friends in.</p>
-      </section>
+        <p class="share__locked"><a href="#pass">Get your number</a> first, then start pulling friends in.</p>
+      </div>
+    </section>
 
-      <!-- Break open the demo: a preview for everyone; the full track opens once fans' links bring enough new people.
-           Set it in the Google Sheet's "Unlock" tab (row 2). Until that row is filled, this says the next demo is coming. -->
-      <section class="unlock shot" aria-labelledby="unlock-title">
-        <img class="shot__img" src="images/journey/Piano.jpg" alt="" width="1400" height="1050" loading="lazy">
-        <div class="unlock__body">
-        <p class="label unlock__kicker">Break open the demo</p>
+    <!-- Break open the demo: a preview for everyone; the full track opens once fans' links bring enough new people.
+         Set it in the Google Sheet's "Unlock" tab (row 2). Until that row is filled, this says the next demo is coming. -->
+    <section class="unlock" aria-labelledby="unlock-title">
+      <img class="unlock__photo" src="images/fans/keys.jpg" alt="Xander playing keys at home" width="1600" height="1200" loading="lazy">
+      <div class="unlock__body">
         <h2 id="unlock-title">Next demo soon</h2>
         <p class="unlock__how">When a demo goes up here, everyone hears a piece of it. Share your link, and once enough new people come in, the full track opens for everyone.</p>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer"></footer>
 
   <script src="content/config.js"></script>
   <script src="js/site.js?v=1218y"></script>
-  <script src="js/backwall.js?v=1218y"></script>
-  <script src="js/fans.js?v=1218y"></script>
+  <script src="js/backwall.js?v=1218z"></script>
+  <script src="js/fans.js?v=1218z"></script>
 </body>
 </html>

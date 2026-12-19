@@ -17,7 +17,10 @@
     $("form", join).hidden = true;
     const fan = mine(), key = store("xh_fan_key");
     if (fan && fan <= 1000 && key && !store("xh_sign_done")) welcome(msg, { fan, founding: true, already: true, key }, () => store("xh_sign_done", "1"));
-    else if (fan && fan <= 1000) msg.innerHTML = `<b>You're Founding Fan No.&nbsp;${pad(fan)}.</b> Early access, for life.`;
+    else if (fan && fan <= 1000) {
+      $("#pass-title").innerHTML = `You're No.&nbsp;${pad(fan)}`;
+      $(".open__lead").textContent = "Founding Fan, for life. Thank you for being early.";
+    }
     else msg.textContent = "You're on the list.";
   }
 
@@ -38,7 +41,7 @@
     $(".ring__of").textContent = done || !known ? "" : `of ${goal} in`;
     const title = (c && c.title) || "";
     $(".vault").hidden = !title;
-    $(".vault__label").textContent = done ? "Unlocked demo" : "Locked demo";
+    $(".vault__label").textContent = done ? "Yours now" : "Still locked";
     $(".vault__title").setAttribute("aria-label", title.replace(/_+/g, " hidden "));
     $(".vault__title").innerHTML = esc(title).replace(/_/g, "<i></i>");
     $(".vault__open").hidden = !(c && c.url);
@@ -96,7 +99,6 @@
       : fan ? `<button class="btn btn--hit unlock__share" type="button">Share to break it open</button>`
       : `<a class="btn btn--hit" href="#pass">Join to get your share link</a>`;
     box.innerHTML = `
-      <p class="label unlock__kicker">${done ? "Broken open by the fans" : "Break open the demo"}</p>
       <h2 id="unlock-title">${esc(u.song)}</h2>
       <p class="unlock__how">${done ? "You shared it this far. Here's the whole thing."
         : u.preview ? "This is a piece of it. Once fans' links bring in enough new people, the full track opens for everyone."
@@ -110,11 +112,9 @@
   }
 
   function draw(w) {
-    if (!w || !w.ok) { count.innerHTML = `<b>1,000</b> spots`; return; }
+    if (!w || !w.ok) return;
     const limit = w.limit || 1000, taken = Math.min(w.taken || 0, limit);
-    count.innerHTML = taken >= limit
-      ? `All <b>${limit.toLocaleString()}</b> taken`
-      : `<b>${(limit - taken).toLocaleString()}</b> of ${limit.toLocaleString()} left`;
+    count.textContent = taken >= limit ? "All 1,000 numbers are taken. You can still join the list." : `${(limit - taken).toLocaleString()} numbers left.`;
     drawUnlock(w.unlock);
     names = (w.names || []).map((f) => f.name);
     window.XH.backwall(names);

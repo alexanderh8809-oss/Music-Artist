@@ -1,43 +1,47 @@
 /* ============================================================
-   Founding Fans: the pass, the share link, the demo fans break
-   open together, and the back wall of names behind it all.
+   Founding Fans. No boxes: photos run edge to edge, fade into the
+   page, and the words sit straight on them. Anton (the tall font)
+   is for one big line per screen; everything else is quiet.
    ============================================================ */
-/* the space under the title (beside it on computers) is where the ASCII pictures show */
-.fans-head { padding: 56px var(--gutter) 230px; }
-@media (min-width: 900px) { .fans-head { min-height: 480px; padding-bottom: 8px; } }
-.fans-head h1 { font-size: clamp(52px, 13vw, 116px); margin: 0 0 12px; line-height: .9; }
-.fans-head p { color: var(--bone-dim); max-width: 46ch; margin: 0; }
+.fans-page { overflow: clip; }
+.fans-page p { margin: 0; }
+.fans-page h2 { letter-spacing: 0; }
+.fans-page .btn { font-family: var(--f-body); font-stretch: normal; font-weight: 700; font-size: 18px; letter-spacing: 0; text-transform: none; }
 
-.fans { display: grid; gap: 40px; padding-top: 36px; padding-bottom: 88px; align-items: start; }
-@media (min-width: 900px) { .fans { grid-template-columns: minmax(300px, 400px) 1fr; gap: 56px; } }
+/* ---------- Opening: him on stage, the sign-up ---------- */
+.open { position: relative; isolation: isolate; scroll-margin-top: var(--header-h); }
+.open__photo { width: 100%; height: min(118vw, 46svh); min-height: 290px; object-fit: cover; object-position: 50% 32%; -webkit-mask: linear-gradient(#000 50%, transparent 98%); mask: linear-gradient(#000 50%, transparent 98%); }
+.open__words { position: relative; margin-top: -36vw; padding: 0 var(--gutter) 24px; }
+.open h1 { font-size: clamp(68px, 20vw, 168px); line-height: .9; }
+.open__lead { margin-top: 14px !important; max-width: 34ch; font-size: 19px; line-height: 1.45; }
+.pass__join { max-width: 440px; margin-top: 16px; }
+.pass__join .field { gap: 4px; }
+.pass__join input { min-height: 54px; padding: 0; border: 0; border-bottom: 1px solid rgba(242,236,226,.5); border-radius: 0; background: none; color: var(--bone); font-size: 18px; }
+.pass__join input::placeholder { color: var(--bone); opacity: .72; }
+.pass__join .field input:focus { border-color: var(--bone); box-shadow: 0 1px 0 var(--bone); }
+.pass__join .btn { margin-top: 16px; }
+.pass__join .form-msg, .pass__join .form-msg b, .pass__join .form-msg a { color: var(--bone); }
+.pass__join .form-msg:empty { display: none; }
+.pass__join .form-msg.err { color: #ff9b7c; }
+.pass__join .sign label, .pass__join .sign__skip { color: var(--bone-dim); }
+.pass__count { margin-top: 16px !important; color: var(--bone-dim); font-size: 16px; }
 
-/* the cards: dark, each led by a real photo of his that fades into the card */
-.shot { position: relative; background: #1a1b20; color: var(--bone); scroll-margin-top: calc(var(--header-h) + 24px); isolation: isolate; }
-.shot__img { position: absolute; z-index: -1; top: 0; left: 0; width: 100%; object-fit: cover; -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); }
-.shot .label { color: var(--peach); }
-.shot .form-msg, .shot .form-msg b, .shot .form-msg a { color: var(--bone); }
-.shot .form-msg.err { color: #ff9b7c; }
-.shot .sign label, .shot .sign__skip { color: var(--bone-dim); }
+/* ---------- The fans' names, moving, and what they get ---------- */
+.names { position: relative; padding: 440px var(--gutter) 90px; }
+.backwall { position: absolute; inset: 0; pointer-events: none; -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.backwall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.names p { position: relative; max-width: 21em; font-size: clamp(24px, 6.2vw, 40px); line-height: 1.28; letter-spacing: -.01em; text-wrap: pretty; text-shadow: 0 0 18px var(--ink), 0 0 6px var(--ink); }
 
-/* the pass: his first stage */
-.pass { padding: 236px 26px 28px; }
-.pass .shot__img { height: 320px; object-position: 40% 30%; }
-.pass h2 { font-size: clamp(50px, 13vw, 66px); margin: 0 0 6px; }
-.pass__count { margin: 0 0 18px; font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 15px; color: var(--bone-dim); }
-.pass__count b { font-family: var(--f-head); font-weight: 400; font-stretch: normal; letter-spacing: 0; text-transform: none; font-size: 30px; color: var(--bone); margin-right: 4px; }
-.pass__perks { list-style: none; margin: 0 0 22px; padding: 0; font-size: 16px; }
-.pass__perks li { padding: 10px 0; border-top: 1px solid rgba(242,236,226,.16); }
-
-/* the Inner Circle: the studio where the demos are made. Words on the left, the record on the right. */
-.share { padding: 30px 22px 26px; display: grid; grid-template-columns: 1fr 132px; gap: 20px 14px; align-items: center; }
-.share .shot__img { height: 100%; object-position: 30% 50%; opacity: .5; -webkit-mask: linear-gradient(#000 20%, transparent 85%); mask: linear-gradient(#000 20%, transparent 85%); }
-.share h2 { font-size: clamp(38px, 10vw, 46px); }
-.share__how { margin: 10px 0 0; font-size: 16px; }
-.share__mine, .share__locked { grid-column: 1 / -1; margin: 0; font-size: 16px; }
-.share__count { margin: 0; font-weight: 600; }
-.share__friends { margin: 4px 0 0; color: var(--bone-dim); }
+/* ---------- The Inner Circle: the studio, the record ---------- */
+.share { position: relative; scroll-margin-top: var(--header-h); }
+.share__photo { width: 100%; height: 100vw; object-fit: cover; object-position: 88% 30%; -webkit-mask: linear-gradient(transparent, #000 16%, #000 50%, transparent 98%); mask: linear-gradient(transparent, #000 16%, #000 50%, transparent 98%); }
+.share__row { position: relative; margin-top: -26vw; padding: 0 var(--gutter) 90px; display: grid; grid-template-columns: 1fr 128px; gap: 26px 14px; align-items: end; }
+.share h2 { font-size: clamp(54px, 15vw, 128px); line-height: .92; }
+.share__how { margin-top: 14px !important; max-width: 26ch; font-size: 19px; line-height: 1.45; }
+.share__mine, .share__locked { grid-column: 1 / -1; font-size: 18px; }
+.share__friends { margin-top: 2px !important; color: var(--bone-dim); }
 .share__friends:empty { display: none; }
-.vault__open { width: 100%; margin-top: 14px; }
+.vault__open { width: 100%; margin-top: 18px; }
 
 /* a record: the same one as on the EPK */
 .vinyl {
@@ -47,32 +51,29 @@
     repeating-radial-gradient(circle, #0c0c0f 0 2px, #1f1f26 2.5px 4px);
 }
 /* friends fill the edge of the record; the count is its label */
-.ring { position: relative; width: 132px; aspect-ratio: 1; }
+.ring { position: relative; width: 128px; aspect-ratio: 1; }
 .ring__disc { position: absolute; inset: 8%; animation: ring-spin 9s linear infinite; }
 @keyframes ring-spin { to { transform: rotate(360deg); } }
 .ring svg { position: relative; display: block; width: 100%; }
-.ring circle { fill: none; stroke-width: 7; }
-.ring__track { stroke: rgba(242,236,226,.3); stroke-dasharray: .95 .05; transform: rotate(-90deg); transform-origin: center; }
+.ring circle { fill: none; stroke-width: 5; }
+.ring__track { stroke: rgba(242,236,226,.35); stroke-dasharray: .95 .05; transform: rotate(-90deg); transform-origin: center; }
 .ring__fill { stroke: var(--sunset); stroke-dasharray: 1; stroke-dashoffset: var(--off, 1); transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 1.1s cubic-bezier(.77,0,.175,1); }
-.ring p { position: absolute; inset: 25%; margin: 0; border-radius: 50%; background: var(--bone); color: var(--ink); display: grid; place-content: center; justify-items: center; text-align: center; }
-.ring__n { font-family: var(--f-head); font-weight: 400; font-size: 32px; line-height: 1; }
-.ring__of { font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; line-height: 1.2; }
+.ring p { position: absolute; inset: 27%; border-radius: 50%; background: var(--bone); color: var(--ink); display: grid; place-content: center; justify-items: center; text-align: center; }
+.ring__n { font-weight: 700; font-size: 26px; line-height: 1; letter-spacing: -.03em; }
+.ring__of { font-size: 11px; line-height: 1.2; }
 .ring.is-full p { background: var(--sunset); }
-.ring.is-full .ring__n { font-size: 15px; text-transform: uppercase; }
+.ring.is-full .ring__n { font-size: 14px; letter-spacing: 0; }
 
 /* the demo's title: hidden letters are blanked out, one fifth fewer with each friend */
-.vault { margin-top: 16px; }
-.vault__label { margin: 0 0 4px; font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: var(--peach); }
-.vault__title { margin: 0; font-family: var(--f-head); font-size: 28px; line-height: 1.15; text-transform: uppercase; overflow-wrap: anywhere; }
-.vault__title i { display: inline-block; width: .42em; height: .82em; margin-right: 2px; vertical-align: -.04em; background: var(--bone); }
+.vault { margin-top: 24px; }
+.vault__label { color: var(--bone-dim); font-size: 16px; }
+.vault__title { font-weight: 700; font-size: 28px; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.vault__title i { display: inline-block; width: .5em; height: .72em; margin-right: 2px; background: var(--bone); }
 
 /* the share button: a record sleeve. The record peeks out, slides further on hover, and shoots out when a link is copied. */
-.sleeve { position: relative; display: block; width: 100%; height: 76px; margin-top: 18px; padding: 0 38px 0 0; border: 0; background: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .16s cubic-bezier(.23,1,.32,1); }
-.sleeve__face {
-  position: relative; height: 100%; display: grid; place-content: center; background: var(--sunset); color: var(--ink);
-  font-family: var(--f-head); font-size: clamp(25px, 7vw, 32px); line-height: 1; text-transform: uppercase; box-shadow: 5px 0 10px rgba(0,0,0,.45);
-}
-.sleeve__disc { position: absolute; right: 0; top: 0; height: 76px; width: 76px; transition: transform .45s cubic-bezier(.23,1,.32,1); }
+.sleeve { position: relative; display: block; width: 100%; height: 72px; margin-top: 20px; padding: 0 36px 0 0; border: 0; background: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .16s cubic-bezier(.23,1,.32,1); }
+.sleeve__face { position: relative; height: 100%; display: grid; place-content: center; background: var(--sunset); color: var(--ink); font-weight: 700; font-size: 22px; line-height: 1; letter-spacing: -.01em; box-shadow: 5px 0 10px rgba(0,0,0,.45); }
+.sleeve__disc { position: absolute; right: 0; top: 0; height: 72px; width: 72px; transition: transform .45s cubic-bezier(.23,1,.32,1); }
 .sleeve__disc::after { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: radial-gradient(circle, #131417 0 12%, var(--peach) 14%); }
 .sleeve:active { transform: scale(.97); opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .sleeve:hover .sleeve__disc { transform: translateX(22px) rotate(140deg); } }
@@ -82,31 +83,35 @@
 .flyers span { position: absolute; font-family: var(--f-head); text-transform: uppercase; white-space: nowrap; line-height: 1; color: var(--bone); text-shadow: 0 2px 12px rgba(0,0,0,.7); will-change: transform, opacity; }
 .flyers span:nth-child(3n) { color: var(--sunset); }
 
-/* break open the demo: his keys */
-.unlock { padding: 190px 22px 26px; }
-.unlock .shot__img { height: 270px; object-position: 50% 60%; }
-.unlock__body { display: grid; gap: 14px; justify-items: start; }
-.unlock h2 { font-size: clamp(42px, 10vw, 60px); }
-.unlock__how { margin: 0; color: var(--bone-dim); font-size: 16px; max-width: 46ch; }
+/* ---------- The demo everyone opens together: him on keys ---------- */
+.unlock__photo { width: 100%; height: 86vw; object-fit: cover; object-position: 30% 50%; }
+.unlock__body { display: grid; gap: 16px; justify-items: start; padding: 30px var(--gutter) 80px; }
+.unlock h2 { font-family: var(--f-body); font-weight: 700; font-size: clamp(34px, 9vw, 54px); line-height: 1.05; letter-spacing: -.025em; text-transform: none; }
+.unlock__how { max-width: 38ch; font-size: 18px; line-height: 1.5; }
 .unlock__audio { width: 100%; }
-.unlock__bar { width: 100%; height: 12px; background: rgba(242,236,226,.18); }
+.unlock__bar { width: 100%; height: 5px; background: rgba(242,236,226,.22); }
 .unlock__bar i { display: block; height: 100%; background: var(--sunset); transition: width 1.2s var(--ease); }
-.unlock__count { margin: 0; font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 14px; color: var(--bone-dim); }
-.unlock__count b { font-family: var(--f-head); font-weight: 400; font-stretch: normal; letter-spacing: 0; font-size: 26px; color: var(--bone); margin-right: 4px; }
+.unlock__count { color: var(--bone-dim); font-size: 16px; }
+.unlock__count b { color: var(--bone); }
 
-/* the back wall: fans' names as moving ASCII, faint, staying put behind the page as it scrolls (js/backwall.js).
-   clip, not hidden: hidden would stop the canvas from sticking. */
-.fans-page { position: relative; overflow: clip; }
-.fans-page > :not(.backwall) { position: relative; z-index: 1; }
-.backwall { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.backwall canvas { position: sticky; top: var(--header-h); display: block; width: 100%; height: calc(100vh - var(--header-h)); height: calc(100lvh - var(--header-h)); }
-
-/* computers: the Inner Circle is the big card, beside the pass */
+/* ---------- Computers ---------- */
 @media (min-width: 900px) {
-  .pass { grid-row: 1 / span 2; }
-  .share { grid-column: 2; grid-template-columns: 1fr 230px; padding: 38px 34px 34px; }
-  .share h2 { font-size: 68px; }
-  .ring { width: 230px; } .ring__n { font-size: 60px; } .ring__of { font-size: 15px; } .ring.is-full .ring__n { font-size: 27px; }
-  .vault__title { font-size: 42px; }
-  .unlock { grid-column: 2; padding: 210px 34px 34px; } .unlock .shot__img { height: 300px; }
+  .open { min-height: max(640px, calc(100svh - var(--header-h))); display: grid; align-items: end; }
+  .open__photo { min-height: 0; position: absolute; z-index: -1; right: 0; top: 0; width: 64%; height: 100%; object-position: 50% 42%; -webkit-mask: linear-gradient(90deg, transparent, #000 48%), linear-gradient(#000 72%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 48%) intersect, linear-gradient(#000 72%, transparent); }
+  .open__words { margin: 0; padding-bottom: 7vh; }
+  .open h1 { max-width: 5em; font-size: clamp(120px, 13vw, 210px); }
+
+  .names { min-height: 100vh; padding-block: 0; display: grid; align-items: center; }
+  .names p { max-width: 13.5em; }
+
+  .share__photo { height: 96vh; object-position: 100% 22%; }
+  .share__row { margin-top: -44vh; grid-template-columns: minmax(0, 560px) 340px; justify-content: space-between; gap: 34px 60px; padding-bottom: 130px; }
+  .share__mine, .share__locked { grid-column: 1; }
+  .ring { width: 340px; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .ring__n { font-size: 68px; } .ring__of { font-size: 19px; } .ring.is-full .ring__n { font-size: 32px; }
+  .vault__title { font-size: 40px; }
+
+  .unlock { display: grid; grid-template-columns: 56% 1fr; align-items: center; }
+  .unlock__photo { height: 82vh; }
+  .unlock__body { padding: 0 var(--gutter) 0 clamp(40px, 5vw, 90px); }
 }

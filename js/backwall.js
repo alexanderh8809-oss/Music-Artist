@@ -36,7 +36,7 @@
   function skyline(c, t, s) {
     const u = s * 0.085, base = s * 0.5, n = Math.ceil(W / u) + 2, off = (t * u * 0.25) % (n * u);
     for (let i = 0; i < n; i++) {
-      const x = ((i * u - off + n * u) % (n * u)) - W * (wide() ? 0.75 : 0.5) - u, r = (k) => { const v = Math.sin(i * 12.99 + k * 78.2) * 43758.5; return v - Math.floor(v); };
+      const x = ((i * u - off + n * u) % (n * u)) - W * (wide() ? 0.73 : 0.5) - u, r = (k) => { const v = Math.sin(i * 12.99 + k * 78.2) * 43758.5; return v - Math.floor(v); };
       const tower = i % 11 === 5, top = base - s * (tower ? 0.85 : 0.22 + r(1) * 0.36);
       c.fillStyle = grey(tower ? 200 : 95 + r(2) * 70);
       c.fillRect(x, top, u * 0.94, base - top);
@@ -57,9 +57,9 @@
 
   function paint(c, which, t) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#000"; c.fillRect(0, 0, cols, rows);
-    // one pixel per letter; the picture stands in the open space beside the title (under it on phones)
-    c.setTransform(1 / CW, 0, 0, 1 / CH, cols * (wide() ? 0.75 : 0.5), (wide() ? 250 : 365) / CH);
-    SHOW[which](c, t, wide() ? Math.min(W * 0.42, 440) : Math.min(W * 0.8, 250));
+    // one pixel per letter; the picture stands beside the words (above them on phones)
+    c.setTransform(1 / CW, 0, 0, 1 / CH, cols * (wide() ? 0.73 : 0.5), (wide() ? H * 0.5 : 215) / CH);
+    SHOW[which](c, t, wide() ? Math.min(W * 0.44, H * 0.74) : Math.min(W * 0.86, 330));
     return c.getImageData(0, 0, cols, rows).data;
   }
 
@@ -74,7 +74,7 @@
       const from = Math.floor(t * (1.2 + noise[y] * 2) * (y % 2 ? 1 : -1)) + Math.floor(noise[y] * 999);
       for (let x = 0; x < cols; x++) {
         const i = y * cols + x, lit = (noise[i] < turn ? b : a)[i * 4]; // letters flip to the next picture one by one
-        const most = wide() && x < cols * 0.48 ? 1 : 3; // dimmer behind the title
+        const most = wide() && x < cols * 0.48 ? 1 : 3; // dimmer behind the words
         const back = wave ? front - Math.hypot(x * CW - wave.x, y * CH - wave.y) : -1; // how far behind the front this letter is
         const level = back > 0 && back < 190 ? (back < 90 ? 3 : 2) : Math.min(lit < 40 ? 0 : lit < 120 ? 1 : lit < 210 ? 2 : 3, most);
         const k = (from + x) % text.length, ch = text[k < 0 ? k + text.length : k];
