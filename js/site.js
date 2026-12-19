@@ -105,6 +105,18 @@
 
   /* ---------- Mailing list ---------- */
   const joined = () => store("xh_joined") === "1";
+  // Already on the list: the top button invites friends instead, and every other Join button goes (.is-joined in css/style.css)
+  function hideJoin() {
+    if (!joined()) return;
+    document.documentElement.classList.add("is-joined");
+    const top = $(".site-nav .btn--hit");
+    if (!top) return;
+    top.removeAttribute("data-join");
+    top.href = "fans.html#share";
+    top.textContent = "Invite a friend";
+  }
+  hideJoin();
+  addEventListener("xh:joined", hideJoin);
   // posts to the sheet and reads its reply ({} if an older backend doesn't send one)
   const send = (body) => fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ ...body, ...base }) })
     .then((r) => r.json()).catch((err) => { if (err instanceof SyntaxError) return {}; throw err; });

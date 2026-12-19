@@ -147,7 +147,7 @@
             : `<p class="mail__soon">The song is on its way. Join the list to hear it first.</p>`}
           ${s ? `<iframe class="mail__spotify" src="https://open.spotify.com/embed/${s[1]}/${s[2]}" title="${esc(m.title)} on Spotify" height="80" allow="encrypted-media" loading="lazy"></iframe>` : ""}
           ${videoHTML(m)}
-          ${soon ? `<div class="mail__buy">
+          ${soon ? `<div class="mail__buy if-new">
             <span>Get it the day it drops</span>
             <a class="btn btn--hit btn--sm" href="#join" data-join>Hear it first</a>
           </div>` : `<div class="mail__buy">

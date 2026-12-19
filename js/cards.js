@@ -78,7 +78,7 @@
       ? `<ul class="gigs">${shows.map((d) => `<li><time datetime="${esc(d.date)}">${day(d.date)}</time>
           <span class="gigs__where"><b>${esc(d.city)}</b>${esc(d.venue || "")}</span>
           ${d.tickets ? `<a class="btn btn--sm" href="${esc(d.tickets)}" target="_blank" rel="noopener" data-track="tickets">Tickets</a>` : `<span class="gigs__soon">Tickets soon</span>`}</li>`).join("")}</ul>`
-      : `<p class="shows__none">No shows announced yet. <a href="#join" data-join>Join the list</a> to hear first.</p>`;
+      : `<p class="shows__none">No shows announced yet. <span class="if-new"><a href="#join" data-join>Join the list</a> to hear first.</span></p>`;
     if (html === drawn) return;
     list.innerHTML = drawn = html;
     dispatchEvent(new Event("xh:shows"));

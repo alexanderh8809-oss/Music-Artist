@@ -277,6 +277,8 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .pop .form-msg .scrap { color: var(--verdigris-deep); }
 .pop p { margin: -8px 0 12px; font-size: 15px; color: #4a4339; }
 
+/* already on the list: no more Join buttons, or lines that only lead to one (js/site.js) */
+.is-joined :is([data-join], .if-new) { display: none !important; }
 /* just joined: the Join button becomes their number, then beats twice with an orange ring going out each time (js/site.js) */
 .joined {
   padding: 14px 18px; text-align: center; background: var(--sunset); color: var(--ink);
