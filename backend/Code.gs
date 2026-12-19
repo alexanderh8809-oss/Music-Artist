@@ -10,8 +10,9 @@
    4. Sends the private dashboard (admin.html) its numbers,
       but only when the request carries your admin key. The
       Founding Fans register (names only, never emails) is public.
-   5. Counts who fans' share links bring in ("Shares" tab), and opens
-      the demo fans break open together ("Unlock" tab).
+   5. Counts who fans' share links bring in ("Shares" tab), opens the
+      demo fans break open together ("Unlock" tab), and gives a fan the
+      secret Inner Circle demo once 5 friends joined ("Inner Circle" tab).
    6. Keeps the lines of the home page's announcement strip, which
       you edit on the dashboard (admin.html).
    8. Keeps the follower numbers shown on the EPK ("socials"): TikTok is sent
@@ -25,7 +26,7 @@
    ============================================================ */
 
 const TZ = "America/New_York";
-const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", SUBMIT = "Submissions";
+const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", INNER = "Inner Circle", SUBMIT = "Submissions";
 // Fan wall uploads. "Posted" is yours to tick once it's on the wall.
 const SUBMIT_HEAD = ["Time", "Name or @", "What", "Message", "File", "Link", "Page", "Visitor", "Posted"];
 const FOUNDING = 1000; // the first this-many signups are Founding Fans, for life
@@ -33,7 +34,11 @@ const FOUNDING = 1000; // the first this-many signups are Founding Fans, for lif
 // It ticks itself for normal names; names that look rude start unticked, so tick them only if they're fine.
 const SUB_HEAD = ["Time", "Email", "Source", "Page", "Visitor", "How", "Fan #", "Founding", "Wall name", "Show on wall", "Key", "Ref"];
 // One row per new person a fan's share link brought: "listen" (opened it) or "join" (joined the list).
-const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind"];
+// "Counts" is a checkbox on joins: it unticks itself when a join looks faked ("Why not" says why). Tick or untick it to overrule.
+const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind", "Counts", "Why not", "Friend", "Device"];
+// Row 2: the demo only the Inner Circle hears. Its title uncovers a bit per friend; the link stays here until a fan has all 5.
+const INNER_HEAD = ["Demo title", "Private link"];
+const CIRCLE = 5; // friends who must join through a fan's links
 // Row 2: the demo fans break open by sharing. Preview plays for everyone; the full link stays secret until the goal.
 const UNLOCK_HEAD = ["Song", "Goal", "Full track link", "Preview clip", "Counting from"];
 const INQ_HEAD = ["Time", "Name", "Company", "Role", "Email", "Phone", "About", "Message", "Page", "Source", "Visitor"];
@@ -43,7 +48,7 @@ const EV_HEAD = ["Time", "Visitor", "Session", "Event", "Page", "Source", "Refer
    It makes the tabs and your admin key, and numbers anyone who joined before fan numbers existed. */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD], [UNLOCK, UNLOCK_HEAD], [SUBMIT, SUBMIT_HEAD]].forEach(([name, head]) => {
+  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD], [UNLOCK, UNLOCK_HEAD], [INNER, INNER_HEAD], [SUBMIT, SUBMIT_HEAD]].forEach(([name, head]) => {
     const sh = ss.getSheetByName(name) || ss.insertSheet(name);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
     sh.setFrozenRows(1);
@@ -80,6 +85,7 @@ function doPost(e) {
     if (body.type === "inquiry") return json(addInquiry(ss, body));
     if (body.type === "fanwall") return json(addSubmission(ss, body));
     if (body.type === "ref") return json(addRef(ss, body));
+    if (body.type === "circle") return json(circle(ss, body));
     if (body.type === "announcements") return json(saveAnnouncements(body));
     if (body.type === "socials") return json(saveSocials(body));
     if (body.type === "epkwords") return json(saveEpkWords(body));
@@ -110,11 +116,18 @@ function addSubscriber(ss, b) {
   const fan = sh.getLastRow(), founding = fan <= FOUNDING;
   const key = Utilities.getUuid().replace(/-/g, "");
   const ref = referrer(sh, b.ref, b.visitor), name = cleanName(b.name);
+  const shares = ss.getSheetByName(SHARES), device = [b.device, b.screen, b.tz, b.lang].map((v) => clip(v, 40)).join(" ");
+  // checked before this person's own row is added
+  const why = ref ? whyNot({ email, visitor: clip(b.visitor, 40), device, ref, code: b.ref }, rowsOf(sh), rowsOf(shares), Date.now()) : "";
   // the name they typed goes straight onto the wall, unless it looks rude; untick "Show on wall" to hide it
   sh.appendRow([new Date(), email, clip(b.source, 40), clip(b.page, 80), clip(b.visitor, 40), clip(b.how, 20),
     fan, founding ? "Yes" : "No", name, "", key, ref || ""]);
   sh.getRange(sh.getLastRow(), 10).insertCheckboxes().setValue(!!name && !rude(name));
-  if (ref) { ss.getSheetByName(SHARES).appendRow([new Date(), ref, clip(b.visitor, 40), "join"]); CacheService.getScriptCache().remove("wall"); }
+  if (ref) {
+    shares.appendRow([new Date(), ref, clip(b.visitor, 40), "join", "", why, name, device]);
+    shares.getRange(shares.getLastRow(), 5).insertCheckboxes().setValue(!why);
+    CacheService.getScriptCache().remove("wall");
+  }
   if (founding) CacheService.getScriptCache().remove("wall");
   // the signup also counts as an event, so the dashboard can see where it happened
   const ev = ss.getSheetByName(EVENTS);
@@ -122,12 +135,73 @@ function addSubscriber(ss, b) {
   return { ok: true, fan, founding, key: founding ? key : "", named: !!name };
 }
 
+const rowsOf = (sh) => (sh ? sh.getDataRange().getValues().slice(1) : []);
+
+/* ---------- Invite codes ----------
+   Every share gets a new 16-character code: 6 random + 5 for the fan's number, scrambled + 5 signature.
+   Only this script holds the secret, so a code can't be guessed, edited or pointed at another fan. */
+const B36 = Math.pow(36, 5);
+const to36 = (n) => ("0000" + n.toString(36)).slice(-5);
+function mac(text) { // a number below 36^5 that only the secret can produce
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty("INVITE_SECRET");
+  if (!secret) { secret = Utilities.getUuid() + Utilities.getUuid(); props.setProperty("INVITE_SECRET", secret); }
+  return Utilities.computeHmacSha256Signature(text, secret).slice(0, 6).reduce((n, b) => n * 256 + (b & 255), 0) % B36;
+}
+function makeCode(fan) {
+  const salt = ("000000" + parseInt(Utilities.getUuid().replace(/-/g, "").slice(0, 12), 16).toString(36)).slice(-6);
+  const body = salt + to36((fan + mac("fan" + salt)) % B36);
+  return body + to36(mac("sign" + body));
+}
+function readCode(code) { // the fan #, or 0 if it isn't one of ours
+  if (!/^[a-z0-9]{16}$/.test(code)) return 0;
+  const salt = code.slice(0, 6), body = code.slice(0, 11);
+  if (to36(mac("sign" + body)) !== code.slice(11)) return 0;
+  return (parseInt(code.slice(6, 11), 36) - mac("fan" + salt) + B36) % B36;
+}
+const oldLink = (ref) => /^\d{1,7}$/.test(String(ref)); // the first links, ?ref=42: anyone can type one
+
 /* The fan # a share link credits, or 0: it must be a real fan, and not the fan's own browser. */
 function referrer(subs, ref, visitor) {
-  const fan = Number(ref);
+  const fan = oldLink(ref) ? Number(ref) : readCode(clip(ref, 20));
   if (!Number.isInteger(fan) || fan < 1 || fan > subs.getLastRow() - 1) return 0;
   return String(subs.getRange(fan + 1, 5).getValue()) === String(visitor) ? 0 : fan;
 }
+
+/* Why a join shouldn't count toward the Inner Circle, or "" if it looks like a real friend.
+   It's still saved with the box unticked, so you can overrule it.
+   shortcut: someone with five real inboxes on different devices still gets through; emailing a confirm link would stop that. */
+const THROWAWAY = /(^|\.)(mailinator|guerrillamail|sharklasers|yopmail|temp-?mail|tempmailo|10minutemail|throwaway|trashmail|getnada|maildrop|dispostable|fakeinbox|moakt|mohmal|emailondeck|mail\.tm|mintemail|discard\.email)(\.|$)/;
+const inbox = (email) => { // me+1@gmail.com and m.e@gmail.com are the same inbox as me@gmail.com
+  const [user, host] = String(email).toLowerCase().split("@"), plain = user.split("+")[0];
+  return /^(gmail|googlemail)\.com$/.test(host) ? plain.replace(/\./g, "") + "@gmail.com" : plain + "@" + host;
+};
+function whyNot(j, subs, shares, now) {
+  if (oldLink(j.code)) return "Old number link";
+  if (THROWAWAY.test(j.email.split("@")[1])) return "Throwaway email";
+  if (subs.some((r) => inbox(r[1]) === inbox(j.email))) return "Same inbox as another fan";
+  if (!j.visitor || subs.some((r) => String(r[4]) === j.visitor)) return "Same browser as another fan";
+  if (shares.some((r) => Number(r[1]) === j.ref && r[3] === "join" && r[7] === j.device && now - new Date(r[0]).getTime() < 15 * 6e4)) return "Same device as their last friend, minutes apart";
+  return "";
+}
+
+/* One fan's Inner Circle: friends in so far, fresh invite codes, the demo title uncovered a bit per friend.
+   Friends' names and the private link only go to the browser that fan joined with. */
+function circle(ss, b) {
+  const subs = ss.getSheetByName(SUBS), fan = Number(b.fan);
+  if (!Number.isInteger(fan) || fan < 1 || fan > subs.getLastRow() - 1) return { ok: false };
+  const joins = rowsOf(ss.getSheetByName(SHARES)).filter((r) => Number(r[1]) === fan && r[3] === "join" && r[4] !== false);
+  const me = clip(b.visitor, 40), mine = !!me && String(subs.getRange(fan + 1, 5).getValue()) === me;
+  const demo = rowsOf(ss.getSheetByName(INNER))[0] || [], n = joins.length;
+  return {
+    ok: true, goal: CIRCLE, joins: n, mine, title: cover(String(demo[0] || ""), n),
+    friends: mine ? joins.map((r) => String(r[6] || "")).filter((f) => f && !rude(f)).slice(0, 20) : [],
+    url: mine && n >= CIRCLE && /^https:\/\//.test(demo[1]) ? String(demo[1]) : "",
+    codes: Array.from({ length: 6 }, () => makeCode(fan))
+  };
+}
+/* Letters still hidden come out as "_", a fifth fewer with each friend. */
+const cover = (title, n) => title.split("").map((c, i) => (c === " " || (i * 2) % CIRCLE < n ? c : "_")).join("");
 
 /* Someone opened a fan's share link. It counts once per browser, and only for a browser
    the site has never seen before, so reopening your own link doesn't add up.
@@ -160,8 +234,9 @@ function rude(name) {
 }
 const shown = (v) => v === true || String(v).toLowerCase() === "yes";
 
-/* Ticking or unticking "Show on wall" updates the site right away (no two-minute wait). */
+/* Ticking or unticking "Show on wall" (or "Counts" on the Shares tab) updates the site right away (no two-minute wait). */
 function onEdit(e) {
+  if (e && e.range.getSheet().getName() === SHARES) CacheService.getScriptCache().remove("wall");
   if (e && e.range.getSheet().getName() === SUBS && e.range.getColumn() <= 10 && e.range.getLastColumn() >= 9) CacheService.getScriptCache().remove("wall");
 }
 
@@ -253,14 +328,14 @@ function wall() {
   const shareSheet = ss.getSheetByName(SHARES), unlockSheet = ss.getSheetByName(UNLOCK);
   const shareRows = shareSheet ? shareSheet.getDataRange().getValues().slice(1) : [];
   const shares = {};
-  shareRows.forEach((r) => { const s = (shares[r[1]] = shares[r[1]] || [0, 0]); s[r[3] === "join" ? 1 : 0]++; });
+  shareRows.forEach((r) => { const s = (shares[r[1]] = shares[r[1]] || [0, 0]); if (r[4] !== false) s[r[3] === "join" ? 1 : 0]++; });
   let unlock = null;
   const u = unlockSheet && unlockSheet.getLastRow() >= 2 ? unlockSheet.getRange(2, 1, 1, 5).getValues()[0] : [];
   const https = (v) => (/^https:\/\//.test(v) ? String(v) : "");
   if (u[0] && Number(u[1]) > 0) {
     const from = u[4] instanceof Date ? u[4] : new Date(0), goal = Number(u[1]);
     // every new person any fan's link brought counts once, whether they only listened or also joined
-    const total = new Set(shareRows.filter((r) => r[0] >= from).map((r) => r[2])).size;
+    const total = new Set(shareRows.filter((r) => r[0] >= from && r[4] !== false).map((r) => r[2])).size;
     unlock = { song: String(u[0]), goal, total, preview: https(u[3]) || String(u[3] || "").replace(/^\/+/, ""), url: total >= goal ? https(u[2]) : "" };
   }
   const out = {

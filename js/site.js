@@ -16,6 +16,7 @@
   /* ---------- Who is this, and where did they come from? ---------- */
   function visitSource() {
     const p = new URLSearchParams(location.search);
+    if (p.get("i")) return "fan";
     if (p.get("utm_source")) return p.get("utm_source").toLowerCase();
     const ref = document.referrer;
     if (!ref) return "direct";
@@ -35,7 +36,7 @@
   // the first source of the visit sticks, so a signup three pages later still credits TikTok
   let source = "direct";
   try {
-    const tagged = new URLSearchParams(location.search).has("utm_source");
+    const tagged = /[?&](utm_source|i)=/.test(location.search);
     source = (!tagged && sessionStorage.getItem("xh_src")) || visitSource();
     if (source !== "internal") sessionStorage.setItem("xh_src", source);
   } catch { source = visitSource(); }
@@ -48,11 +49,16 @@
   const device = matchMedia("(pointer: coarse)").matches ? (Math.min(screen.width, screen.height) >= 700 ? "tablet" : "phone") : "computer";
   const base = { visitor, session, page, source, referrer: refHost, device, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "", lang: navigator.language || "", screen: `${screen.width}x${screen.height}` };
 
-  /* ---------- Fan share links: ?ref=42 credits Fan No. 042 ----------
+  /* ---------- Fan share links: ?i=<invite code> credits the fan who sent it (backend/Code.gs reads the code) ----------
      A new browser counts as a listener for them; if it later joins the list, it counts as a join.
-     The first fan whose link brought this browser keeps the credit. */
-  const refParam = (new URLSearchParams(location.search).get("ref") || "").replace(/\D/g, "").slice(0, 7);
+     The first fan whose link brought this browser keeps the credit. The first links were ?ref=42. */
+  const params = new URLSearchParams(location.search);
+  const refParam = (/^[a-z0-9]{16}$/.exec(params.get("i") || "") || /^\d{1,7}$/.exec(params.get("ref") || "") || [""])[0];
   if (refParam && !store("xh_ref")) store("xh_ref", refParam);
+  if (refParam) { // off the address bar, so it isn't seen or passed on by accident
+    params.delete("i"); params.delete("ref");
+    history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : "") + location.hash);
+  }
   if (refParam && fresh && API) {
     const body = JSON.stringify({ type: "ref", ref: refParam, visitor });
     if (!(navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], { type: "text/plain" })))) {
@@ -117,7 +123,8 @@
       p.className = "welcome__share";
       p.innerHTML = `Your own link: when 5 friends join through it, you're in the <b>Inner Circle</b>. <button class="btn btn--sig btn--sm" type="button">Share your link</button>`;
       msg.after(p);
-      $("button", p).addEventListener("click", (e) => window.XH.share(window.XH.shareLink(fan), e.target, "Listen to Xander Hudson"));
+      window.XH.circle(); // has invite codes ready before they tap
+      $("button", p).addEventListener("click", (e) => window.XH.share(e.target, "Listen to Xander Hudson"));
     }
     if (!res.founding || !fan) {
       msg.innerHTML = res.already ? "You're already on the list." : `You're on the list. <span class="scrap">see you soon</span>`;
@@ -193,15 +200,47 @@
     if (again || !wallP) wallP = fetch(`${API}?wall=1&t=${Date.now()}`).then((r) => r.json()).catch(() => null);
     return wallP;
   };
-  // This fan's own link, and a share button: the phone's share sheet, or copy on computers
-  window.XH.shareLink = (fan) => new URL(`./?utm_source=fan&ref=${fan}`, location.href).href;
-  window.XH.share = (url, btn, text) => {
+  /* This fan's Inner Circle (friends in, demo title so far) and a few invite codes, fetched together.
+     Each share uses up one code, so the link is different every time. Codes are kept ready because
+     phones only open the share sheet straight after a tap, not after waiting for the Sheet. */
+  let codes = [], circleP = null;
+  window.XH.circle = (again) => {
+    const fan = Number(store("xh_fan")) || 0;
+    if (!API || !fan) return Promise.resolve(null);
+    if (again || !circleP) circleP = send({ type: "circle", fan }).then((c) => { if (c.ok) codes = c.codes; return c; }).catch(() => null);
+    return circleP;
+  };
+  function copy(text) {
+    if (navigator.clipboard) return navigator.clipboard.writeText(text);
+    const t = document.createElement("textarea"); // older browsers; never shows the link
+    t.value = text; t.style.cssText = "position:fixed;opacity:0";
+    document.body.append(t); t.select();
+    const ok = document.execCommand("copy"); t.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  // Phones get the share sheet, computers copy. The link itself is never put on the page. Resolves true once it's out.
+  window.XH.share = async (btn, text) => {
+    const label = $("[data-label]", btn) || btn, was = btn.dataset.was || (btn.dataset.was = label.textContent);
+    const say = (t) => { label.textContent = t; clearTimeout(btn.sayT); btn.sayT = setTimeout(() => (label.textContent = was), 2200); };
+    if (!codes.length) {
+      label.textContent = "One second…";
+      const c = await window.XH.circle(circleP && (await circleP) === null); // try again if the last fetch failed
+      // shortcut: the plain number link until the new Code.gs is deployed, remove once it is
+      if (c && !c.ok) codes = [""];
+      if (!codes.length) { say("Try again"); return false; }
+    }
+    const code = codes.shift();
+    if (code && codes.length < 2) window.XH.circle(true);
     window.XH.track("share_click", page);
-    if (navigator.share) return navigator.share({ title: "Xander Hudson", text, url }).catch(() => {});
-    const was = btn.textContent;
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-      .then(() => { btn.textContent = "Link copied"; }, () => { prompt("Copy your link:", url); })
-      .finally(() => setTimeout(() => (btn.textContent = was), 2200));
+    const url = new URL(code ? `in/?i=${code}` : `./?utm_source=fan&ref=${store("xh_fan")}`, location.href).href;
+    try {
+      if (navigator.share && device !== "computer") { label.textContent = was; await navigator.share({ title: "Xander Hudson", text, url }); }
+      else { await copy(url); say("Copied. Now send it"); }
+      return true;
+    } catch (err) {
+      if (err && err.name === "AbortError") return false; // they closed the share sheet
+      say("Tap again"); return false;
+    }
   };
   const formHTML = (id) => `
     <form class="field" novalidate>

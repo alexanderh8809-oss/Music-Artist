@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1217t">
-  <link rel="stylesheet" href="css/fans.css">
+  <link rel="stylesheet" href="css/fans.css?v=1218x">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/Music-Artist/*"},"eagerness":"moderate"}]}</script>
@@ -37,8 +37,8 @@
   </header>
 
   <main class="fans-page">
-    <!-- The back wall: fans' names, small and faint, filling the whole page behind everything (js/fans.js) -->
-    <div class="backwall" aria-hidden="true"></div>
+    <!-- The back wall: fans' names as moving ASCII, faint, behind everything (js/backwall.js) -->
+    <div class="backwall" aria-hidden="true"><canvas></canvas></div>
     <section class="wrap fans-head">
       <h1>Founding Fans</h1>
       <p>The first 1,000 people on the mailing list. Your number is yours for life, and so is the early access.</p>
@@ -68,19 +68,32 @@
         </div>
       </section>
 
-      <!-- Share the music: each fan's own link. 5 friends who join the list = the Inner Circle.
-           Edit the promise to match what you'll really do for them (the 5 lives in js/fans.js). -->
+      <!-- The Inner Circle: 5 friends who join the list through your links. The ring on the right fills, the demo's title
+           uncovers, and at 5 the private demo opens. Set the demo in the Google Sheet's "Inner Circle" tab (row 2). -->
       <section class="share paper" id="share" aria-labelledby="share-title">
-        <h2 id="share-title">Share the music</h2>
-        <p class="share__how">Send your link to friends. When 5 of them join the list, you're in the <b>Inner Circle</b> and hear demos before anyone else.</p>
-        <div class="share__mine" hidden>
-          <p class="share__count" aria-live="polite"></p>
-          <div class="field">
-            <input class="share__url" readonly aria-label="Your share link">
-            <button class="btn btn--sig share__btn" type="button">Share your link</button>
+        <div class="share__text">
+          <h2 id="share-title">The Inner Circle</h2>
+          <p class="share__how">Bring 5 friends onto the list and you hear demos nobody else has.</p>
+          <div class="vault" hidden>
+            <p class="vault__label">Locked demo</p>
+            <p class="vault__title" role="img"></p>
           </div>
         </div>
-        <p class="share__locked">Claim a number above and you get your own link.</p>
+        <div class="ring" role="progressbar" aria-label="Friends who joined through you" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring__track" cx="60" cy="60" r="50"/>
+            <circle class="ring__fill" cx="60" cy="60" r="50" pathLength="1"/>
+            <path class="ring__cuts" d="M60 1V19M116.1 41.8 99 47.3M94.7 107.7 84.1 93.2M25.3 107.7 35.9 93.2M3.9 41.8 21 47.3"/>
+          </svg>
+          <p aria-hidden="true"><b class="ring__n">0</b><span class="ring__of">of 5 in</span></p>
+        </div>
+        <div class="share__mine" hidden>
+          <p class="share__count" aria-live="polite"></p>
+          <p class="share__friends"></p>
+          <a class="btn btn--hit vault__open" target="_blank" rel="noopener" data-track="inner_circle_demo" hidden>Hear the demo</a>
+          <button class="venom" type="button"><canvas aria-hidden="true"></canvas><span data-label aria-live="polite">Pull a friend in</span></button>
+        </div>
+        <p class="share__locked">Claim a number above and you can start pulling friends in.</p>
       </section>
 
       <!-- Break open the demo: a preview for everyone; the full track opens once fans' links bring enough new people.
@@ -96,7 +109,9 @@
   <footer class="site-footer"></footer>
 
   <script src="content/config.js"></script>
-  <script src="js/site.js?v=1216j"></script>
-  <script src="js/fans.js?v=1212b"></script>
+  <script src="js/site.js?v=1218x"></script>
+  <script src="js/backwall.js?v=1218x"></script>
+  <script src="js/venom.js?v=1218x"></script>
+  <script src="js/fans.js?v=1218x"></script>
 </body>
 </html>

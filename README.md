@@ -51,11 +51,14 @@ The first **1,000** people to join the mailing list are Founding Fans, for life.
 - **To email only Founding Fans:** in the Sheet's Subscribers tab, filter the **Founding** column to *Yes* and copy the emails.
 - **What they get** is listed on the pass in `fans.html` (search for "What Founding Fans get"). Change those lines to match what you'll really do for them.
 
-## Share links and the Inner Circle
+## Invite links and the Inner Circle
 
-Every fan on the list gets their own share link on `fans.html` (`yoursite/?utm_source=fan&ref=42`). When **5 friends join the list** through it, that fan is in the **Inner Circle** (their share card says so). Change the promise in `fans.html`; the 5 is `CIRCLE` in `js/fans.js`.
+Every fan on the list gets a **Pull a friend in** button on `fans.html`. Each press makes a **new link** (`yoursite/in/?i=<16-character code>`); it's never shown on the page. The code is signed by the backend, so it can't be guessed, edited or pointed at another fan. When **5 friends join the list** through a fan's links, the ring is full and the private demo opens for them.
 
-- Each new person counts once, for the first fan whose link brought them. Every one is a row in the Sheet's **Shares** tab: *listen* (opened the link in a new browser) or *join* (joined the list). Only joins count toward the Inner Circle.
+- **Set the demo:** Google Sheet, **Inner Circle** tab, row 2: *Demo title* and *Private link* (`https://`, e.g. a private SoundCloud). Letters of the title uncover with each friend; the link stays in the Sheet until a fan has all 5, and only opens in the browser they joined with. Empty row = no title shown.
+- **See who really joined:** the **Shares** tab has one row per new person. *listen* = opened a link, *join* = joined the list (with the friend's name). **Counts** unticks itself when a join looks faked (same inbox, same browser, throwaway email, same device minutes apart, an old `?ref=42` link) and **Why not** says why. Tick or untick it to overrule.
+- The 5 is `CIRCLE` in `backend/Code.gs` (and `js/fans.js`, for before the numbers load). Test: `sh backend/test-circle.sh`.
+- The preview friends see in their messages is in `in/index.html`.
 
 ## Break open the demo
 
@@ -65,7 +68,7 @@ Everyone hears the preview; the full link stays in the Sheet until the goal is h
 
 ## The back wall
 
-Behind the Founding Fans page, fans' names fill the whole background, small and faint, repeating until the page is covered. Names come from the **Wall name** column (everyone gives one when they join). **Show on wall** is a checkbox: untick it to hide a name, tick it to show it (the site updates right away). It ticks itself for normal names; names that look rude start unticked.
+Behind the Founding Fans page, fans' names run in moving lines, and some letters light up into a spinning record, his name, the New York skyline and a guitar (`js/backwall.js`). Names come from the **Wall name** column (everyone gives one when they join). **Show on wall** is a checkbox: untick it to hide a name, tick it to show it (the site updates right away). It ticks itself for normal names; names that look rude start unticked.
 
 ## The listener globe
 

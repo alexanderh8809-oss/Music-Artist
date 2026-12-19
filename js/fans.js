@@ -1,8 +1,8 @@
-/* Founding Fans: the pass (count + sign-up), the share link, the demo fans break open,
-   and the back wall of names. Data comes from the Google Sheet (backend/Code.gs).
+/* Founding Fans: the pass (count + sign-up), the Inner Circle, the demo fans break open,
+   and the fans' names for the back wall (drawn by js/backwall.js). Data comes from the Google Sheet (backend/Code.gs).
    Only the names fans chose are public; emails never leave the Sheet. */
 (function () {
-  const { $, esc, pad, wireForm, welcome, wall, share, shareLink } = window.XH;
+  const { $, esc, pad, wireForm, welcome, wall, share, circle } = window.XH;
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 
   const count = $(".pass__count");
@@ -21,22 +21,38 @@
     else msg.textContent = "You're on the list.";
   }
 
-  /* ---------- Inner Circle: 5 friends joined through your link. Shares come as [listeners, joins]. ---------- */
+  /* ---------- Inner Circle: friends who joined through your links fill the ring and uncover the demo's title. ---------- */
   const CIRCLE = 5;
-  const shareBtn = $(".share__btn");
-  function drawShare(w) {
-    const fan = mine();
-    if (!fan) return;
+  const ring = $(".ring"), shareBtn = $(".venom");
+  function drawCircle(c, w) {
+    if (!mine()) return;
     $(".share__mine").hidden = false;
     $(".share__locked").hidden = true;
-    $(".share__url").value = shareLink(fan);
-    const j = ((w && w.shares && w.shares[fan]) || [0, 0])[1];
-    $(".share__count").innerHTML = !(w && w.ok) ? "Your link. Friends who join through it show up here."
-      : j >= CIRCLE ? "<b>You're in the Inner Circle.</b> Thank you for bringing people in."
-      : `<b>${j}</b> of ${CIRCLE} friends joined through your link.`;
+    // an older backend only has the counts that come with the wall
+    const known = (c && c.ok) || (w && w.ok), goal = (c && c.goal) || CIRCLE;
+    const n = c && c.ok ? c.joins : ((w && w.shares && w.shares[mine()]) || [0, 0])[1], left = goal - n, done = left <= 0;
+    ring.style.setProperty("--off", 1 - Math.min(n, goal) / goal);
+    ring.classList.toggle("is-full", done);
+    ring.setAttribute("aria-valuenow", Math.min(n, goal));
+    $(".ring__n").textContent = done ? "You're in" : known ? n : "";
+    $(".ring__of").textContent = done || !known ? "" : `of ${goal} in`;
+    const title = (c && c.title) || "";
+    $(".vault").hidden = !title;
+    $(".vault__label").textContent = done ? "Unlocked demo" : "Locked demo";
+    $(".vault__title").setAttribute("aria-label", title.replace(/_+/g, " hidden "));
+    $(".vault__title").innerHTML = esc(title).replace(/_/g, "<i></i>");
+    $(".vault__open").hidden = !(c && c.url);
+    if (c && c.url) $(".vault__open").href = c.url;
+    $(".share__count").textContent = !known ? "Friends who join through you show up here."
+      : done ? (c && c.url ? "The whole demo is yours. Nobody outside the circle has it."
+        : c && c.ok && !c.mine ? "Open this page in the browser you joined with to hear the demo."
+        : "New demos reach you before anyone else.")
+      : left === 1 ? "One more friend and it opens."
+      : n ? `${left} more friends and it opens.` : "Each friend who joins uncovers more.";
+    $(".share__friends").textContent = c && c.friends && c.friends.length ? `In because of you: ${c.friends.join(", ")}` : "";
   }
-  shareBtn.addEventListener("click", () => share($(".share__url").value, shareBtn, "Listen to Xander Hudson"));
-  $(".share__url").addEventListener("focus", (e) => e.target.select());
+  shareBtn.addEventListener("click", () => share(shareBtn, "I got you into something early. Listen to Xander Hudson")
+    .then((sent) => { if (sent) shareBtn.dispatchEvent(new Event("venom:strike")); }));
 
   /* ---------- Break open the demo ---------- */
   const box = $(".unlock");
@@ -62,36 +78,25 @@
       <p class="unlock__count"><b>${u.total.toLocaleString()}</b> of ${u.goal.toLocaleString()} new people</p>
       ${act}`;
     const btn = $(".unlock__share", box);
-    if (btn) btn.addEventListener("click", () => share(shareLink(fan), btn, `Help break open Xander Hudson's new demo "${u.song}"`));
-  }
-
-  /* ---------- The back wall: tons of names, small and faint, behind the whole page ----------
-     The real names repeat (shuffled the same way every visit) until they fill the page, with commas between. */
-  const wallEl = $(".backwall");
-  function drawWall(names) {
-    if (!names.length) { wallEl.innerHTML = ""; return; }
-    const rand = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-    const fill = Math.max(names.length, Math.ceil((wallEl.offsetWidth * wallEl.offsetHeight) / 2600));
-    let html = "";
-    for (let i = 0; i < fill; i++) {
-      const name = String(names[Math.floor(rand(i, 1) * names.length)].name).trim();
-      html += `<span style="font-size:${13 + Math.round(rand(i, 2) * 9)}px;opacity:${(0.5 + rand(i, 3) * 0.5).toFixed(2)}">${esc(name)}${i < fill - 1 ? "," : ""}</span> `;
-    }
-    wallEl.innerHTML = html;
+    if (btn) btn.addEventListener("click", () => share(btn, `Help break open Xander Hudson's new demo "${u.song}"`));
   }
 
   function draw(w) {
-    drawShare(w);
     if (!w || !w.ok) { count.innerHTML = `<b>1,000</b> spots`; return; }
     const limit = w.limit || 1000, taken = Math.min(w.taken || 0, limit);
     count.innerHTML = taken >= limit
       ? `All <b>${limit.toLocaleString()}</b> taken`
       : `<b>${(limit - taken).toLocaleString()}</b> of ${limit.toLocaleString()} left`;
     drawUnlock(w.unlock);
-    drawWall(w.names || []);
+    window.XH.backwall((w.names || []).map((f) => f.name));
   }
 
-  const load = (again) => wall(again).then(draw);
+  const load = (again) => {
+    const names = wall(again);
+    names.then(draw);
+    Promise.all([circle(again), names]).then(([c, w]) => drawCircle(c, w));
+  };
+  if (mine()) drawCircle(null, null); // the button is there right away; the numbers follow
   load();
   // a new name shows up as soon as it's written
   addEventListener("xh:joined", () => setTimeout(() => load(true), 400));
