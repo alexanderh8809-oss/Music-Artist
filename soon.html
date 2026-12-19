@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Xander Hudson</title>
+  <meta name="theme-color" content="#131417">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=1219card">
+  <script src="js/gate.js?v=1219g"></script>
+  <style>
+    .soon { min-height: 100svh; display: grid; place-items: center; padding: 40px var(--gutter); text-align: center; }
+    .soon h1 { font-size: clamp(56px, 15vw, 150px); }
+    .soon p { margin: 18px 0 28px; color: var(--bone-dim); text-wrap: balance; }
+    .soon form { max-width: 340px; margin: 0 auto; }
+    .soon .form-msg.err { color: var(--peach); }
+  </style>
+</head>
+<body>
+  <!-- The password gate (js/gate.js). Fan pages send visitors here until they type the password once. -->
+  <main class="soon">
+    <div>
+      <h1>Xander Hudson</h1>
+      <p>Opening soon. Have the password? Come in.</p>
+      <form class="field">
+        <label class="visually-hidden" for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" placeholder="Password" required>
+        <button class="btn btn--hit" type="submit">Come in</button>
+      </form>
+      <div class="form-msg" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      const msg = document.querySelector(".form-msg"), input = document.getElementById("pw");
+      // only a page of this site, never another address
+      const to = new URLSearchParams(location.search).get("to") || "";
+      const next = /^(\.\/|[a-z0-9-]+(\.html)?)([?#].*)?$/i.test(to) ? to : "./";
+      document.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const say = (t) => { msg.className = "form-msg err"; msg.textContent = t; };
+        if (!window.crypto || !crypto.subtle) return say("Open this page with https:// and try again.");
+        const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input.value.trim().toLowerCase()));
+        const hash = [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+        if (hash !== window.XH_LOCK) { say("That's not it. Try again."); input.select(); return; }
+        try { localStorage.setItem("xh_gate", hash); } catch { return say("Turn off private browsing and try again."); }
+        location.replace(next);
+      });
+    })();
+  </script>
+</body>
+</html>

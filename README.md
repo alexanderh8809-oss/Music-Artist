@@ -10,6 +10,8 @@ A fast, mobile-first artist site. Plain HTML/CSS/JS, no build step.
 - **message.html**: Contact: fans write Xander a public postcard (the Sheet's "Postcards" tab; untick "Show on site" to take one down). Business messages are private (same Inquiries tab as the EPK form)
 - **contact.html**: Industry, a contact form for labels, booking, management, publishing, brands and press
 
+**The password gate:** while the site isn't ready, every fan page asks for a password once per browser (`js/gate.js`, the page is `soon.html`). To open the site to everyone, set `LOCK` to `""` in `js/gate.js`. A new fan page needs the same `js/gate.js` line first in its `<head>`. Test: `sh backend/test-gate.sh`.
+
 ## Editing (no code needed)
 
 Everything you'd change lives in the **`content/`** folder. On GitHub, open a file and click the pencil icon.
