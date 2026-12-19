@@ -10,5 +10,9 @@ done
 # Xander, 2026-12-18: no vinyl inside the circle, and no fans' names exploding out of the share button
 grep -A1 'class="ring"' fans.html | grep -q vinyl && no "the vinyl is back in the circle"
 grep -q 'flyers' js/fans.js css/fans.css && no "names fly out of the share button again"
-[ $fail = 0 ] && echo "PASS: fans page has no boxes, no vinyl circle, no flying names"
+# Xander, 2026-12-19: no strings across the screen; sharing explodes, and the circle's strings can be played
+grep -q '"strum"' js/fans.js && no "strings run across the screen again"
+grep -q 'className = "picks"' js/fans.js || no "sharing has no explosion"
+grep -q 'hole.addEventListener("pointermove"' js/fans.js || no "the strings can't be played"
+[ $fail = 0 ] && echo "PASS: fans page rules hold"
 exit $fail
