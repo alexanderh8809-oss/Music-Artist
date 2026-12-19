@@ -7,5 +7,8 @@ for part in open share unlock; do
   grep -q "class=\"${part}__photo\"" fans.html || no "the $part section lost its photo"
   grep -E "^\.($part|${part}__words|${part}__body|${part}__row) \{" css/fans.css | grep -qE 'background|border|box-shadow' && no "the $part section is drawn as a box"
 done
-[ $fail = 0 ] && echo "PASS: fans page has no boxes"
+# Xander, 2026-12-18: no vinyl inside the circle, and no fans' names exploding out of the share button
+grep -A1 'class="ring"' fans.html | grep -q vinyl && no "the vinyl is back in the circle"
+grep -q 'flyers' js/fans.js css/fans.css && no "names fly out of the share button again"
+[ $fail = 0 ] && echo "PASS: fans page has no boxes, no vinyl circle, no flying names"
 exit $fail

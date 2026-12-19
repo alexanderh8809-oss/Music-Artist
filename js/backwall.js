@@ -7,7 +7,7 @@
   const g = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const CW = 7, CH = 12, HOLD = 8, SWAP = 2; // letter size in px; seconds per picture, and to turn into the next
   const LEVELS = [0.05, 0.14, 0.26, 0.46]; // faint on purpose: it sits behind text
-  let cols = 0, rows = 0, W = 0, H = 0, text = "Xander Hudson, ", noise = [], raf = 0, last = 0, seen = true, wave = null;
+  let cols = 0, rows = 0, W = 0, H = 0, text = "Xander Hudson, ", noise = [], raf = 0, last = 0, seen = true;
   const wide = () => W >= 900;
   const pics = [0, 1].map(() => document.createElement("canvas").getContext("2d", { willReadFrequently: true }));
 
@@ -67,16 +67,13 @@
     const step = t / HOLD, which = Math.floor(step) % SHOW.length, turn = Math.max(0, ((step % 1) - 1) * HOLD / SWAP + 1);
     const a = paint(pics[0], which, t), b = turn ? paint(pics[1], (which + 1) % SHOW.length, t) : a;
     const lines = LEVELS.map(() => Array.from({ length: rows }, () => ""));
-    const front = wave ? (t - wave.t) * 1000 : 0; // px the wave has travelled
-    if (front > W + H) wave = null;
     for (let y = 0; y < rows; y++) {
       // each line of names slides its own way
       const from = Math.floor(t * (1.2 + noise[y] * 2) * (y % 2 ? 1 : -1)) + Math.floor(noise[y] * 999);
       for (let x = 0; x < cols; x++) {
         const i = y * cols + x, lit = (noise[i] < turn ? b : a)[i * 4]; // letters flip to the next picture one by one
         const most = wide() && x < cols * 0.48 ? 1 : 3; // dimmer behind the words
-        const back = wave ? front - Math.hypot(x * CW - wave.x, y * CH - wave.y) : -1; // how far behind the front this letter is
-        const level = back > 0 && back < 190 ? (back < 90 ? 3 : 2) : Math.min(lit < 40 ? 0 : lit < 120 ? 1 : lit < 210 ? 2 : 3, most);
+        const level = Math.min(lit < 40 ? 0 : lit < 120 ? 1 : lit < 210 ? 2 : 3, most);
         const k = (from + x) % text.length, ch = text[k < 0 ? k + text.length : k];
         for (let l = 0; l < 4; l++) lines[l][y] += l === level ? ch : " ";
       }
@@ -103,8 +100,6 @@
     g.font = `${(13 * CW) / g.measureText("M").width}px ui-monospace, Menlo, Consolas, monospace`; // every letter exactly one cell wide
     draw(still ? HOLD * 1.2 : performance.now() / 1000);
   }
-  // a ring of light through the names, starting at a point on the screen
-  window.XH.wallWave = (px, py) => { const r = cv.getBoundingClientRect(); wave = { x: px - r.left, y: py - r.top, t: performance.now() / 1000 }; };
   // the names come from the Sheet (js/fans.js), separated by commas
   window.XH.backwall = (names) => { if (names.length) text = names.map((n) => String(n).trim()).join(", ") + ", "; if (still && W) draw(HOLD * 1.2); };
   new ResizeObserver(size).observe(cv);

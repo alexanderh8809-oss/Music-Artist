@@ -24,7 +24,7 @@
     else msg.textContent = "You're on the list.";
   }
 
-  /* ---------- Inner Circle: friends who joined through your links fill the ring and uncover the demo's title. ---------- */
+  /* ---------- Inner Circle: friends who joined through your links light the strings and uncover the demo's title. ---------- */
   const CIRCLE = 5;
   const ring = $(".ring"), shareBtn = $(".sleeve");
   function drawCircle(c, w) {
@@ -35,6 +35,7 @@
     const known = (c && c.ok) || (w && w.ok), goal = (c && c.goal) || CIRCLE;
     const n = c && c.ok ? c.joins : ((w && w.shares && w.shares[mine()]) || [0, 0])[1], left = goal - n, done = left <= 0;
     ring.style.setProperty("--off", 1 - Math.min(n, goal) / goal);
+    if (lit !== Math.min(n, goal) || strings !== goal) { lit = Math.min(n, goal); strings = goal; strumHole(); }
     ring.classList.toggle("is-full", done);
     ring.setAttribute("aria-valuenow", Math.min(n, goal));
     $(".ring__n").textContent = done ? "You're in" : known ? n : "";
@@ -57,32 +58,68 @@
   shareBtn.addEventListener("click", () => share(shareBtn, "I got you into something early. Listen to Xander Hudson")
     .then((sent) => { if (sent) celebrate(); }));
 
-  /* A link is on its way: the record shoots out of the sleeve, the big one spins up, fans' names fly out
-     of the button, and a wave of light runs through the names behind the page. */
-  let names = [];
+  /* ---------- Strings: five in the soundhole (one lights up per friend), and five across the screen when a link is copied. ---------- */
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // how far a plucked string is bent at u (0 to 1 along it), t seconds after it was let go at p: the kink runs both ways and dies down
+  function bend(u, p, t, speed) {
+    let y = 0;
+    for (let n = 1; n < 14; n++) y += Math.sin(n * Math.PI * p) * Math.sin(n * Math.PI * u) * Math.cos(n * speed * t) * Math.exp(-(1.3 + n * 0.5) * t) / (n * n);
+    return y / (p * (1 - p) * Math.PI ** 2 / 2);
+  }
+  function string(g, { x0, x1, y, p, t, pull, speed, color, width, alpha }) {
+    g.strokeStyle = color; g.lineWidth = width;
+    const moving = t > 0 && t < 3, steps = moving ? 90 : 1;
+    for (let k = moving ? 3 : 0; k >= 0; k--) { // the fainter copies are the blur of a string that's shaking
+      g.globalAlpha = alpha * (k ? 0.22 : 1);
+      g.shadowColor = k ? "transparent" : "#ff6a3d"; // only the string itself glows
+      g.beginPath();
+      for (let i = 0; i <= steps; i++) g.lineTo(x0 + (x1 - x0) * i / steps, y - (moving ? pull * bend(i / steps, p, Math.max(0, t - k * 0.011), speed) : 0));
+      g.stroke();
+    }
+  }
+  function fit(cv) { // a canvas as sharp as the screen
+    const d = Math.min(devicePixelRatio || 1, 2), w = cv.offsetWidth, h = cv.offsetHeight, g = cv.getContext("2d");
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    return [g, w, h];
+  }
+
+  const hole = $(".ring__strings");
+  let lit = 0, strings = CIRCLE, struck = -9, raf = 0;
+  function drawHole() {
+    const now = performance.now() / 1000, [g, w] = fit(hole), R = w / 2;
+    for (let i = 0; i < strings; i++) {
+      const y = R + (i - (strings - 1) / 2) * (w * 0.74 / (strings - 1 || 1)), half = Math.sqrt(R * R - (y - R) ** 2), on = i >= strings - lit; // they light from the bottom up
+      g.shadowBlur = on ? w * 0.05 : 0;
+      string(g, { x0: R - half, x1: R + half, y, p: 0.35, t: now - struck - i * 0.05, pull: w * 0.07, speed: 34 - i * 2, color: on ? "#ff8a5f" : "#f2ece2", width: w * (0.006 + i * 0.0022), alpha: on ? 1 : 0.34 });
+    }
+    raf = now - struck < 3.4 ? requestAnimationFrame(drawHole) : 0;
+  }
+  function strumHole() { if (!calm.matches) struck = performance.now() / 1000; if (!raf) drawHole(); }
+  new ResizeObserver(() => { if (!raf) drawHole(); }).observe(hole);
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) strumHole(); }, { threshold: 0.6 }).observe(hole);
+
+  /* A link is on its way: five strings are strummed right across the screen, through the button. */
   function celebrate() {
     if (calm.matches) return; // the words on the button and the row of apps say it
-    const r = shareBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, out = "cubic-bezier(.16,1,.3,1)";
-    $(".sleeve__face", shareBtn).animate([{ transform: "scale(1)" }, { transform: "scale(1.05,1.1)", offset: 0.25 }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+    const r = shareBtn.getBoundingClientRect(), p = Math.min(0.85, Math.max(0.15, (r.left + r.width / 2) / innerWidth));
     $(".sleeve__disc", shareBtn).animate([{ transform: "translateX(0) rotate(0)" }, { transform: "translateX(62%) rotate(540deg)", offset: 0.45 }, { transform: "translateX(0) rotate(1080deg)" }], { duration: 1700, easing: "cubic-bezier(.3,.7,.3,1)" });
-    $(".ring__disc").animate([{ transform: "rotate(0)" }, { transform: "rotate(1440deg)" }], { duration: 2400, easing: out, composite: "add" });
-    ring.animate([{ transform: "scale(1)" }, { transform: "scale(1.09)", offset: 0.2 }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" });
-    window.XH.wallWave(x, y);
-    const sky = document.createElement("div");
-    sky.className = "flyers"; sky.setAttribute("aria-hidden", "true");
-    document.body.append(sky);
-    const words = names.length ? names : ["Xander Hudson"], small = innerWidth < 700, N = small ? 11 : 18, from = Math.floor(Math.random() * words.length);
-    const all = Array.from({ length: N }, (_, i) => {
-      const s = document.createElement("span"), side = (i / (N - 1)) * 2 - 1, far = 0.6 + Math.random() * 0.4;
-      s.textContent = words[(from + i) % words.length];
-      s.style.cssText = `left:${x}px;top:${y}px;font-size:${(small ? 15 : 18) + Math.random() * (small ? 15 : 26)}px`;
-      sky.append(s);
-      // fanned out over the button, up and then falling a little
-      const dx = side * Math.min(innerWidth * 0.42, 460) * far, up = -(330 - Math.abs(side) * 150) * (small ? 0.55 + (i * 5 % N) / N * 0.6 : far), at = (a, b, k, o) => ({ transform: `translate(-50%,-50%) translate(${a}px,${b}px) rotate(${side * 14 * k}deg) scale(${0.5 + k * 0.5})`, opacity: o });
-      return s.animate([at(0, 0, 0, 0), { ...at(dx * 0.55, up * 0.8, 0.8, 1), offset: 0.25 }, { ...at(dx * 0.9, up, 1, 1), offset: 0.6 }, at(dx, up + 70, 1, 0)], { duration: 1500 + Math.random() * 500, delay: i % 6 * 25, easing: out, fill: "both" }).finished;
-    });
-    Promise.allSettled(all).then(() => sky.remove());
+    strumHole();
+    const cv = document.createElement("canvas"), from = performance.now() / 1000, colors = ["#f2ece2", "#eac392", "#ffb08a", "#ff8a5f", "#ff6a3d"];
+    cv.className = "strum"; cv.setAttribute("aria-hidden", "true");
+    cv.style.top = `${r.top + r.height / 2}px`;
+    document.body.append(cv);
+    (function frame() {
+      const now = performance.now() / 1000 - from, [g, w, h] = fit(cv);
+      if (now > 2.2) return cv.remove();
+      colors.forEach((color, i) => {
+        const t = now - i * 0.06, gap = 30;
+        if (t <= 0) return;
+        g.shadowBlur = 16 * Math.max(0, 1 - t);
+        string(g, { x0: -20, x1: w + 20, y: h / 2 + (i - 2) * gap, p, t, pull: 170 - i * 14, speed: 17 - i, color, width: 1.4 + i * 0.6, alpha: Math.max(0, 1 - t / 1.9) ** 1.4 });
+      });
+      requestAnimationFrame(frame);
+    })();
   }
 
   /* ---------- Break open the demo ---------- */
@@ -116,8 +153,7 @@
     const limit = w.limit || 1000, taken = Math.min(w.taken || 0, limit);
     count.textContent = taken >= limit ? "All 1,000 numbers are taken. You can still join the list." : `${(limit - taken).toLocaleString()} numbers left.`;
     drawUnlock(w.unlock);
-    names = (w.names || []).map((f) => f.name);
-    window.XH.backwall(names);
+    window.XH.backwall((w.names || []).map((f) => f.name));
   }
 
   const load = (again) => {
