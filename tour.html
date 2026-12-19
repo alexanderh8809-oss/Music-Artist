@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tour · Xander Hudson</title>
+  <meta name="description" content="The cities Xander Hudson wants to play, and every show he announces.">
+  <!-- Link previews (iMessage, Instagram, X...). The image must be a full web address. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xander Hudson">
+  <meta property="og:title" content="Tour · Xander Hudson">
+  <meta property="og:description" content="The cities Xander Hudson wants to play, and every show he announces.">
+  <meta property="og:url" content="https://alexanderh8809-oss.github.io/Music-Artist/tour.html">
+  <meta property="og:image" content="https://alexanderh8809-oss.github.io/Music-Artist/images/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#131417">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=1218y">
+  <link rel="stylesheet" href="css/home.css?v=1217t">
+  <link rel="stylesheet" href="css/tour.css?v=1218z">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/Music-Artist/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="tour-page">
+  <header class="site-header">
+    <a class="wordmark" href="./">Xander Hudson</a>
+    <nav class="site-nav" aria-label="Floors">
+      <a class="floor" href="merch.html"><i>1</i>Music</a>
+      <a class="floor" href="tour.html" aria-current="page"><i>T</i>Tour</a>
+      <a class="floor" href="fans.html"><i>2</i>Fans</a>
+      <a class="btn btn--hit btn--sm hide-sm" href="#join" data-join>Join</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- The poster: photos fan out of the camera, and the one you point at swings wide (js/tour.js) -->
+    <section class="tour" aria-label="Tour photos">
+      <header class="tour__head">
+        <h1>Tour</h1>
+        <p class="tour__line"></p>
+      </header>
+      <div class="poster">
+        <canvas aria-hidden="true"></canvas>
+        <img class="poster__cam" src="images/tour/camera.webp" alt="" width="684" height="664">
+        <ul class="poster__tags" aria-label="Photos"></ul>
+      </div>
+      <div class="tour__info" aria-live="polite"></div>
+    </section>
+
+    <!-- Every date in one list (content/tour.js, drawn by js/cards.js) -->
+    <section class="sec shows" aria-labelledby="shows-title">
+      <div class="wrap">
+        <header class="sec-head"><h2 id="shows-title">Upcoming shows</h2></header>
+        <div class="shows__list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"></footer>
+
+  <script src="content/config.js?v=1213p"></script>
+  <script src="content/tour.js?v=1218z"></script>
+  <script src="content/tourpage.js?v=1218z"></script>
+  <script src="js/site.js?v=1218z"></script>
+  <script src="js/cards.js?v=1218z"></script>
+  <script src="js/tour.js?v=1218z"></script>
+</body>
+</html>

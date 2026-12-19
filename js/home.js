@@ -237,15 +237,4 @@
       ${m.image ? `<img src="${esc(m.image)}" alt="" decoding="async">` : `<span class="tile__blank" aria-hidden="true">${esc(m.number)}</span>`}
       <span class="tile__title">${esc(m.title)}</span>
     </a>`).join("");
-
-  /* ---------- Shows: every date, soonest first ---------- */
-  const dates = (window.TOUR || []).flatMap((r) => r.dates || []).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-  $(".shows__list").innerHTML = dates.length
-    ? `<ul class="gigs">${dates.map((d) => {
-        const dt = new Date(d.date + "T12:00:00"), ok = !isNaN(dt);
-        return `<li><time>${ok ? dt.toLocaleString("en-US", { month: "short", day: "numeric" }) : esc(d.date)}</time>
-          <span class="gigs__where"><b>${esc(d.city)}</b>${esc(d.venue || "")}</span>
-          ${d.tickets ? `<a class="btn btn--sm" href="${esc(d.tickets)}" target="_blank" rel="noopener" data-track="tickets">Tickets</a>` : `<span class="gigs__soon">Tickets soon</span>`}</li>`;
-      }).join("")}</ul>`
-    : `<p class="shows__none">No shows announced yet. <a href="#join" data-join>Join the list</a> to hear first.</p>`;
 })();

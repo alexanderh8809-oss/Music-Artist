@@ -1,4 +1,4 @@
-/* Postcards and tour tickets, shared by the home page and the Music page. */
+/* Postcards and tour tickets, shared by the home, Music and Tour pages. */
 (function () {
   const { esc } = window.XH;
   const S = window.SITE || {};
@@ -61,4 +61,35 @@
         </div>
       </article>`;
   };
+
+  /* ---------- Shows: every date still to come, soonest first (home and Tour pages) ----------
+     From the dashboard, or content/tour.js until you save there. Tells js/tour.js when they change. */
+  const list = document.querySelector(".shows__list");
+  if (!list) return;
+  const day = window.XH.day = (d) => {
+    const dt = new Date(d + "T12:00:00");
+    return dt.toLocaleString("en-US", { month: "short", day: "numeric", ...(dt.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) });
+  };
+  let drawn = "";
+  function render(dates) {
+    const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const shows = window.XH.shows = dates.filter((d) => /^\d{4}-\d\d-\d\d$/.test(d.date) && d.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+    const html = shows.length
+      ? `<ul class="gigs">${shows.map((d) => `<li><time datetime="${esc(d.date)}">${day(d.date)}</time>
+          <span class="gigs__where"><b>${esc(d.city)}</b>${esc(d.venue || "")}</span>
+          ${d.tickets ? `<a class="btn btn--sm" href="${esc(d.tickets)}" target="_blank" rel="noopener" data-track="tickets">Tickets</a>` : `<span class="gigs__soon">Tickets soon</span>`}</li>`).join("")}</ul>`
+      : `<p class="shows__none">No shows announced yet. <a href="#join" data-join>Join the list</a> to hear first.</p>`;
+    if (html === drawn) return;
+    list.innerHTML = drawn = html;
+    dispatchEvent(new Event("xh:shows"));
+  }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("xh_shows")); } catch {}
+  const printed = (window.TOUR || []).flatMap((r) => r.dates || []);
+  render(saved || printed);
+  if (window.XH.api) fetch(window.XH.api + "?shows=1").then((r) => r.json()).then((d) => {
+    if (!d.ok) return;
+    try { localStorage.setItem("xh_shows", JSON.stringify(d.shows)); } catch {}
+    render(d.shows || printed);
+  }).catch(() => {});
 })();

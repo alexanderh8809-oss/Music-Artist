@@ -1,12 +1,13 @@
 /* ============================================================
    TOUR DATES BY CONTINENT
+   Easiest: add shows on your dashboard (admin.html, "Shows"), no code needed.
+   This file is only used until you save there once.
+
    Add a show by copying the example line into that continent's
    "dates" list (keep the commas between shows).
 
    { date: "2027-03-14", city: "New York, NY", venue: "Venue name", tickets: "https://..." },
-
-   "image" is optional: put a photo in images/ and write its path,
-   e.g. image: "images/tokyo.jpg". It fills that sliver on the home page.
+   They show on the home page and the Tour page.
    ============================================================ */
 window.TOUR = [
   { id: "north-america", name: "North America", image: "", dates: [] },

@@ -18,6 +18,10 @@
    8. Keeps the follower numbers shown on the EPK ("socials"): TikTok is sent
       by the My Label app after each sync; the rest you set on the dashboard.
    9. Keeps the words on the EPK that you change on the dashboard ("EPK words").
+   10. Keeps the Tour page's photos and words. Photos you upload on the dashboard
+      go to the "Tour page photos" folder in your Drive, viewable by link so the site can show them.
+   11. Keeps your tour dates, which you edit on the dashboard, and which fans asked
+      to hear when you play their city ("City requests" tab).
    7. Takes fan wall uploads ("Send yours" on the home page): the file
       goes to the "Fan wall uploads" folder in your Drive, a row goes to
       the "Submissions" tab, and you get an email.
@@ -26,7 +30,7 @@
    ============================================================ */
 
 const TZ = "America/New_York";
-const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", INNER = "Inner Circle", SUBMIT = "Submissions";
+const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", INNER = "Inner Circle", SUBMIT = "Submissions", CITIES = "City requests";
 // Fan wall uploads. "Posted" is yours to tick once it's on the wall.
 const SUBMIT_HEAD = ["Time", "Name or @", "What", "Message", "File", "Link", "Page", "Visitor", "Posted"];
 const FOUNDING = 1000; // the first this-many signups are Founding Fans, for life
@@ -37,6 +41,8 @@ const SUB_HEAD = ["Time", "Email", "Source", "Page", "Visitor", "How", "Fan #", 
 // "Counts" is a checkbox on joins: it unticks itself when a join looks faked ("Why not" says why). Tick or untick it to overrule.
 const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind", "Counts", "Why not", "Friend", "Device"];
 // Row 2: the demo only the Inner Circle hears. Its title uncovers a bit per friend; the link stays here until a fan has all 5.
+// One row per fan and city: they tapped "Tell me when you come here" on the Tour page.
+const CITY_HEAD = ["Time", "City", "Email", "Visitor"];
 const INNER_HEAD = ["Demo title", "Private link"];
 const CIRCLE = 5; // friends who must join through a fan's links
 // Row 2: the demo fans break open by sharing. Preview plays for everyone; the full link stays secret until the goal.
@@ -48,7 +54,7 @@ const EV_HEAD = ["Time", "Visitor", "Session", "Event", "Page", "Source", "Refer
    It makes the tabs and your admin key, and numbers anyone who joined before fan numbers existed. */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD], [UNLOCK, UNLOCK_HEAD], [INNER, INNER_HEAD], [SUBMIT, SUBMIT_HEAD]].forEach(([name, head]) => {
+  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD], [UNLOCK, UNLOCK_HEAD], [INNER, INNER_HEAD], [SUBMIT, SUBMIT_HEAD], [CITIES, CITY_HEAD]].forEach(([name, head]) => {
     const sh = ss.getSheetByName(name) || ss.insertSheet(name);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
     sh.setFrozenRows(1);
@@ -89,6 +95,10 @@ function doPost(e) {
     if (body.type === "announcements") return json(saveAnnouncements(body));
     if (body.type === "socials") return json(saveSocials(body));
     if (body.type === "epkwords") return json(saveEpkWords(body));
+    if (body.type === "tourphoto") return json(saveTourPhoto(body));
+    if (body.type === "tour") return json(saveTour(body));
+    if (body.type === "shows") return json(saveShows(body));
+    if (body.type === "city") return json(wantCity(ss, body));
     if (body.type === "events" && Array.isArray(body.events)) {
       const rows = body.events.slice(0, 50).map(eventRow);
       if (rows.length) {
@@ -110,7 +120,7 @@ function addSubscriber(ss, b) {
   const dupe = sh.getRange("B:B").createTextFinder(email).matchEntireCell(true).findNext();
   if (dupe) {
     const fan = Number(sh.getRange(dupe.getRow(), 7).getValue()) || dupe.getRow() - 1;
-    return { ok: true, already: true, fan, founding: fan <= FOUNDING };
+    return { ok: true, already: true, fan, founding: fan <= FOUNDING, city: addCity(ss, b.city, email, b.visitor) };
   }
   // numbered in the order they joined; under the lock, so no two people get the same number
   const fan = sh.getLastRow(), founding = fan <= FOUNDING;
@@ -132,7 +142,7 @@ function addSubscriber(ss, b) {
   // the signup also counts as an event, so the dashboard can see where it happened
   const ev = ss.getSheetByName(EVENTS);
   ev.appendRow(eventRow({ event: "join_list", visitor: b.visitor, session: b.session, page: b.page, source: b.source, detail: b.how }));
-  return { ok: true, fan, founding, key: founding ? key : "", named: !!name };
+  return { ok: true, fan, founding, key: founding ? key : "", named: !!name, city: addCity(ss, b.city, email, b.visitor) };
 }
 
 const rowsOf = (sh) => (sh ? sh.getDataRange().getValues().slice(1) : []);
@@ -282,14 +292,15 @@ function addInquiry(ss, b) {
   return { ok: true };
 }
 
-/* The Drive folder fan uploads go into (made the first time). */
-function uploadFolder() {
-  const props = PropertiesService.getScriptProperties(), id = props.getProperty("UPLOAD_FOLDER");
+/* A Drive folder, made the first time and remembered in Script Properties. */
+function driveFolder(prop, name) {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty(prop);
   if (id) try { return DriveApp.getFolderById(id); } catch (err) { /* deleted: make a new one */ }
-  const f = DriveApp.createFolder("Fan wall uploads");
-  props.setProperty("UPLOAD_FOLDER", f.getId());
+  const f = DriveApp.createFolder(name);
+  props.setProperty(prop, f.getId());
   return f;
 }
+const uploadFolder = () => driveFolder("UPLOAD_FOLDER", "Fan wall uploads");
 
 /* "Send yours" on the home page: a selfie, drawing, video, cover or comment for the fan wall. */
 function addSubmission(ss, b) {
@@ -425,6 +436,94 @@ function saveEpkWords(b) {
   return { ok: true, words };
 }
 
+/* ---------- The Tour page ---------- */
+// { line, stops: [{ image, fx, fy, title, sub, text, link }] }. fx, fy: the point to keep in view, 0 to 1. image is a Drive id from saveTourPhoto, or a file on the site.
+// null = never set (the site uses content/tourpage.js). Lengths keep it all inside one Script Property (9 KB).
+function tour() {
+  const raw = PropertiesService.getScriptProperties().getProperty("TOUR_PAGE");
+  return { ok: true, tour: raw ? JSON.parse(raw) : null };
+}
+const part = (v, usual) => (typeof v === "number" && v >= 0 && v <= 1 ? Math.round(v * 100) / 100 : usual);
+function saveTour(b) {
+  const props = PropertiesService.getScriptProperties();
+  if (!b.key || b.key !== props.getProperty("ADMIN_KEY")) return { ok: false, error: "key" };
+  const given = b.tour || {};
+  const page = { line: clip(given.line, 160).trim(), stops: (Array.isArray(given.stops) ? given.stops : []).slice(0, 8).map((s) => ({
+    image: /^([\w-]{20,80}|images\/[\w .\/-]{1,80})$/.test(s.image) ? s.image : "",
+    fx: part(s.fx, 0.5), fy: part(s.fy, 0.4), title: clip(s.title, 24).trim(), sub: clip(s.sub, 60).trim(), text: clip(s.text, 220).trim(),
+    link: /^https?:\/\//.test(s.link) ? clip(s.link, 200).trim() : ""
+  })).filter((s) => s.title) };
+  const raw = JSON.stringify(page);
+  if (Utilities.newBlob(raw).getBytes().length > 9000) return { ok: false, error: "long" };
+  props.setProperty("TOUR_PAGE", raw);
+  return { ok: true, tour: page };
+}
+/* A photo on the Tour page, for when Google Drive won't hand it straight to the site. Only ones that are on the page. */
+function tourPhoto(id) {
+  const t = tour().tour;
+  if (!t || /\//.test(id) || !t.stops.some((s) => s.image === id)) return { ok: false };
+  return { ok: true, file: Utilities.base64Encode(DriveApp.getFileById(id).getBlob().getBytes()) };
+}
+/* One photo from the dashboard, already graded there. Returns its Drive id; saveTour puts it on the page. */
+function saveTourPhoto(b) {
+  if (!b.key || b.key !== PropertiesService.getScriptProperties().getProperty("ADMIN_KEY")) return { ok: false, error: "key" };
+  const bytes = Utilities.base64Decode(String(b.file || ""));
+  if (!bytes.length || bytes.length > 5 * 1024 * 1024) return { ok: false, error: "size" };
+  const stamp = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HHmmss");
+  const file = driveFolder("TOUR_FOLDER", "Tour page photos").createFile(Utilities.newBlob(bytes, "image/jpeg", stamp + ".jpg"));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); // the website has to be able to show it
+  return { ok: true, id: file.getId() };
+}
+
+/* ---------- Tour dates ---------- */
+// [{ date: "2027-03-14", city, venue, tickets }], soonest first. null = never set (the site uses content/tour.js).
+// The site hides a show once its day has passed.
+function shows() {
+  const raw = PropertiesService.getScriptProperties().getProperty("SHOWS");
+  return { ok: true, shows: raw ? JSON.parse(raw) : null };
+}
+function saveShows(b) {
+  const props = PropertiesService.getScriptProperties();
+  if (!b.key || b.key !== props.getProperty("ADMIN_KEY")) return { ok: false, error: "key" };
+  const list = (Array.isArray(b.shows) ? b.shows : []).map((s) => ({
+    date: /^\d{4}-\d\d-\d\d$/.test(s.date) ? s.date : "", city: clip(s.city, 40).trim(), venue: clip(s.venue, 80).trim(),
+    tickets: /^https?:\/\//.test(s.tickets) ? clip(s.tickets, 300).trim() : ""
+  })).filter((s) => s.date && s.city).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0));
+  const raw = JSON.stringify(list);
+  if (Utilities.newBlob(raw).getBytes().length > 9000) return { ok: false, error: "long" }; // one Script Property holds 9 KB
+  props.setProperty("SHOWS", raw);
+  return { ok: true, shows: list };
+}
+
+/* "Tell me when you come here". Fans already on the list are known by their browser, so it's one tap;
+   anyone else gets error "join" and the site asks for their email (the signup then carries the city). */
+function cityTab(ss) {
+  const sh = ss.getSheetByName(CITIES) || ss.insertSheet(CITIES);
+  if (!sh.getLastRow()) sh.appendRow(CITY_HEAD);
+  return sh;
+}
+function wantCity(ss, b) {
+  const me = clip(b.visitor, 40), known = (rows, at, email) => { const r = me && rows.find((x) => String(x[at]) === me); return r ? r[email] : ""; };
+  const email = known(rowsOf(ss.getSheetByName(SUBS)), 4, 1) || known(rowsOf(cityTab(ss)), 3, 2);
+  return email ? { ok: addCity(ss, b.city, email, me) } : { ok: false, error: "join" };
+}
+function addCity(ss, city, email, visitor) {
+  // letters first: a cell starting with = + or - would run as a formula
+  const name = clip(city, 40).replace(/[^\p{L}\p{N} .,'-]/gu, "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+  if (!name) return false;
+  const sh = cityTab(ss), mine = rowsOf(sh).filter((r) => r[2] === email);
+  if (mine.some((r) => String(r[1]).toLowerCase() === name.toLowerCase())) return true;
+  if (mine.length >= 20) return false;
+  sh.appendRow([new Date(), name, email, clip(visitor, 40)]);
+  return true;
+}
+/* For the dashboard: each city, most wanted first, with the emails to write to when you book it. */
+function cityRequests(ss) {
+  const m = {};
+  rowsOf(ss.getSheetByName(CITIES)).forEach((r) => { const k = String(r[1]).toLowerCase(); (m[k] = m[k] || { name: String(r[1]), emails: [] }).emails.push(String(r[2])); });
+  return Object.keys(m).map((k) => m[k]).sort((a, b) => b.emails.length - a.emails.length);
+}
+
 /* ---------- Reads for the private dashboard ---------- */
 function doGet(e) {
   const p = e.parameter || {};
@@ -433,6 +532,9 @@ function doGet(e) {
   if (p.announcements) return json(announcements());
   if (p.socials) return json(socials());
   if (p.epkwords) return json(epkWords());
+  if (p.tour) return json(tour());
+  if (p.shows) return json(shows());
+  if (p.tourphoto) return json(tourPhoto(p.tourphoto));
   const key = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
   if (!key || p.key !== key) return json({ ok: false, error: "key" });
   const days = Math.min(365, Math.max(1, Number(p.days) || 30));
@@ -503,6 +605,7 @@ function stats(days, withMembers) {
     pages: count(visits, (r) => r[4]),
     places: count(visits, (r) => place(r[9])),
     devices: count(visits, (r) => r[8]),
+    cities: cityRequests(ss),
     clicks: count(of("outbound_click"), (r) => r[7]),
     postcards: count(ev.filter((r) => r[3] === "song_play" || r[3] === "postcard_flip"), (r) => (r[3] === "song_play" ? "Played: " : "Flipped: ") + r[7]),
     journey,

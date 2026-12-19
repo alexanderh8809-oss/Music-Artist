@@ -15,7 +15,8 @@ Everything you'd change lives in the **`content/`** folder. On GitHub, open a fi
 | File | What it controls |
 | --- | --- |
 | `content/config.js` | Music email, industry email, Spotify / TikTok / Instagram / YouTube links, the Google Sheet backend link |
-| `content/tour.js` | Tour dates per continent (the stops on the X line) |
+| `content/tourpage.js` | Tour page photos and words, until you save them on the dashboard (admin.html) |
+| `content/tour.js` | Tour dates, until you save them on the dashboard (admin.html, "Shows") |
 | `content/merch.js` | Postcards: price, place, date, photo, song clip, checkout link |
 | `content/journey.js` | Journey stages |
 | `content/fanwall.js` | The fan wall on the home page: fan photos, fan art and comments |
@@ -48,6 +49,7 @@ The "Made by you." section on the home page is two rows of fan photos, fan art a
 
 The first **1,000** people to join the mailing list are Founding Fans, for life. The Google Sheet gives each signup a **Fan #** in the order they joined and marks the first 1,000 **Founding: Yes**. That never changes, even if the list grows to millions.
 
+- **To email fans in a city you booked:** dashboard, "Cities asking for you", *Copy emails* (or the Sheet's **City requests** tab). Nothing is sent automatically.
 - **To email only Founding Fans:** in the Sheet's Subscribers tab, filter the **Founding** column to *Yes* and copy the emails.
 - **What they get** is listed on the pass in `fans.html` (search for "What Founding Fans get"). Change those lines to match what you'll really do for them.
 

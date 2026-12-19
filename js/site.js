@@ -166,7 +166,7 @@
   }
 
   // one form, used by the dialog, the pop-up and the Founding Fans page
-  function wireForm(root, how, onDone) {
+  function wireForm(root, how, onDone, city = "") {
     const form = $("form", root), msg = $(".form-msg", root), btn = $("button[type=submit]", root);
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -179,13 +179,13 @@
         return;
       }
       btn.disabled = true; msg.textContent = "Adding you…";
-      send({ type: "signup", email, name, how, ref: store("xh_ref") || "" }).then((res) => {
+      send({ type: "signup", email, name, how, city, ref: store("xh_ref") || "" }).then((res) => {
         if (res.ok === false) throw 0;
         store("xh_joined", "1");
         form.hidden = true;
         if (!res.already) beat(msg, res);
         welcome(msg, res, onDone);
-        dispatchEvent(new CustomEvent("xh:joined", { detail: res }));
+        dispatchEvent(new CustomEvent("xh:joined", { detail: { ...res, city: res.city ? city : "" } }));
       }).catch(() => {
         msg.textContent = "Something went wrong. Try again in a moment."; msg.classList.add("err");
       }).finally(() => { btn.disabled = false; });
@@ -279,30 +279,36 @@
     </form>
     <div class="form-msg" role="status" aria-live="polite"></div>`;
 
-  function buildDialog() {
+  function buildDialog(city) {
     const d = document.createElement("dialog");
     d.className = "dialog";
     d.setAttribute("aria-labelledby", "join-title");
     d.innerHTML = `
       <div class="dialog__card paper">
                 <button class="dialog__close" type="button" aria-label="Close">&times;</button>
-        <h2 id="join-title">Get the next postcard first.</h2>
-        <p>New songs, postcard drops and shows near you. The first 1,000 on the list are <a href="fans.html">Founding Fans</a>, with early access for life.</p>
+        <h2 id="join-title">${city ? `Hear first when I play ${esc(city)}.` : "Get the next postcard first."}</h2>
+        <p>${city ? "You'll also get new songs and postcard drops." : "New songs, postcard drops and shows near you."} The first 1,000 on the list are <a href="fans.html">Founding Fans</a>, with early access for life.</p>
         ${formHTML("join-email")}
       </div>`;
     document.body.appendChild(d);
     $(".dialog__close", d).addEventListener("click", () => d.close());
     d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-    wireForm(d, "button", () => hidePop());
+    wireForm(d, city ? "city" : "button", () => hidePop(), city);
     return d;
   }
-  let dialog;
+  let dialog, dialogFor = "";
+  // city: they asked to hear when Xander plays there (Tour page), so the sign-up carries it
+  window.XH.join = (city = "") => {
+    if (dialog && (city || dialogFor)) { dialog.remove(); dialog = null; }
+    dialogFor = city;
+    dialog = dialog || buildDialog(city);
+    dialog.showModal();
+    window.XH.track("open_join", city);
+  };
   document.addEventListener("click", (e) => {
     if (!e.target.closest("[data-join]")) return;
     e.preventDefault();
-    dialog = dialog || buildDialog();
-    dialog.showModal();
-    window.XH.track("open_join");
+    window.XH.join();
   });
 
   /* ---------- The pop-up: a ticket that slides up on its own, once ----------
