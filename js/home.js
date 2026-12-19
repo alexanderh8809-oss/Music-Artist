@@ -17,6 +17,14 @@
   if (!reduced) addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
   paint();
 
+  /* ---------- The opening photo is colour graded as the page opens (js/grade.js), whatever photo is in index.html ---------- */
+  (async () => {
+    const photo = $(".stage__door img"), graded = photo.cloneNode();
+    graded.src = URL.createObjectURL(await window.gradePhoto(await (await fetch(photo.src)).blob(), 0));
+    await graded.decode();
+    photo.after(graded);
+  })().catch(() => {}); // the plain photo stays
+
   /* ---------- Top TikToks: each one loads only when tapped ---------- */
   const tiks = ((window.SITE || {}).tiktoks || []).map((t) => ({ ...t, id: (String(t.video || "").match(/video\/(\d+)/) || [])[1] })).filter((t) => t.id);
   const list = $(".tiks");

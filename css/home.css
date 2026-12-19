@@ -14,6 +14,7 @@
 .stage__pin > * { position: absolute; }
 .stage__door { inset: 0; }
 .stage__door img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 35%; }
+.stage__door img + img { position: absolute; inset: 0; animation: rise 1.2s var(--ease) both; } /* the colour graded copy (js/home.js) */
 .stage__door::after { /* keeps the words readable over the photo */
   content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,12,.55) 0%, transparent 22%, transparent 45%, rgba(11,11,12,.92) 100%); }
 .stage__name { left: var(--gutter); right: var(--gutter); bottom: calc(9vh + 74px); margin: 0;
@@ -22,6 +23,7 @@
 .stage__bio .btn { white-space: nowrap; }
 .stage__cue { right: var(--gutter); bottom: 9vh; z-index: 3; text-decoration: none; font-weight: 600; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgba(242,236,226,.7); }
 @media (max-width: 760px) {
+  .stage__door img { object-position: 100% 35%; } /* keeps his face in the frame */
   .stage__name { bottom: calc(6vh + 74px); }
   .stage__bio { bottom: 6vh; right: var(--gutter); width: auto; }
   .stage__bio .btn { width: 100%; }
