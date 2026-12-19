@@ -67,7 +67,7 @@
      lean (degrees), the finger's press, and how strongly the photo shows in the glass. */
   const aim = () => {
     const l = layout(open);
-    return [...l, ...stops.map((s, i) => (open < 0 || i === open ? 1 : 0.72)), open < 0 ? 0 : ((l[open] + l[open + 1]) / 2 - 90) * 0.12, 0, open < 0 ? 0 : 1];
+    return [...l, ...stops.map((s, i) => (open < 0 || i === open ? 1 : held ? 0.42 : 0.72)), open < 0 ? 0 : ((l[open] + l[open + 1]) / 2 - 90) * 0.12, 0, open < 0 ? 0 : 1];
   };
 
   /* ---------- Drawing ---------- */
@@ -209,6 +209,20 @@
     clearTimeout(swap);
     swap = setTimeout(() => { lens = i; if (!raf) draw(); tell(stops[i]); info.classList.remove("is-off"); }, still.matches ? 0 : 180);
   }
+  // Locks the poster on a city, or lets go (-1). It has to show, or the other photos ignoring the mouse looks like a bug:
+  // the rest go dark, the tag gets a lock, and the words say how to let go.
+  function hold(i, how) {
+    held = i >= 0;
+    $(".tour").classList.toggle("is-held", held);
+    pick(i, how);
+    if (stops.length) go(); // the mouse had often opened it already, so pick() alone would change nothing
+    if (held && speed.length && !still.matches) speed[speed.length - 2] = 20;
+  }
+  function nudge() { // the mouse is on another photo while one is locked: the lock shakes
+    const b = tags.querySelector('[aria-pressed="true"]');
+    if (!b || still.matches) return;
+    b.classList.remove("is-nudged"); void b.offsetWidth; b.classList.add("is-nudged");
+  }
   /* ---------- A city's shows ---------- */
   const plain = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const dates = (s) => (window.XH.shows || []).filter((d) => plain(d.city).split(",")[0].trim() === plain(s.title)); // "Paris" also finds "Paris, France"
@@ -216,7 +230,7 @@
   function tell(s) {
     told = s;
     const gigs = dates(s);
-    info.innerHTML = `<h2>${esc(s.title)}</h2>${s.sub ? `<p class="tour__sub">${esc(s.sub)}</p>` : ""}${s.text ? `<p>${esc(s.text)}</p>` : ""}${
+    info.innerHTML = `<p class="tour__held">Locked. Click the photo again to let go.</p><h2>${esc(s.title)}</h2>${s.sub ? `<p class="tour__sub">${esc(s.sub)}</p>` : ""}${s.text ? `<p>${esc(s.text)}</p>` : ""}${
       gigs.length ? `<ul class="tour__dates">${gigs.slice(0, 3).map((d) => `<li><span><b>${window.XH.day(d.date)}</b>${esc(d.venue || "")}</span>${
         d.tickets ? `<a class="btn btn--hit btn--sm" href="${esc(d.tickets)}" target="_blank" rel="noopener" data-track="tickets">Tickets</a>` : `<span class="tour__sub">Tickets soon</span>`}</li>`).join("")}</ul>`
       : asked().includes(s.title) ? `<p>You'll hear first when I play ${esc(s.title)}.</p>`
@@ -254,7 +268,7 @@
     const r = cv.getBoundingClientRect(), d = angle(e.clientX - r.left, e.clientY - r.top), l = layout(open);
     return d > P.from || d < P.to ? -1 : l.findIndex((v, i) => i < stops.length && d <= v && d >= l[i + 1]);
   }
-  let spot = "";
+  let spot = "", over = -1;
   poster.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" || e.target.closest("button")) return;
     const here = e.clientX + "," + e.clientY;
@@ -262,16 +276,17 @@
     spot = here;
     const i = at(e);
     cv.style.cursor = i >= 0 ? "pointer" : "";
+    if (held && i !== over && i >= 0 && i !== open) nudge();
+    over = i;
     if (i >= 0) pick(i, "hover");
   });
-  poster.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !held) pick(-1); });
+  poster.addEventListener("pointerleave", (e) => { over = -1; if (e.pointerType === "mouse" && !held) pick(-1); });
   cv.addEventListener("click", (e) => {
     const i = at(e);
     if (i < 0) return;
-    held = !(held && i === open); // clicking the one that's held lets go
-    pick(held ? i : -1, "tap");
+    hold(held && i === open ? -1 : i, "tap"); // clicking the one that's locked lets go
   });
-  tags.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { held = true; pick(+b.dataset.i, "tag"); } });
+  tags.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) hold(held && +b.dataset.i === open ? -1 : +b.dataset.i, "tag"); });
 
   /* ---------- Sizes ---------- */
   function size() {
@@ -334,7 +349,7 @@
     }
     stops.forEach((s) => s.tex && gl.deleteTexture(s.tex));
     stops = list.map((s, i) => ({ ...s, fx: s.fx ?? 0.5, fy: s.fy ?? 0.4, w: imgs[i] ? imgs[i].naturalWidth : 4, h: imgs[i] ? imgs[i].naturalHeight : 3, tex: gl && imgs[i] ? texture(imgs[i], gl.MIRRORED_REPEAT) : null }));
-    open = lens = -1; held = false; info.innerHTML = "";
+    open = lens = -1; held = false; $(".tour").classList.remove("is-held"); info.innerHTML = "";
     line.textContent = page.line || "";
     drawTags();
     size();

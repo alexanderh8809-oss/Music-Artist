@@ -10,6 +10,8 @@ done
 osascript -l JavaScript -e 'ObjC.import("Foundation"); function run(a) { const window = {}; a.forEach((f) => new Function("window", $.NSString.stringWithContentsOfFileEncodingError(f, 4, null).js)(window));
   const bare = window.TOUR_PAGE.stops.filter((s) => !window.TOUR_FIRST[s.image]); if (bare.length) throw new Error("run backend/tour-first.sh, no small copy of " + bare.map((s) => s.image)); }' ../content/tourpage.js ../content/tour-first.js >/dev/null || exit 1
 grep -q '^  show(saved || window.TOUR_PAGE)' ../js/tour.js || { echo "FAIL: the Tour page waits before showing"; exit 1; }
+# a locked photo has to look locked
+grep -q 'classList.toggle("is-held", held)' ../js/tour.js && grep -q 'is-held .poster__tags' ../css/tour.css || { echo "FAIL: a locked photo does not show it"; exit 1; }
 # the real placement code, cut out of tour.js
 code=$(awk '/const bigger =/{on=1} /Everything that moves, as one list/{on=0} on' ../js/tour.js)
 osascript -l JavaScript -e "let W, H, ax, ay; $code"'

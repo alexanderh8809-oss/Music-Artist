@@ -28,6 +28,15 @@
 .poster__tags button { min-height: 1.75em; padding: .1em .75em; border: 0; background: #2d2c55; color: #fff; font-family: var(--f-scrap); font-size: 1em; line-height: 1.4; white-space: nowrap; transition: background .25s, color .25s; }
 .poster__tags button::after { content: ""; position: absolute; inset: -6px; } /* a bigger target for thumbs */
 .poster__tags button[aria-pressed="true"] { background: var(--verdigris-deep); }
+/* a clicked city is locked: a lock on its tag, and a line saying how to let go. Only with a mouse: on a phone nothing opens by itself */
+.tour__info .tour__held { display: none; margin: 0 0 12px; color: #ffc9a8; }
+@media (hover: hover) {
+  .tour.is-held .tour__held { display: block; }
+  .tour.is-held .poster__tags button[aria-pressed="true"]::before { content: ""; position: absolute; right: -.75em; top: -.75em; width: 1.5em; height: 1.5em; border-radius: 50%;
+    background: var(--sunset) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131417' stroke-width='2.6'%3E%3Crect x='6' y='11' width='12' height='8' rx='1' fill='%23131417'/%3E%3Cpath d='M8.5 11V8a3.5 3.5 0 0 1 7 0v3'/%3E%3C/svg%3E") center / 78% no-repeat; }
+  .poster__tags button.is-nudged::before { animation: tour-nudge .4s ease-out; }
+}
+@keyframes tour-nudge { 20% { transform: rotate(-18deg) scale(1.2); } 50% { transform: rotate(14deg) scale(1.15); } 75% { transform: rotate(-7deg); } }
 .poster :focus-visible { outline-color: #2d2c55; }
 @media (max-width: 760px) {
   .tour { display: block; height: auto; min-height: 0; max-height: none; }
