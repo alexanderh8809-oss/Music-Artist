@@ -5,12 +5,12 @@
 .ticker[hidden] { display: none; }
 .lobby:has(.ticker:not([hidden])) .site-header--clear { top: 36px; }
 .ticker__track { display: flex; width: max-content; height: 100%; animation: ticker 40s linear infinite; }
-.ticker:hover .ticker__track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) { .ticker:hover .ticker__track { animation-play-state: paused; } }
 .ticker__set { display: flex; align-items: center; }
 .ticker a { display: inline-flex; align-items: center; gap: 26px; padding-right: 26px; height: 100%; text-decoration: none; color: inherit; white-space: nowrap;
   font-family: "Doto", monospace; font-weight: 900; font-size: 19px; letter-spacing: .08em; text-transform: uppercase;
   text-shadow: 0 0 6px rgba(255,154,46,.75), 0 0 16px rgba(255,106,61,.35); }
-.ticker a:hover { color: #ffd27a; }
+@media (hover: hover) and (pointer: fine) { .ticker a:hover { color: #ffd27a; } }
 /* a lit dot between lines */
 .ticker a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--led); box-shadow: 0 0 8px var(--led); }
 @keyframes ticker { to { transform: translateX(-50%); } }

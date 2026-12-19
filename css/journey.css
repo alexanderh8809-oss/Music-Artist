@@ -186,7 +186,7 @@ p.empty-box { display: block; padding: .3em .5em; }
 .rail li.is-on button::before { background: var(--verdigris); border-color: var(--verdigris); transform: scale(1.45); }
 .rail li.is-on b { transform: scale(1.9); color: var(--bone); }
 .rail li.is-on span { opacity: 1; color: var(--verdigris); }
-.rail button:hover b { color: var(--bone); }
+@media (hover: hover) and (pointer: fine) { .rail button:hover b { color: var(--bone); } }
 @media (max-width: 600px) {
   .rail { width: 62px; left: 8px; top: calc(var(--header-h) + 28px); bottom: 104px; }
   .rail button { padding: 4px 4px 4px 15px; gap: 4px; }
