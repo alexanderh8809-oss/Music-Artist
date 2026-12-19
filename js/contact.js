@@ -129,16 +129,76 @@
     if (n >= 1e3) return Math.floor(n / 1e3) + k;
     return String(n);
   };
-  if (API) fetch(`${API}?socials=1`).then((r) => r.json()).then((d) => {
-    document.querySelectorAll(".epk__stat").forEach((el) => {
-      const n = Number((d.socials || {})[el.dataset.stat]);
-      if (!n) return;
-      const text = short(n, "big" in el.dataset);
-      if (text === printed[el.dataset.stat]) return;
-      el.textContent = text + (el.dataset.suffix || "");
-      el.hidden = false;
+  const words = E.text || {};
+  let counts = {}, handle = words.handle;
+  const drawStats = () => document.querySelectorAll(".epk__stat").forEach((el) => {
+    const k = el.dataset.stat, n = Number(counts[k]), num = n ? short(n, "big" in el.dataset) : printed[k];
+    el.hidden = num === printed[k] && (k !== "tiktok" || handle === words.handle);
+    el.innerHTML = `<span>${esc(num + (k === "tiktok" ? " " + handle : el.dataset.suffix || ""))}</span>`;
+    if (!el.hidden) fit(el);
+  });
+  if (API) fetch(`${API}?socials=1`).then((r) => r.json()).then((d) => { counts = d.socials || {}; drawStats(); }).catch(() => {});
+
+  /* ---------- Words changed on the dashboard ("EPK words") ---------- */
+  // A box whose words match the design stays as printed; a changed one is drawn live, shrunk to fit its box.
+  const spots = [...document.querySelectorAll(".epk [data-find]")];
+  // the bio's pop-out words, found again wherever they now sit in the new text
+  function popWords(box) {
+    spots.forEach((spot) => {
+      const find = new RegExp(`(?<![\\w@])(?:${spot.dataset.find})(?!\\w)`), walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      for (let t; (t = walk.nextNode());) {
+        const m = !t.parentElement.closest("a") && t.data.match(find);
+        if (!m) continue;
+        const a = spot.cloneNode(false);
+        a.hidden = false; a.removeAttribute("style"); a.textContent = m[0];
+        a.className = "epk__word epk__word--live";
+        if (spot.classList.contains("is-soon")) soon(a); else a.onclick = spot.onclick;
+        // the quotes or comma touching the word stay on its line
+        const end = m.index + m[0].length, pre = t.data.slice(0, m.index).match(/\S*$/)[0], post = t.data.slice(end).match(/^\S*/)[0];
+        const keep = document.createElement("span");
+        keep.style.whiteSpace = "nowrap"; keep.append(pre, a, post);
+        t.after(keep, t.data.slice(end + post.length)); t.data = t.data.slice(0, m.index - pre.length);
+        break;
+      }
     });
-  }).catch(() => {});
+  }
+  function fit(el) {
+    const inner = el.firstElementChild;
+    for (let s = 1; s > 0.4; s -= 0.02) {
+      el.style.setProperty("--fit", s);
+      if (inner.offsetWidth <= el.clientWidth && inner.offsetHeight <= el.clientHeight) return;
+    }
+  }
+  function drawWords(saved) {
+    document.querySelectorAll(".epk [data-text]").forEach((el) => {
+      const k = el.dataset.text, text = (saved[k] || words[k] || "").trim(), live = text !== words[k], link = el.tagName === "A";
+      el.classList.toggle("is-live", live);
+      if (!link) el.hidden = !live;
+      if (k === "bio") spots.forEach((s) => (s.hidden = live));
+      el.innerHTML = !live ? "" : k === "highlights" ? `<ul>${text.split(/\n+/).map((l) => `<li>${esc(l.trim())}</li>`).join("")}</ul>` : `<span>${esc(text)}</span>`;
+      if (link) el.setAttribute("aria-label", text);
+      if (el.dataset.mail) { const m = text.match(/[^\s@:<]+@[^\s@>]+\.[^\s@>]+/); if (m) el.href = "mailto:" + m[0]; }
+      if (!live) return;
+      if (k === "bio") popWords(el);
+      fit(el);
+    });
+    handle = (saved.handle || words.handle || "").trim();
+    drawStats();
+  }
+  if (API) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("xh_epk_words")) || {}; } catch {}
+    drawWords(saved);
+    fetch(`${API}?epkwords=1`).then((r) => r.json()).then((d) => {
+      if (!d.ok) return;
+      saved = d.words || {};
+      try { localStorage.setItem("xh_epk_words", JSON.stringify(saved)); } catch {}
+      drawWords(saved);
+    }).catch(() => {});
+    const refit = () => document.querySelectorAll(".epk .is-live, .epk__stat:not([hidden])").forEach(fit);
+    document.fonts.addEventListener("loadingdone", refit);
+    window.addEventListener("resize", refit);
+  }
 
   /* ---------- The slip ---------- */
   const form = $(".slip__form"), msg = $(".form-msg", form), btn = $("button[type=submit]", form);

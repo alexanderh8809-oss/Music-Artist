@@ -14,9 +14,25 @@
    socials:   only while testing: stand-in links for the social icons.
               Leave empty to use your real ones from content/config.js.
    Social links come from content/config.js (links).
+   text:      the words printed on the design. Change the words on your dashboard
+              (admin.html, "EPK words"), not here: a box that differs from what's
+              printed is drawn live over images/epk/epk-blank.jpg (the same design
+              with no words). After a new Canva export, update this list and remake
+              the blank (~/.claude/skills/xander-website/epk-blank.py).
    ============================================================ */
 // PLACEHOLDERS (2026-12-13): other artists' songs and links, just to see it working. Swap in yours.
 window.EPK = {
+  text: {
+    bio: `Xander Hudson writes acoustic soft pop about being a teenager: guilt, family, joy, and grief. His single "Lucia," released in fall 2026, is sung from his father's point of view after losing his wife. It passed 3 million streams in the first two months and earned him a feature in People magazine. Hudson first found an audience covering songs on TikTok, gaining 27M+ views in his first year. He produces and engineers his own tracks, giving them a wide, cinematic sound. On stage, years of jazz guitar and Taekwon-Do show up as stunts, from playing guitar behind his back to backflips mid-set. His debut EP, Postcards, has been added to Spotify Fresh Finds.`,
+    highlights: "Featured in People magazine\nCoachella (2027)\nMember of Win, a TikTok collective with 15M+ combined followers",
+    song1: "Lucia - 12M streams",
+    song2: "Leave - 7.4M streams",
+    handle: "@xanderhudson",
+    site: "xanderhudson.com",
+    email: "music@xanderhudson.com",
+    manager: "manager: marcusvance@gmail.com",
+    hMusic: "Music", hBio: "Biography", hSocials: "Socials", hLive: "Live Performance", hHighlights: "Highlights", hPlaylists: "Playlists"
+  },
   songs: {
     lucia: { spotify: "https://open.spotify.com/track/1JSTJqkT5qHq8MDJnJbRE1", audio: "" }, // stand-in: Every Breath You Take
     leave: { spotify: "https://open.spotify.com/track/3AJwUDP919kvQ9QcozQPxg", audio: "" }  // stand-in: Yellow

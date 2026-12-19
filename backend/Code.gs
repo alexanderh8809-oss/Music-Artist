@@ -16,6 +16,7 @@
       you edit on the dashboard (admin.html).
    8. Keeps the follower numbers shown on the EPK ("socials"): TikTok is sent
       by the My Label app after each sync; the rest you set on the dashboard.
+   9. Keeps the words on the EPK that you change on the dashboard ("EPK words").
    7. Takes fan wall uploads ("Send yours" on the home page): the file
       goes to the "Fan wall uploads" folder in your Drive, a row goes to
       the "Submissions" tab, and you get an email.
@@ -81,6 +82,7 @@ function doPost(e) {
     if (body.type === "ref") return json(addRef(ss, body));
     if (body.type === "announcements") return json(saveAnnouncements(body));
     if (body.type === "socials") return json(saveSocials(body));
+    if (body.type === "epkwords") return json(saveEpkWords(body));
     if (body.type === "events" && Array.isArray(body.events)) {
       const rows = body.events.slice(0, 50).map(eventRow);
       if (rows.length) {
@@ -330,6 +332,24 @@ function saveSocials(b) {
   return { ok: true, socials: cur };
 }
 
+/* ---------- The words on the EPK ---------- */
+// Only boxes you changed are kept; a blank box goes back to what's printed on the design.
+// Each gets its own longest length, so the whole set fits in one Script Property (9 KB).
+const EPK_WORDS = { bio: 1400, highlights: 500, song1: 60, song2: 60, handle: 40, site: 60, email: 80, manager: 80,
+  hMusic: 30, hBio: 30, hSocials: 30, hLive: 30, hHighlights: 30, hPlaylists: 30 };
+function epkWords() {
+  const raw = PropertiesService.getScriptProperties().getProperty("EPK_WORDS");
+  return { ok: true, words: raw ? JSON.parse(raw) : {} };
+}
+function saveEpkWords(b) {
+  const props = PropertiesService.getScriptProperties();
+  if (!b.key || b.key !== props.getProperty("ADMIN_KEY")) return { ok: false, error: "key" };
+  const given = b.words || {}, words = {};
+  Object.keys(EPK_WORDS).forEach((k) => { const t = clip(given[k], EPK_WORDS[k]).trim(); if (t) words[k] = t; });
+  props.setProperty("EPK_WORDS", JSON.stringify(words));
+  return { ok: true, words };
+}
+
 /* ---------- Reads for the private dashboard ---------- */
 function doGet(e) {
   const p = e.parameter || {};
@@ -337,6 +357,7 @@ function doGet(e) {
   if (p.places) return json(places());
   if (p.announcements) return json(announcements());
   if (p.socials) return json(socials());
+  if (p.epkwords) return json(epkWords());
   const key = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
   if (!key || p.key !== key) return json({ ok: false, error: "key" });
   const days = Math.min(365, Math.max(1, Number(p.days) || 30));

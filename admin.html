@@ -65,6 +65,9 @@
     .announce ol { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px; }
     .announce li { display: grid; grid-template-columns: 28px 1.4fr 1fr; gap: 8px; align-items: center; }
     .announce li > span { font-family: var(--f-label); font-stretch: 62%; font-weight: 800; color: var(--bone-dim); }
+    .announce textarea { display: block; width: 100%; padding: 10px 12px; border-radius: 3px; border: 1.5px solid rgba(242,236,226,.2); background: var(--ink); color: var(--bone); font: inherit; font-size: 15px; line-height: 1.5; resize: vertical; }
+    .words { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+    .words label { display: grid; gap: 4px; align-content: start; font-size: 13px; color: var(--bone-dim); } .words .wide { grid-column: 1 / -1; }
     .announce input { width: 100%; min-height: 40px; padding: 0 12px; border-radius: 3px; border: 1.5px solid rgba(242,236,226,.2); background: var(--ink); color: var(--bone); font: inherit; font-size: 15px; }
     #socials ol { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
     #socials li { display: block; } #socials label { display: grid; gap: 4px; font-size: 13px; color: var(--bone-dim); }
@@ -82,6 +85,7 @@
   <main class="office" id="office"></main>
 
   <script src="content/config.js"></script>
+  <script src="content/epk.js?v=1218w"></script>
   <script>
   (function () {
     const API = ((window.SITE || {}).backend || "").trim();
@@ -124,6 +128,10 @@
     }
 
     /* ---------- Pieces ---------- */
+    // the EPK's editable boxes: [name, label, longest, rows for a tall box]. Same lengths as EPK_WORDS in backend/Code.gs
+    const WORDS = [["bio", "Biography", 1400, 8], ["highlights", "Highlights (one per line)", 500, 4], ["song1", "First song", 60], ["song2", "Second song", 60],
+      ["handle", "TikTok handle", 40], ["site", "Contact: website", 60], ["email", "Contact: email", 80], ["manager", "Contact: manager", 80],
+      ["hMusic", "Heading: Music", 30], ["hBio", "Heading: Biography", 30], ["hSocials", "Heading: Socials", 30], ["hLive", "Heading: Live Performance", 30], ["hHighlights", "Heading: Highlights", 30], ["hPlaylists", "Heading: Playlists", 30]];
     const tile = (label, value, sub) => `<div class="tile"><span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
     function bars(list, opts = {}) {
       if (!list || !list.length) return `<p class="empty">${opts.empty || "Nothing yet."}</p>`;
@@ -186,6 +194,15 @@
           </form>
         </section>
 
+        <section class="card announce" id="words" aria-labelledby="words-title">
+          <h2 id="words-title">EPK words</h2>
+          <p>Change any words on the EPK here. Longer text shrinks to fit its box. Empty a box to put the original words back.</p>
+          <form id="wordsform">
+            <div class="words">${WORDS.map(([k, l, max, rows]) => `<label${rows ? ' class="wide"' : ""}>${l}${rows ? `<textarea name="${k}" rows="${rows}" maxlength="${max}"></textarea>` : `<input name="${k}" maxlength="${max}">`}</label>`).join("")}</div>
+            <div class="bar-actions"><button class="btn btn--hit btn--sm" type="submit">Save words</button><a class="btn btn--sm" href="contact.html" target="_blank">See the EPK</a><span id="wordsmsg" class="empty" role="status"></span></div>
+          </form>
+        </section>
+
         <section class="tiles" aria-label="Totals">
           ${tile("Visits", fmt(t.visits))}
           ${tile("People", fmt(t.visitors), "different visitors")}
@@ -239,6 +256,7 @@
       root.querySelectorAll("[data-days]").forEach((b) => b.addEventListener("click", () => { days = +b.dataset.days; set("xh_admin_days", days); load(); }));
       setupAnnounce();
       setupSocials();
+      setupWords();
       document.getElementById("logout").addEventListener("click", () => { set("xh_admin_key", ""); askKey(); });
     }
 
@@ -256,6 +274,28 @@
         fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "announcements", key: get("xh_admin_key"), lines }) })
           .then((r) => r.json())
           .then((d) => { msg.textContent = d.ok ? (lines.length ? "Saved. It's live on the home page." : "Saved. The strip is hidden.") : "Didn't save. Has the new Code.gs been deployed?"; if (d.ok) fill(d.lines); })
+          .catch(() => (msg.textContent = "Couldn't reach the Google Sheet."));
+      });
+    }
+
+    /* ---------- EPK words ---------- */
+    function setupWords() {
+      const form = document.getElementById("wordsform"), msg = document.getElementById("wordsmsg"), btn = form.querySelector("[type=submit]");
+      const printed = window.EPK.text, boxes = [...form.querySelectorAll("[name]")];
+      const fill = (w) => boxes.forEach((i) => { i.value = w[i.name] || printed[i.name]; });
+      // saving sends every box, so it waits until your saved words have loaded: it can't overwrite them with the originals
+      btn.disabled = true; msg.textContent = "Loading your words…"; fill({});
+      fetch(`${API}?epkwords=1`).then((r) => r.json()).then((d) => {
+        if (!d.ok) { msg.textContent = "Not switched on yet: the new Code.gs has to be deployed first."; return; }
+        fill(d.words); btn.disabled = false; msg.textContent = "";
+      }).catch(() => (msg.textContent = "Couldn't reach the Google Sheet. Reload to try again."));
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const words = Object.fromEntries(boxes.map((i) => [i.name, i.value.trim()]).filter(([k, v]) => v && v !== printed[k]));
+        msg.textContent = "Saving…";
+        fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "epkwords", key: get("xh_admin_key"), words }) })
+          .then((r) => r.json())
+          .then((d) => { msg.textContent = d.ok ? "Saved. It's live on the EPK." : "Didn't save. Check your admin key."; if (d.ok) fill(d.words); })
           .catch(() => (msg.textContent = "Couldn't reach the Google Sheet."));
       });
     }
