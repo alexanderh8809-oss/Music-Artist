@@ -297,7 +297,13 @@
   }
 
   /* ---------- Words and photos ---------- */
-  const image = (src, cors) => new Promise((ok, no) => {
+  const image = async (src, cors) => { // one failed request mustn't cost a photo, so each gets a few tries
+    for (let wait = 600; ; wait *= 2) {
+      try { return await load(src, cors); } catch (err) { if (wait > 2400) throw err; }
+      await new Promise((go) => setTimeout(go, wait));
+    }
+  };
+  const load = (src, cors) => new Promise((ok, no) => {
     const img = new Image();
     if (cors) img.crossOrigin = "anonymous"; // WebGL may only use photos the other site agrees to share
     img.onload = () => ok(img); img.onerror = no; img.src = src;
@@ -320,8 +326,8 @@
     const list = page.stops || [], imgs = await Promise.all(list.map((s) => photo(s.image)));
     const sheet = await paper, photoOfCam = await camera;
     if (sig !== shown) return; // newer words came in while these loaded
-    if (gl && !paperTex && sheet) {
-      build(); paperTex = texture(sheet, gl.REPEAT);
+    if (gl && !paperTex) {
+      build(); paperTex = texture(sheet || new ImageData(new Uint8ClampedArray([255, 255, 255, 255]), 1, 1), gl.REPEAT); // no paper: no dust, same photos
       // the plain picture of the camera steps aside once the moving one can be drawn
       if (photoOfCam) { camTex = texture(photoOfCam, gl.CLAMP_TO_EDGE, gl.RGBA); poster.classList.add("is-live"); }
     }
