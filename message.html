@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Contact · Xander Hudson</title>
-  <meta name="description" content="Send Xander Hudson a message: business inquiries and fans.">
+  <meta name="description" content="Write Xander Hudson a postcard and read the ones other fans sent.">
   <!-- Link previews (iMessage, Instagram, X...). The image must be a full web address. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xander Hudson">
   <meta property="og:title" content="Contact · Xander Hudson">
-  <meta property="og:description" content="Send Xander Hudson a message: business inquiries and fans.">
+  <meta property="og:description" content="Write Xander Hudson a postcard and read the ones other fans sent.">
   <meta property="og:url" content="https://alexanderh8809-oss.github.io/Music-Artist/message.html">
   <meta property="og:image" content="https://alexanderh8809-oss.github.io/Music-Artist/images/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1219i">
-  <link rel="stylesheet" href="css/message.css?v=1219a">
+  <link rel="stylesheet" href="css/message.css?v=1219w">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/Music-Artist/*"},"eagerness":"moderate"}]}</script>
@@ -39,44 +39,53 @@
     </nav>
   </header>
 
-  <main class="reach">
-    <img class="reach__photo" src="images/message.jpg" alt="Xander singing at a microphone with his guitar" width="760" height="1176" fetchpriority="high">
-    <div class="reach__side">
-      <h1>Contact me</h1>
-      <p class="reach__lead">Have a business or fan inquiry? Send me a message.</p>
+  <main class="write">
+    <header class="write__head">
+      <h1>Write me a postcard</h1>
+      <p class="write__lead">It goes up on this page with your first name, where everyone can read it.</p>
+    </header>
 
-      <!-- pick one, and the form takes the buttons' place (js/message.js) -->
-      <div class="reach__pick">
-        <button type="button" data-about="Business">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM8 8V4h8v4M3 13h18M12 12v2"/></svg>
-          <span>Business inquiry</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-        </button>
-        <button type="button" data-about="Fan">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8"/></svg>
-          <span>Fan inquiry</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-        </button>
+    <div class="write__desk">
+      <!-- The postcard: his photo on the front; it turns over and writes itself as the fan types (js/message.js) -->
+      <div class="card" aria-hidden="true"><div class="card__in">
+        <img class="card__face card__front" src="images/fans/keys.jpg" alt="" width="1600" height="1200" fetchpriority="high">
+        <div class="card__face card__back">
+          <p class="card__text"></p>
+          <div class="card__side">
+            <span class="card__stamp">New<br>York</span>
+            <p class="card__to"><span>Xander Hudson</span><span>New York, NY</span><span class="card__from"></span></p>
+          </div>
+          <span class="card__mark"></span>
+        </div>
+      </div></div>
+
+      <div class="write__side">
+        <form class="reach__form" novalidate>
+          <textarea name="message" rows="4" maxlength="240" required placeholder="Dear Xander…" aria-label="Your message"></textarea>
+          <p class="write__left" aria-hidden="true"></p>
+          <input name="name" autocomplete="given-name" maxlength="24" required placeholder="Your name" aria-label="Your name">
+          <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="Email for a reply (stays private)" aria-label="Your email">
+          <!-- left empty by people; bots fill it in -->
+          <label class="visually-hidden" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+          <p class="form-msg" role="status" aria-live="polite"></p>
+          <button class="btn btn--hit" type="submit">Send the postcard</button>
+        </form>
+        <div class="write__done" tabindex="-1" hidden></div>
+        <button class="write__swap" type="button">Business? Send a private message</button>
       </div>
-
-      <form class="reach__form" novalidate hidden>
-        <button class="reach__back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
-        <h2 class="visually-hidden" tabindex="-1"></h2>
-        <input name="name" autocomplete="name" maxlength="80" required placeholder="Your name *" aria-label="Your name">
-        <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required placeholder="Your email *" aria-label="Your email">
-        <textarea name="message" rows="6" maxlength="4000" required placeholder="Your message *" aria-label="Your message"></textarea>
-        <!-- left empty by people; bots fill it in -->
-        <label class="visually-hidden" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        <p class="form-msg" role="status" aria-live="polite"></p>
-        <button class="btn btn--hit" type="submit">Send message</button>
-      </form>
     </div>
+
+    <!-- Everyone's postcards, newest first (the Sheet's "Postcards" tab). Hidden until there is one. -->
+    <section class="mail" aria-labelledby="mail-title" hidden>
+      <h2 id="mail-title">Postcards to Xander</h2>
+      <ul class="mail__list"></ul>
+    </section>
   </main>
 
   <footer class="site-footer"></footer>
 
-  <script src="content/config.js"></script>
-  <script src="js/site.js?v=1219k"></script>
-  <script src="js/message.js?v=1219a"></script>
+  <script src="content/config.js?v=1219w"></script>
+  <script src="js/site.js?v=1219w"></script>
+  <script src="js/message.js?v=1219w"></script>
 </body>
 </html>

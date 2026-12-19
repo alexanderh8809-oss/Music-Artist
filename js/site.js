@@ -330,6 +330,7 @@
   function hidePop() { if (pop) pop.classList.remove("is-in"); }
   function showPop() {
     if (pop || joined() || editing || ["admin.html", "404.html", "fans.html", "contact.html", "message.html"].includes(page)) return;
+    if (page === "index.html" && matchMedia("(max-width: 760px)").matches) return; // phones: the home page already asks twice
     const until = Number(store("xh_pop_until") || 0);
     if (Date.now() < until) return;
     pop = document.createElement("aside");

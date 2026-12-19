@@ -1,10 +1,9 @@
 /* The listener globe on the Music page: the top of a globe sits faintly behind the page,
    turning slowly, with a light wherever people are listening (more people, brighter light).
    Tap "Where people are listening" to bring it forward: the whole globe, drag to turn it.
-   Places come from visitors' timezones (backend/Code.gs, places()). No location is ever asked for. */
+   The numbers are real listeners, typed into content/config.js (listeners). None yet = no lights and no button. */
 (function () {
   const { $, esc } = window.XH;
-  const API = window.XH.api;
   const root = $(".globe");
   if (!root) return;
 
@@ -234,7 +233,6 @@
   size();
   requestAnimationFrame(frame);
 
-  // the places, from the Sheet
   // the list under the open globe: listeners per region (a timezone's region, or its city)
   const region = (tz) => (C[tz] ? C[tz][0] : tz.split("/").pop().replace(/_/g, " "));
   function show(data) {
@@ -248,8 +246,8 @@
     list.innerHTML = rows.length
       ? rows.slice(0, 8).map(([k, n]) => `<li><span>${esc(k)}</span><b>${n.toLocaleString()}</b></li>`).join("")
       : `<li class="globe__empty">Lights show up here as people start listening.</li>`;
+    openBtn.hidden = !rows.length;
     if (still) requestAnimationFrame(frame);
   }
-  if (API) fetch(`${API}?places=1`).then((r) => r.json()).then(show).catch(() => show(null));
-  else show(null);
+  show({ places: (window.SITE || {}).listeners });
 })();

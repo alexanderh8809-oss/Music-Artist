@@ -34,15 +34,20 @@ window.SITE = {
     { video: "https://www.tiktok.com/@xanderhudsonnyc/video/7591370688758402334", poster: "images/tiktok-until-i-found-you.jpg", title: "Until I Found You", views: "1.5M" }
   ],
 
-  // Pre-save: a countdown and a "Pre-save" button in the opening of the home page,
-  // where the Spotify player goes. Paste your pre-save link (DistroKid, Feature.fm...)
-  // and the release time. It hides itself once the song is out, and the Spotify player
-  // comes back. Leave url "" to hide it.
+  // The arrival board in the opening of the home page: counts down to your next song.
+  // release: year-month-day, then time, e.g. "2027-01-01T00:00:00-05:00" (-05:00 = New York time).
+  // While it's "", the board says "Soon". url: your pre-save link (DistroKid, Feature.fm...) adds a button.
+  // It takes itself down once the song is out. Leave song "" to hide it.
   presave: {
     song: "Lucia",
     url: "",
-    release: "2027-01-01T00:00:00-05:00" // year-month-day, then time (-05:00 = New York time)
+    release: ""
   },
+
+  // Where people are listening, for the globe on the Music page. Real listener numbers only
+  // (Spotify for Artists, DistroKid...), never site visitors. While it's empty the globe has no lights.
+  // { tz: "America/New_York", n: 120 },
+  listeners: [],
 
   // The announcement strip that slides across the top of the home page.
   // Easiest: change it on your dashboard (admin.html), no code needed. These lines

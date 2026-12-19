@@ -22,6 +22,7 @@
       go to the "Tour page photos" folder in your Drive, viewable by link so the site can show them.
    11. Keeps your tour dates, which you edit on the dashboard, and which fans asked
       to hear when you play their city ("City requests" tab).
+   12. Keeps the postcards fans write on the Contact page ("Postcards" tab) and shows them there.
    7. Takes fan wall uploads ("Send yours" on the home page): the file
       goes to the "Fan wall uploads" folder in your Drive, a row goes to
       the "Submissions" tab, and you get an email.
@@ -30,7 +31,7 @@
    ============================================================ */
 
 const TZ = "America/New_York";
-const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", INNER = "Inner Circle", SUBMIT = "Submissions", CITIES = "City requests";
+const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", INNER = "Inner Circle", SUBMIT = "Submissions", CITIES = "City requests", CARDS = "Postcards";
 // Fan wall uploads. "Posted" is yours to tick once it's on the wall.
 const SUBMIT_HEAD = ["Time", "Name or @", "What", "Message", "File", "Link", "Page", "Visitor", "Posted"];
 const FOUNDING = 1000; // the first this-many signups are Founding Fans, for life
@@ -43,6 +44,9 @@ const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind", "Counts", "Why not", "Fr
 // Row 2: the demo only the Inner Circle hears. Its title uncovers a bit per friend; the link stays here until a fan has all 5.
 // One row per fan and city: they tapped "Tell me when you come here" on the Tour page.
 const CITY_HEAD = ["Time", "City", "Email", "Visitor"];
+// Postcards fans write on the Contact page. "Show on site" is a checkbox: untick it to take one down.
+// It starts unticked when the words look rude or carry a link, handle or number ("Why not" says why).
+const CARD_HEAD = ["Time", "Name", "Email", "Message", "Show on site", "Why not", "Page", "Visitor"];
 const INNER_HEAD = ["Demo title", "Private link"];
 const CIRCLE = 5; // friends who must join through a fan's links
 // Row 2: the demo fans break open by sharing. Preview plays for everyone; the full link stays secret until the goal.
@@ -88,6 +92,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     if (body.type === "signup") return json(addSubscriber(ss, body));
     if (body.type === "wall") return json(signWall(ss, body));
+    if (body.type === "postcard") return json(addPostcard(ss, body));
     if (body.type === "inquiry") return json(addInquiry(ss, body));
     if (body.type === "fanwall") return json(addSubmission(ss, body));
     if (body.type === "ref") return json(addRef(ss, body));
@@ -246,6 +251,7 @@ const shown = (v) => v === true || String(v).toLowerCase() === "yes";
 
 /* Ticking or unticking "Show on wall" (or "Counts" on the Shares tab) updates the site right away (no two-minute wait). */
 function onEdit(e) {
+  if (e && e.range.getSheet().getName() === CARDS) CacheService.getScriptCache().remove("cards");
   if (e && e.range.getSheet().getName() === SHARES) CacheService.getScriptCache().remove("wall");
   if (e && e.range.getSheet().getName() === SUBS && e.range.getColumn() <= 10 && e.range.getLastColumn() >= 9) CacheService.getScriptCache().remove("wall");
 }
@@ -290,6 +296,50 @@ function addInquiry(ss, b) {
     });
   } catch (err) { /* it's still in the Inquiries tab */ }
   return { ok: true };
+}
+
+/* ---------- Postcards to Xander (Contact page) ----------
+   Public: first name, words and day. The email never leaves the Sheet. */
+const CARD_MAX = 240;
+const plain = (v) => (/^[=+@-]/.test(v) ? "'" + v : v); // a cell starting like this would run as a formula
+function cardTab(ss) {
+  const sh = ss.getSheetByName(CARDS) || ss.insertSheet(CARDS);
+  if (!sh.getLastRow()) sh.appendRow(CARD_HEAD);
+  return sh;
+}
+function holdCard(name, message) { // why it waits for you, or ""
+  if (rude(name) || rude(message)) return "Might be rude";
+  if (/@|https?:|www\.|\w\.[a-z]{2,}(\/|\b)|\d([\s().-]*\d){6,}/i.test(name + " " + message)) return "Has a link, handle or number";
+  return "";
+}
+function addPostcard(ss, b) {
+  if (b.website) return { ok: true, shown: false }; // the hidden field only bots fill in
+  const name = cleanName(b.name), email = clip(b.email, 120).trim(), visitor = clip(b.visitor, 40);
+  const message = clip(b.message, 2000).replace(/\s*\n\s*/g, "\n").trim();
+  if (!name || message.length < 2 || message.length > CARD_MAX || !visitor || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return { ok: false, error: "fields" };
+  const sh = cardTab(ss);
+  if (rowsOf(sh).filter((r) => String(r[7]) === visitor && Date.now() - new Date(r[0]).getTime() < 864e5).length >= 5) return { ok: false, error: "many" };
+  const why = holdCard(name, message);
+  sh.appendRow([new Date(), plain(name), plain(email), plain(message), "", why, clip(b.page, 80), visitor]);
+  sh.getRange(sh.getLastRow(), 5).insertCheckboxes().setValue(!why);
+  CacheService.getScriptCache().remove("cards");
+  try {
+    const to = PropertiesService.getScriptProperties().getProperty("NOTIFY_EMAIL") || Session.getEffectiveUser().getEmail();
+    const mail = { to, subject: (why ? "Postcard waiting for you: " : "New postcard from ") + name,
+      body: [message, "", name + (email ? " / " + email : ""), "",
+        why ? "It's not on the site yet: " + why.toLowerCase() + ". Tick \"Show on site\" in the Postcards tab to put it up." : "It's on your Contact page now. Untick \"Show on site\" in the Postcards tab to take it down."].join("\n") };
+    if (email) mail.replyTo = email;
+    MailApp.sendEmail(mail);
+  } catch (err) { /* it's still in the Postcards tab */ }
+  return { ok: true, shown: !why };
+}
+function postcards() {
+  const cache = CacheService.getScriptCache(), hit = cache.get("cards");
+  if (hit) return JSON.parse(hit);
+  const rows = rowsOf(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CARDS)).filter((r) => r[4] === true && r[3]);
+  const out = { ok: true, cards: rows.slice(-60).reverse().map((r) => ({ name: String(r[1]).split(" ")[0], text: String(r[3]), date: new Date(r[0]).toISOString() })) };
+  cache.put("cards", JSON.stringify(out), 120);
+  return out;
 }
 
 /* A Drive folder, made the first time and remembered in Script Properties. */
@@ -355,24 +405,6 @@ function wall() {
     shares, unlock
   };
   cache.put("wall", JSON.stringify(out), 120);
-  return out;
-}
-
-/* Where people are listening, for the globe on the Postcards page: different visitors per timezone
-   over the last 90 days. Counts only, nothing about who. Cached for ten minutes. */
-function places() {
-  const cache = CacheService.getScriptCache(), hit = cache.get("places");
-  if (hit) return JSON.parse(hit);
-  const since = new Date(Date.now() - 90 * 864e5), seen = {}, m = {};
-  SpreadsheetApp.getActiveSpreadsheet().getSheetByName(EVENTS).getDataRange().getValues().slice(1).forEach((r) => {
-    if (!(r[0] instanceof Date) || r[0] < since || r[3] !== "visit" || !r[9]) return;
-    const k = r[9] + "|" + r[1];
-    if (seen[k]) return;
-    seen[k] = 1;
-    m[r[9]] = (m[r[9]] || 0) + 1;
-  });
-  const out = { ok: true, places: Object.keys(m).map((tz) => ({ tz, n: m[tz] })).sort((a, b) => b.n - a.n).slice(0, 200) };
-  cache.put("places", JSON.stringify(out), 600);
   return out;
 }
 
@@ -528,7 +560,7 @@ function cityRequests(ss) {
 function doGet(e) {
   const p = e.parameter || {};
   if (p.wall) return json(wall());
-  if (p.places) return json(places());
+  if (p.postcards) return json(postcards());
   if (p.announcements) return json(announcements());
   if (p.socials) return json(socials());
   if (p.epkwords) return json(epkWords());

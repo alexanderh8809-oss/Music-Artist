@@ -1,6 +1,6 @@
 /* ============================================================
    Home: a full-screen photo, then plain labelled sections
-   (Music, Upcoming shows, The first 1,000, Made by you, TikTok).
+   (TikTok, Music, Upcoming shows, The first 1,000, Made by you).
    Modelled on band sites like JYT and Trueblood: real photos,
    tall condensed headings, a rule under each section title.
    ============================================================ */
@@ -41,7 +41,7 @@
 .listen-slot .listen { position: static; width: auto; max-width: 520px; }
 
 /* ---------- Sections ---------- */
-.sec { padding: 88px 0; }
+.sec { padding: 88px 0; scroll-margin-top: 84px; } /* the strip and the menu stay on top */
 .sec + .sec { padding-top: 24px; }
 .sec p { color: var(--bone-dim); max-width: 52ch; }
 
@@ -52,6 +52,12 @@
 .tile__blank { display: grid; place-items: center; font-family: var(--f-head); font-size: clamp(36px, 6vw, 64px); color: rgba(242,236,226,.18); }
 .tile__title { font-family: var(--f-head); text-transform: uppercase; font-size: 20px; letter-spacing: .01em; line-height: 1.1; }
 @media (hover: hover) and (pointer: fine) { .tile:hover .tile__title { color: var(--sunset); } }
+
+/* ...or a track list, until the songs have covers */
+.tracks a { display: grid; grid-template-columns: 48px 1fr auto; align-items: baseline; gap: 12px; padding: 16px 0; border-bottom: 1px solid rgba(242,236,226,.14); text-decoration: none; }
+.tracks span, .tracks i { color: var(--bone-dim); font-style: normal; font-size: 15px; }
+.tracks b { font-family: var(--f-head); font-weight: 400; font-size: clamp(24px, 4vw, 34px); line-height: 1.1; text-transform: uppercase; }
+@media (hover: hover) and (pointer: fine) { .tracks a:hover b { color: var(--sunset); } }
 
 /* Shows: one row per date */
 .gigs { list-style: none; margin: 0; padding: 0; }
@@ -127,11 +133,12 @@
 .phone__text strong { font-size: 15px; }
 .phone__text em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-
-/* ---------- Pre-save: countdown + button where the Spotify player goes (content/config.js presave) ---------- */
-.presave { background: rgba(11, 11, 12, .82); padding: 16px 18px 18px; backdrop-filter: blur(6px); }
-.presave p { margin: 0; max-width: none; }
-.presave__kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--bone-dim); }
-.presave__song { font-family: Anton, sans-serif; font-size: 32px; line-height: 1.05; text-transform: uppercase; color: var(--bone, #f2ede4); }
-.presave__count { font-family: Doto, monospace; font-weight: 900; font-size: 22px; color: #ffb43a; text-shadow: 0 0 6px rgba(255, 170, 40, .65); margin: 4px 0 12px !important; font-variant-numeric: tabular-nums; }
-.presave__btn { width: 100%; }
+/* ---------- The arrival board: hangs at the top of the opening, lit like a subway sign (js/home.js) ---------- */
+.board { z-index: 4; top: 120px; right: var(--gutter); width: min(400px, 36vw); padding: 12px 18px 14px; background: #050505; border: 1px solid #2a2a2a; }
+.board p { margin: 0; max-width: none; }
+.board__head { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); }
+.board__row { display: flex; justify-content: space-between; gap: 16px; font-family: Doto, monospace; font-weight: 900; font-size: 32px; line-height: 1.25; text-transform: uppercase;
+  color: #ff9a2e; text-shadow: 0 0 6px rgba(255, 154, 46, .6); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.board__row--sub { font-size: 17px; }
+.board .btn { width: 100%; margin-top: 12px; }
+@media (max-width: 760px) { .board { top: 112px; left: var(--gutter); width: auto; } }

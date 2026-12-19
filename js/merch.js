@@ -149,7 +149,7 @@
           ${videoHTML(m)}
           ${soon ? `<div class="mail__buy if-new">
             <span>Get it the day it drops</span>
-            <a class="btn btn--hit btn--sm" href="#join" data-join>Hear it first</a>
+            <a class="btn btn--hit btn--sm" href="#join" data-join>Get it first</a>
           </div>` : `<div class="mail__buy">
             <span>The postcard, $${Number(m.price).toFixed(0)}</span>
             <a class="btn btn--hit btn--sm" href="${esc(buyHref(m))}" data-track="buy_${esc(m.id)}"${m.buy ? ' target="_blank" rel="noopener"' : ""}>Buy it</a>

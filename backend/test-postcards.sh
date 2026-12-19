@@ -1,0 +1,39 @@
+#!/bin/sh
+# Postcards to Xander (Contact page): clean ones go public at once, anything rude or with contact details waits,
+# and emails never come out. Also the home page rules from 2026-12-19.
+# Run: sh backend/test-postcards.sh   (macOS, no installs needed)
+cd "$(dirname "$0")" || exit 1
+out=$(osascript -l JavaScript -e "$(cat Code.gs fake-sheet.js)"'
+const tabs = { [CARDS]: [CARD_HEAD] }, sent = [];
+fakeGoogle(tabs, { NOTIFY_EMAIL: "x@x.test" });
+this.MailApp = { sendEmail: (m) => sent.push(m) };
+const bad = [], check = (name, ok) => ok || bad.push(name);
+const get = () => JSON.parse(doGet({ parameter: { postcards: "1" } }));
+const post = (b) => JSON.parse(doPost({ postData: { contents: JSON.stringify({ type: "postcard", visitor: "v" + Math.random(), name: "maya lopez", message: "Your songs got me through finals.", ...b }) } }));
+check("empty to start", get().ok && get().cards.length === 0);
+check("a clean one goes up", post({ email: "maya@real.test" }).shown === true && get().cards.length === 1);
+check("first name only, no email", get().cards[0].name === "Maya" && !JSON.stringify(get()).match(/Lopez|@/));
+["call me 917-555-0123", "follow @someone", "go to https://a.test", "see spam.com", "you are shit"].forEach((message) => check("waits: " + message, post({ message }).shown === false));
+check("a rude name waits", post({ name: "ass hat" }).shown === false);
+check("ordinary numbers are fine", post({ message: "Seen you 3 times since 2024!\nCome to Boston." }).shown === true);
+check("only the two clean ones show", get().cards.length === 2 && get().cards[0].text.includes("Boston"));
+check("he is told about every one", sent.length === 8 && sent.filter((m) => /waiting/.test(m.subject)).length === 6);
+check("no email is fine, a broken one is not", post({ email: "" }).ok && post({ email: "nope" }).error === "fields");
+check("too long or empty is refused", post({ message: "x".repeat(241) }).error === "fields" && post({ message: " " }).error === "fields");
+check("no formulas", post({ message: "=IMPORTXML(1)" }).ok && tabs[CARDS].slice(-1)[0][3][0] === "\u0027");
+for (let i = 0; i < 5; i++) post({ visitor: "same" });
+check("five a day each", post({ visitor: "same" }).error === "many");
+const n = tabs[CARDS].length; check("bots are ignored", post({ website: "x" }).ok && tabs[CARDS].length === n);
+tabs[CARDS].slice(1).forEach((r) => { r[4] = false; });
+onEdit({ range: { getSheet: () => ({ getName: () => CARDS }) } });
+check("unticking takes it down at once", get().cards.length === 0);
+bad.length ? "FAIL: " + bad.join(", ") : "PASS"')
+echo "$out"
+cd .. ; fail=0; no() { echo "FAIL: $1"; fail=1; }
+[ "$out" = PASS ] || fail=1
+grep -q 'everyone can read it' message.html || no "the form no longer says postcards are public"
+[ "$(grep -n 'id="most-played"' index.html | cut -d: -f1)" -lt "$(grep -n 'id="songs"' index.html | cut -d: -f1)" ] || no "TikToks are not right under the opening"
+grep -q 'class="board"' index.html || no "the arrival board is gone"
+grep -q 'places=1' js/globe.js && no "the globe counts site visitors again"
+[ $fail = 0 ] && echo "PASS: page rules hold"
+exit $fail

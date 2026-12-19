@@ -7,7 +7,7 @@ A fast, mobile-first artist site. Plain HTML/CSS/JS, no build step.
 - **journey.html**: life in music, stage by stage (locked: set `journeyLocked` to false in `content/config.js` to open it)
 - **merch.html**: postcards and prices
 - **fans.html**: Founding Fans: the first 1,000 on the mailing list, share links, the demo fans break open, and the wall of names
-- **message.html**: Contact: pick Business or Fan inquiry, then name, email and message (same Inquiries tab as the EPK form)
+- **message.html**: Contact: fans write Xander a public postcard (the Sheet's "Postcards" tab; untick "Show on site" to take one down). Business messages are private (same Inquiries tab as the EPK form)
 - **contact.html**: Industry, a contact form for labels, booking, management, publishing, brands and press
 
 ## Editing (no code needed)
@@ -76,7 +76,7 @@ Behind the Founding Fans page, fans' names run in moving lines, and some letters
 
 ## The listener globe
 
-On the Postcards page, the top of a globe sits faintly behind everything, with a light wherever people are listening (brighter = more people). **Where people are listening** opens the whole globe and the top places. It uses each visitor's timezone from the last 90 days, so a light means "around that city", never an exact spot. Nothing to set up beyond keeping `backend/Code.gs` current.
+On the Music page, the top of a globe sits faintly behind everything. Put your real listener numbers (Spotify for Artists, DistroKid) in `listeners` in `content/config.js` and it gets a light wherever people are listening, plus a **Where people are listening** button that opens the whole globe. Site visitors are never counted. While the list is empty there are no lights and no button.
 
 ## Industry contact
 

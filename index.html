@@ -22,7 +22,7 @@
   <link rel="preload" as="image" href="images/journey/Producing.jpg" fetchpriority="high">
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Doto:wght@900&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1219i">
-  <link rel="stylesheet" href="css/home.css?v=1219r">
+  <link rel="stylesheet" href="css/home.css?v=1219w">
   <link rel="stylesheet" href="css/ticker.css?v=1217t">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -53,6 +53,9 @@
 
         <h1 class="stage__name" id="hero-name">Xander Hudson</h1>
 
+        <!-- The arrival board: counts down to the next song, like a subway sign (content/config.js presave, js/home.js) -->
+        <div class="board" hidden></div>
+
         <!-- Listen: Spotify's player. Shown once there's a Spotify link in content/config.js. -->
         <div class="listen" hidden></div>
 
@@ -60,12 +63,20 @@
           <a class="btn btn--hit" href="#join" data-join>Join my mailing list</a>
         </div>
 
-        <a class="stage__cue" href="#songs">Scroll</a>
+        <a class="stage__cue" href="#most-played">Scroll</a>
       </div>
     </section>
 
     <!-- On phones the Spotify player sits here, under the opening -->
     <section class="listen-slot" aria-label="Listen"></section>
+
+    <!-- Top TikToks (from content/config.js). Nothing loads from TikTok until one is tapped. -->
+    <section class="sec played" id="most-played" aria-labelledby="played-head">
+      <div class="wrap">
+        <header class="sec-head"><h2 id="played-head">Latest on TikTok</h2><a class="sec-more" data-link="tiktok" target="_blank" rel="noopener" data-track="tiktok">Follow</a></header>
+        <ul class="tiks"></ul>
+      </div>
+    </section>
 
     <!-- Music: the first songs -->
     <section class="sec songs" id="songs" aria-labelledby="songs-title">
@@ -92,8 +103,8 @@
       </div>
     </section>
 
-    <!-- The fan wall: fan photos, art and comments drifting past (content/fanwall.js) -->
-    <section class="sec fanwall" aria-labelledby="fanwall-title">
+    <!-- The fan wall: fan photos, art and comments drifting past (content/fanwall.js). Hidden until there are three. -->
+    <section class="sec fanwall" aria-labelledby="fanwall-title" hidden>
       <div class="wrap fanwall__head">
         <header class="sec-head"><h2 id="fanwall-title">Made by you</h2><a class="sec-more" data-fan-send href="#">Send yours</a></header>
         <p>Selfies, drawings, videos, covers and famous comments. Tag me or send yours, and it goes up on the wall.</p>
@@ -101,26 +112,18 @@
       <div class="belts"></div>
     </section>
 
-    <!-- Top TikToks (from content/config.js). Nothing loads from TikTok until one is tapped. -->
-    <section class="sec played" id="most-played" aria-labelledby="played-head">
-      <div class="wrap">
-        <header class="sec-head"><h2 id="played-head">Latest on TikTok</h2><a class="sec-more" data-link="tiktok" target="_blank" rel="noopener" data-track="tiktok">Follow</a></header>
-        <ul class="tiks"></ul>
-      </div>
-    </section>
-
   </main>
 
   <footer class="site-footer"></footer>
 
-  <script src="content/config.js?v=1213p"></script>
+  <script src="content/config.js?v=1219w"></script>
   <script src="content/tour.js?v=1218z"></script>
   <script src="content/merch.js?v=1212d"></script>
   <script src="content/fanwall.js?v=1212d"></script>
-  <script src="js/site.js?v=1219k"></script>
+  <script src="js/site.js?v=1219w"></script>
   <script src="js/cards.js?v=1219i"></script>
   <script src="js/grade.js?v=1218f"></script>
-  <script src="js/home.js?v=1219s"></script>
+  <script src="js/home.js?v=1219w"></script>
   <script src="js/ticker.js?v=1213p"></script>
 </body>
 </html>

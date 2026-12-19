@@ -116,25 +116,29 @@
     seat(); narrow.addEventListener("change", seat);
   };
 
-  /* Pre-save (content/config.js presave): until release, a countdown + button takes the player's spot */
-  const ps = S.presave || {}, out = Date.parse(ps.release);
-  if (ps.url && !(out <= Date.now())) {
-    listen.innerHTML = `<div class="presave">
-        <p class="presave__kicker">New song</p>
-        <p class="presave__song">${esc(ps.song || "")}</p>
-        <p class="presave__count" aria-live="off"></p>
-        <a class="btn btn--hit presave__btn" href="${esc(ps.url)}" target="_blank" rel="noopener" data-track="presave">Pre-save on Spotify</a>
-      </div>`;
-    show();
-    const count = $(".presave__count", listen), pad = (n) => String(n).padStart(2, "0");
-    const tick = () => {
-      const s = Math.max(0, Math.floor((out - Date.now()) / 1000));
-      if (isNaN(out)) count.textContent = "Coming soon";
-      else if (!s) { count.textContent = "Out now"; clearInterval(t); }
-      else count.textContent = `${Math.floor(s / 86400)}d ${pad(Math.floor(s / 3600) % 24)}h ${pad(Math.floor(s / 60) % 60)}m ${pad(s % 60)}s`;
-    };
-    const t = setInterval(tick, 1000); tick();
-  } else if (sp) {
+  /* ---------- The arrival board: counts down to the next song (content/config.js presave) ---------- */
+  const ps = S.presave || {}, out = Date.parse(ps.release), board = $(".board");
+  if (ps.song && !(out <= Date.now())) {
+    const when = isNaN(out) ? "Date to be announced" : new Date(out).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" });
+    board.innerHTML = `<p class="board__head">Next arrival</p>
+      <p class="board__row"><span>${esc(ps.song)}</span><span class="board__eta">Soon</span></p>
+      <p class="board__row board__row--sub"><span>${when}</span><span class="board__clock" aria-hidden="true"></span></p>
+      ${ps.url ? `<a class="btn btn--hit" href="${esc(ps.url)}" target="_blank" rel="noopener" data-track="presave">Pre-save</a>` : ""}`;
+    board.hidden = false;
+    if (!isNaN(out)) {
+      const pad = (n) => String(n).padStart(2, "0"), eta = $(".board__eta", board), clock = $(".board__clock", board);
+      const tick = () => {
+        const s = Math.floor((out - Date.now()) / 1000);
+        if (s <= 0) { board.hidden = true; clearInterval(t); return; }
+        const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+        const text = d ? `${d} day${d > 1 ? "s" : ""}` : h ? `${h} hr` : `${m} min`;
+        if (eta.textContent !== text) eta.textContent = text;
+        clock.textContent = `${pad(h)}h ${pad(m)}m ${pad(s % 60)}s`;
+      };
+      const t = setInterval(tick, 1000); tick();
+    }
+  }
+  if (sp) {
     listen.innerHTML = `<div class="listen__player"></div>`;
     show();
 
@@ -255,6 +259,8 @@
     // stop moving while it's off screen
     new IntersectionObserver(([e]) => belts.classList.toggle("is-paused", !e.isIntersecting)).observe(belts);
   }
+  // fewer than three real pieces: no wall yet, rather than a row of empty frames
+  $(".fanwall").hidden = pieces.length < 3;
   // build it as it comes near, so the photos load right then
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries, io) => {
@@ -264,7 +270,12 @@
 
   /* ---------- Song postcards ---------- */
   const songs = (window.MERCH || []).filter((m) => !m.featured);
-  $(".music__grid").innerHTML = songs.map((m) => `
+  const grid = $(".music__grid");
+  // no covers yet: a plain track list instead of blank squares
+  if (!songs.some((m) => m.image)) {
+    grid.className = "tracks";
+    grid.innerHTML = songs.map((m) => `<a href="merch.html"><span>${esc(m.number)}</span><b>${esc(m.title)}</b>${window.MUSIC_SOON ? "<i>Coming soon</i>" : ""}</a>`).join("");
+  } else grid.innerHTML = songs.map((m) => `
     <a class="tile" href="merch.html">
       ${m.image ? `<img src="${esc(m.image)}" alt="" decoding="async">` : `<span class="tile__blank" aria-hidden="true">${esc(m.number)}</span>`}
       <span class="tile__title">${esc(m.title)}</span>

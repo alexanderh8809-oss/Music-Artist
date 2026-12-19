@@ -157,7 +157,8 @@
   const audio = (src, label) => `<audio class="unlock__audio" controls preload="none" src="${esc(src)}" aria-label="${esc(label)}"></audio>`;
   const isAudio = (u) => /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(u);
   function drawUnlock(u) {
-    if (!u) return; // nothing in the Unlock tab: keep the "next demo soon" card
+    if (!u) return; // nothing in the Unlock tab: the section stays hidden
+    box.parentElement.hidden = false;
     const done = !!u.url, total = Math.min(u.total, u.goal), pct = Math.round((total / u.goal) * 100), fan = mine();
     const play = done
       ? (isAudio(u.url) ? audio(u.url, "Full track") : `<a class="btn btn--hit" href="${esc(u.url)}" target="_blank" rel="noopener" data-track="unlock_listen">Hear the full track</a>`)
