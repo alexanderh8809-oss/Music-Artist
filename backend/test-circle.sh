@@ -1,6 +1,6 @@
 #!/bin/sh
 # Checks invite codes and the Inner Circle in Code.gs: codes change every time and can't be edited, fake friends don't count,
-# and the private link only comes out at 5 friends, in the fan's own browser.
+# and the private link only comes out at 3 friends, in the fan's own browser.
 # Run: sh backend/test-circle.sh   (macOS, no installs needed)
 cd "$(dirname "$0")"
 osascript -l JavaScript -e "$(cat Code.gs fake-sheet.js)"'
@@ -30,12 +30,12 @@ check("none of those count", mine().joins === 0 && mine().title === "_____ _____
 
 join("f1@a.com", "Maya", codes[2], "6x6"); check("a real friend counts", why() === "" && mine().joins === 1);
 join("f1b@a.com", "v6", codes[3], "6x6"); check("same device minutes apart", /Same device/.test(why()) && mine().joins === 1);
-["f2", "f3", "f4"].forEach((f, i) => join(f + "@a.com", f, codes[4 + i], "7x" + i));
-check("no link at 4", mine().joins === 4 && mine().url === "" && mine().title.includes("_"));
+join("f2@a.com", "f2", codes[4], "7x0");
+check("no link at 2", mine().goal === 3 && mine().joins === 2 && mine().url === "" && mine().title.includes("_"));
 join("f5@a.com", "f5", codes[9], "8x8");
-check("5 opens it", mine().url === "https://x.test/demo" && mine().title === "Night Train" && mine().friends.includes("Maya"));
+check("3 opens it", mine().url === "https://x.test/demo" && mine().title === "Night Train" && mine().friends.includes("Maya"));
 check("only in their browser", mine("stranger").url === "" && mine("stranger").friends.length === 0 && mine("").url === "");
 tabs[SHARES][tabs[SHARES].length - 1][4] = false;
-check("unticking takes it back", mine().joins === 4 && mine().url === "" && wall().shares[1][1] === 4);
+check("unticking takes it back", mine().joins === 2 && mine().url === "" && wall().shares[1][1] === 2);
 check("not a fan", circle(ss, { fan: 999 }).ok === false);
 bad.length ? "FAIL: " + bad.join(", ") : "PASS"'

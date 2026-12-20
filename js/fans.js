@@ -25,7 +25,7 @@
   }
 
   /* ---------- Inner Circle: links you send light the strings; friends who join through them fill the ring and uncover the demo's title. ---------- */
-  const CIRCLE = 5;
+  const CIRCLE = 3;
   const ring = $(".ring"), shareBtn = $(".sleeve");
   function drawCircle(c, w) {
     if (!mine()) return;
@@ -59,7 +59,7 @@
   shareBtn.addEventListener("click", () => share(shareBtn, "I got you into something early. Listen to Xander Hudson")
     .then((sent) => { if (sent) celebrate(); }));
 
-  /* ---------- The soundhole: five strings to play with the cursor or a finger. Each link sent lights one; a friend who joins turns one orange. ---------- */
+  /* ---------- The soundhole: three strings to play with the cursor or a finger. Each link sent lights one; a friend who joins turns one orange. ---------- */
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const hole = $(".ring__strings"), clock = () => performance.now() / 1000;
   const slack = () => ({ held: false, at: 0.5, pull: 0, let: -9 }); // at: where along it, pull: how far sideways (share of the hole's width), let: when it was let go

@@ -342,9 +342,25 @@
     apply(frameAt(p));
     lightRail(at, p);
   }
-  function goTo(i) {
-    i = Math.max(0, Math.min(els.length - 1, i));
-    if (i === at) return;
+
+  // Rubber band: pulling past the first or last stage gives a little, then springs back
+  let pulled = 0, band = null;
+  function pull(y) {
+    if (reduced) return;
+    if (y && band) band.cancel();
+    pulled = y;
+    world.style.translate = `0 ${y}px`;
+  }
+  function springBack(dir) {
+    if (reduced || (!pulled && band && band.playState === "running")) return;
+    const path = pulled ? [`0 ${pulled}px`, "0 0"] : ["0 0", `0 ${-dir * 50}px`, "0 0"];
+    pull(0);
+    band = world.animate({ translate: path }, { duration: 500, easing: "cubic-bezier(.22,.61,.36,1)" });
+  }
+
+  function goTo(want) {
+    const i = Math.max(0, Math.min(els.length - 1, want));
+    if (i === at) { if (want !== i) springBack(want - i); return; }
     if (lifted) dropLift();
     const from = pos, steps = Math.abs(i - from);
     at = i;
@@ -388,12 +404,21 @@
     // Touch: a swipe up or down moves one stage; taps still reach photos and buttons
     let y0 = null, x0 = 0;
     addEventListener("touchstart", (e) => {
+      if (pulled) springBack();
       if (elsewhere(e.target) || e.touches.length > 1) { y0 = null; return; }
       y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
     }, { passive: true });
-    addEventListener("touchmove", (e) => { if (y0 !== null && e.cancelable) e.preventDefault(); }, { passive: false });
+    addEventListener("touchmove", (e) => {
+      if (y0 === null) return;
+      if (e.cancelable) e.preventDefault();
+      const dy = e.touches[0].clientY - y0;
+      const past = dy > 0 ? at === 0 : at === els.length - 1;
+      pull(past ? Math.sign(dy) * 90 * (1 - Math.exp(-Math.abs(dy) / 200)) : 0); // stiffer the further you pull, 90px at most
+    }, { passive: false });
+    addEventListener("touchcancel", () => { y0 = null; if (pulled) springBack(); });
     addEventListener("touchend", (e) => {
       if (y0 === null) return;
+      if (pulled) { y0 = null; springBack(); return; }
       const t = e.changedTouches[0], dy = y0 - t.clientY, dx = x0 - t.clientX;
       y0 = null;
       if (Math.abs(dy) > 36 && Math.abs(dy) > Math.abs(dx)) goTo(at + Math.sign(dy));

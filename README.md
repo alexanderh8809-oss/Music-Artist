@@ -59,11 +59,11 @@ The first **1,000** people to join the mailing list are Founding Fans, for life.
 
 ## Invite links and the Inner Circle
 
-Every fan on the list gets a **Pull a friend in** button on `fans.html`. Each press makes a **new link** (`yoursite/in/?i=<16-character code>`); it's never shown on the page. The code is signed by the backend, so it can't be guessed, edited or pointed at another fan. When **5 friends join the list** through a fan's links, the ring is full and the private demo opens for them.
+Every fan on the list gets a **Pull a friend in** button on `fans.html`. Each press makes a **new link** (`yoursite/in/?i=<16-character code>`); it's never shown on the page. The code is signed by the backend, so it can't be guessed, edited or pointed at another fan. When **3 friends join the list** through a fan's links, the ring is full and the private demo opens for them.
 
-- **Set the demo:** Google Sheet, **Inner Circle** tab, row 2: *Demo title* and *Private link* (`https://`, e.g. a private SoundCloud). Letters of the title uncover with each friend; the link stays in the Sheet until a fan has all 5, and only opens in the browser they joined with. Empty row = no title shown.
+- **Set the demo:** Google Sheet, **Inner Circle** tab, row 2: *Demo title* and *Private link* (`https://`, e.g. a private SoundCloud). Letters of the title uncover with each friend; the link stays in the Sheet until a fan has all 3, and only opens in the browser they joined with. Empty row = no title shown.
 - **See who really joined:** the **Shares** tab has one row per new person. *listen* = opened a link, *join* = joined the list (with the friend's name). **Counts** unticks itself when a join looks faked (same inbox, same browser, throwaway email, same device minutes apart, an old `?ref=42` link) and **Why not** says why. Tick or untick it to overrule.
-- The 5 is `CIRCLE` in `backend/Code.gs` (and `js/fans.js`, for before the numbers load). Test: `sh backend/test-circle.sh`.
+- The 3 is `CIRCLE` in `backend/Code.gs` (and `js/fans.js`, for before the numbers load). Test: `sh backend/test-circle.sh`.
 - The preview friends see in their messages is in `in/index.html`.
 
 ## Break open the demo

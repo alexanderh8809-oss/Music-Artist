@@ -133,7 +133,7 @@
     if (fan && !$(".share__mine")) {
       const p = document.createElement("p");
       p.className = "welcome__share";
-      p.innerHTML = `Your own link: when 5 friends join through it, you're in the <b>Inner Circle</b>. <button class="btn btn--sig btn--sm" type="button">Share your link</button>`;
+      p.innerHTML = `Your own link: when 3 friends join through it, you're in the <b>Inner Circle</b>. <button class="btn btn--sig btn--sm" type="button">Share your link</button>`;
       msg.after(p);
       window.XH.circle(); // has invite codes ready before they tap
       $("button", p).addEventListener("click", (e) => window.XH.share(e.target, "Listen to Xander Hudson"));

@@ -12,7 +12,7 @@
       Founding Fans register (names only, never emails) is public.
    5. Counts who fans' share links bring in ("Shares" tab), opens the
       demo fans break open together ("Unlock" tab), and gives a fan the
-      secret Inner Circle demo once 5 friends joined ("Inner Circle" tab).
+      secret Inner Circle demo once 3 friends joined ("Inner Circle" tab).
    6. Keeps the lines of the home page's announcement strip, which
       you edit on the dashboard (admin.html).
    8. Keeps the follower numbers shown on the EPK ("socials"): TikTok is sent
@@ -41,14 +41,14 @@ const SUB_HEAD = ["Time", "Email", "Source", "Page", "Visitor", "How", "Fan #", 
 // One row per new person a fan's share link brought: "listen" (opened it) or "join" (joined the list).
 // "Counts" is a checkbox on joins: it unticks itself when a join looks faked ("Why not" says why). Tick or untick it to overrule.
 const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind", "Counts", "Why not", "Friend", "Device"];
-// Row 2: the demo only the Inner Circle hears. Its title uncovers a bit per friend; the link stays here until a fan has all 5.
+// Row 2: the demo only the Inner Circle hears. Its title uncovers a bit per friend; the link stays here until a fan has all 3.
 // One row per fan and city: they tapped "Tell me when you come here" on the Tour page.
 const CITY_HEAD = ["Time", "City", "Email", "Visitor"];
 // Postcards fans write on the Contact page. "Show on site" is a checkbox: untick it to take one down.
 // It starts unticked when the words look rude or carry a link, handle or number ("Why not" says why).
 const CARD_HEAD = ["Time", "Name", "Email", "Message", "Show on site", "Why not", "Page", "Visitor"];
 const INNER_HEAD = ["Demo title", "Private link"];
-const CIRCLE = 5; // friends who must join through a fan's links
+const CIRCLE = 3; // friends who must join through a fan's links
 // Row 2: the demo fans break open by sharing. Preview plays for everyone; the full link stays secret until the goal.
 const UNLOCK_HEAD = ["Song", "Goal", "Full track link", "Preview clip", "Counting from"];
 const INQ_HEAD = ["Time", "Name", "Company", "Role", "Email", "Phone", "About", "Message", "Page", "Source", "Visitor"];
@@ -215,7 +215,7 @@ function circle(ss, b) {
     codes: Array.from({ length: 6 }, () => makeCode(fan))
   };
 }
-/* Letters still hidden come out as "_", a fifth fewer with each friend. */
+/* Letters still hidden come out as "_", a third fewer with each friend. */
 const cover = (title, n) => title.split("").map((c, i) => (c === " " || (i * 2) % CIRCLE < n ? c : "_")).join("");
 
 /* Someone opened a fan's share link. It counts once per browser, and only for a browser

@@ -50,7 +50,7 @@
     conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.2) 12%, transparent 18% 55%, rgba(255,255,255,.14) 60%, transparent 66%),
     repeating-radial-gradient(circle, #0c0c0f 0 2px, #1f1f26 2.5px 4px);
 }
-/* a guitar's soundhole: five strings to play; one lights up per link sent (js/fans.js), and the hole glows warmer as friends join */
+/* a guitar's soundhole: three strings to play; one lights up per link sent (js/fans.js), and the hole glows warmer as friends join */
 .ring { position: relative; width: 128px; }
 .ring svg { display: block; width: 100%; }
 .ring::before { content: ""; position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255,106,61,calc(.5 * (1 - var(--off, 1)))), transparent 62%), #0a0a0c; }
@@ -62,7 +62,7 @@
 .ring p { margin-top: 10px; text-align: center; font-size: 16px; line-height: 1.2; }
 .ring__n { font-weight: 700; margin-right: .3em; }
 
-/* the demo's title: hidden letters are blanked out, one fifth fewer with each friend */
+/* the demo's title: hidden letters are blanked out, one third fewer with each friend */
 .vault { margin-top: 24px; }
 .vault__label { color: var(--bone-dim); font-size: 16px; }
 .vault__title { font-weight: 700; font-size: 28px; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
