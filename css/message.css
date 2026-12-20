@@ -39,8 +39,13 @@ body { overflow-x: clip; } /* the card flies off the side without widening the p
 .pc--photo .pc__to { left: 51%; top: 48%; width: 45%; }
 .pc--photo .pc__stamp { left: 74%; top: 11%; width: 15%; }
 .pc--photo .pc__mark { left: 62%; top: 7%; }
-.card .pc__mark { opacity: 0; }
-.card .pc__mark.is-on { opacity: 1; }
+/* the card waits for its stamp and postmark until it's sent */
+.card .pc__mark, .card .pc__stamp { opacity: 0; }
+.card .is-on { opacity: 1; }
+/* the brass letter box at Grand Central, behind the card while it's being mailed */
+.card__scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s var(--ease); }
+.card__scene.is-open { opacity: 1; }
+.flying { position: fixed; z-index: 60; left: 0; top: 0; height: auto; pointer-events: none; transform-origin: 0 0; will-change: transform; }
 .ink { animation: ink .35s ease-out backwards; }
 @keyframes ink { from { opacity: 0; } }
 
@@ -57,6 +62,16 @@ body { overflow-x: clip; } /* the card flies off the side without widening the p
 .reach__form p:empty { display: none; }
 .reach__form .form-msg { color: var(--bone); }
 .reach__form .form-msg.err { color: #ff9b7c; }
+/* the send button: an orange stamp joined to a Liberty one, with the real stamp's paper and perforations around it */
+.stamps { display: flex; align-items: stretch; width: 100%; height: 76px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .16s cubic-bezier(.23,1,.32,1); }
+.stamps__label { flex: 1; display: grid; place-items: center; border: 9px solid transparent; border-image: url(../images/postcard/stamp.webp) 25 / 9px round; background: var(--sunset) padding-box; font-family: var(--f-head); font-size: 27px; line-height: 1; letter-spacing: .01em; text-transform: uppercase; }
+.stamps__stamp { flex: none; width: auto; height: 76px; margin-left: -2px; transform-origin: 0 100%; transition: transform .3s cubic-bezier(.23,1,.32,1); }
+.stamps:active { transform: scale(.98); }
+.stamps:disabled { cursor: default; transform: none; opacity: 1; }
+.stamps.is-torn .stamps__stamp { visibility: hidden; }
+.is-business .stamps__stamp { display: none; }
+@media (hover: hover) and (pointer: fine) { .stamps:not(:disabled):hover .stamps__stamp { transform: translateX(5px) rotate(5deg); } } /* starts to tear along the perforations */
+.write__credit { color: var(--bone-dim); font-size: 14px; }
 .write__left { color: var(--bone-dim); font-size: 14px; text-align: right; }
 .write__swap, .write__again { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
 .write__swap { color: var(--bone-dim); }
@@ -79,4 +94,4 @@ body { overflow-x: clip; } /* the card flies off the side without widening the p
   .card { order: 2; }
   .is-business .write__side { grid-column: 1 / -1; max-width: 640px; }
 }
-@media (prefers-reduced-motion: reduce) { .card__in { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .card__in, .stamps, .stamps__stamp { transition: none; } }

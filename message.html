@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1220nights">
-  <link rel="stylesheet" href="css/message.css?v=1220b">
+  <link rel="stylesheet" href="css/message.css?v=1220c">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -48,7 +48,9 @@
 
     <div class="write__desk">
       <!-- The postcard: his photo on the front; it turns over and writes itself as the fan types (js/message.js) -->
-      <div class="card" aria-hidden="true"><div class="card__in">
+      <div class="card" aria-hidden="true">
+        <img class="card__scene" src="images/postcard/letterbox.webp" alt="" width="1200" height="762" fetchpriority="low">
+        <div class="card__in">
         <img class="card__face card__front" src="images/fans/keys.jpg" alt="" width="1600" height="1200" fetchpriority="high">
         <div class="card__face card__back pc pc--long">
           <p class="pc__text"></p>
@@ -67,7 +69,8 @@
           <!-- left empty by people; bots fill it in -->
           <label class="visually-hidden" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
           <p class="form-msg" role="status" aria-live="polite"></p>
-          <button class="btn btn--hit" type="submit">Send the postcard</button>
+          <!-- two stamps in a strip: pressing it tears the Liberty one off and sticks it on the card -->
+          <button class="stamps" type="submit"><span class="stamps__label">Send the postcard</span><img class="stamps__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421"></button>
         </form>
         <div class="write__done" tabindex="-1" hidden></div>
         <button class="write__swap" type="button">Business? Send a private message</button>
@@ -85,6 +88,6 @@
 
   <script src="content/config.js?v=1219w"></script>
   <script src="js/site.js?v=1220nights"></script>
-  <script src="js/message.js?v=1220b"></script>
+  <script src="js/message.js?v=1220c"></script>
 </body>
 </html>

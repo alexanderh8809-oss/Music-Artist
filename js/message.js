@@ -6,7 +6,8 @@
   const { $, esc, send, api } = window.XH;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const desk = $(".write__desk"), card = $(".card"), text = $(".pc__text"), from = $(".pc__from"), mark = $(".pc__mark");
-  const form = $(".reach__form"), f = form.elements, msg = $(".form-msg", form), btn = $("[type=submit]", form);
+  const form = $(".reach__form"), f = form.elements, msg = $(".form-msg", form), btn = $("[type=submit]", form), label = $(".stamps__label", btn);
+  const inner = $(".card__in"), back = $(".card__back"), scene = $(".card__scene"), stamp = $(".pc__stamp", card);
   const left = $(".write__left"), done = $(".write__done"), swap = $(".write__swap"), mail = $(".mail"), list = $(".mail__list");
   const MAX = 500;
   let business = false;
@@ -57,7 +58,7 @@
     f.message.maxLength = business ? 4000 : MAX;
     f.message.placeholder = business ? "Your message" : "Dear Xander…";
     f.email.placeholder = business ? "Your email" : "Email for a reply (stays private)";
-    btn.textContent = business ? "Send message" : "Send the postcard";
+    rest();
     swap.textContent = business ? "Write a postcard instead" : "Business? Send a private message";
     msg.textContent = "";
     draw();
@@ -65,13 +66,61 @@
   });
 
   /* ---------- Sending ---------- */
-  async function post() { // the postmark lands, then the card goes off in the mail
-    mark.classList.add("is-on");
+  const rest = () => { label.textContent = business ? "Send message" : "Send the postcard"; };
+  const OUT = "cubic-bezier(.23,1,.32,1)", MOVE = "cubic-bezier(.77,0,.175,1)";
+  const FLAT = "translateY(0%) scale(1) rotateX(0deg) rotateY(180deg)";
+  // the card in the letter box slot, p of the way in (0 to 1); the numbers are measured off the photo
+  const slot = (p) => `translateY(${26.3 - 15.9 * p}%) scale(.3) rotateX(58deg) rotateY(180deg)`;
+  const cut = (p) => `inset(${p * 100}% 0 0 0)`;
+  let feed = null;
+  function into(from, to, opts) { // slides the card into the slot; what has gone in is cut off at the brass
+    back.animate([{ clipPath: cut(from) }, { clipPath: cut(to) }], { fill: "forwards", ...opts });
+    return inner.animate([{ transform: slot(from) }, { transform: slot(to) }], { fill: "forwards", ...opts });
+  }
+  async function mailing() { // runs while the postcard is really being sent
+    stamp.classList.toggle("is-on", reduced); mark.classList.toggle("is-on", reduced);
+    label.textContent = "Sending";
     if (reduced) return;
-    const ease = "cubic-bezier(.22,.61,.36,1)";
-    await mark.animate([{ opacity: 0, transform: "scale(1.7)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: ease }).finished;
-    await card.animate([{ transform: "none" }, { transform: "translateY(10px) scale(.97)", offset: 0.25 }, { transform: "translate(110vw, -30vh)" }],
-      { duration: 950, delay: 350, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" }).finished;
+    if (document.activeElement && document.activeElement !== btn) document.activeElement.blur(); // phones: the keyboard goes away
+    turn(true);
+    const r = card.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ block: "nearest" });
+    // 1. the stamp tears off the button and flies onto the card
+    const a = $(".stamps__stamp", btn).getBoundingClientRect(), fly = stamp.cloneNode();
+    fly.className = "flying"; fly.style.width = `${a.width}px`; document.body.append(fly);
+    const b = stamp.getBoundingClientRect(), k = b.width / a.width;
+    btn.classList.add("is-torn");
+    await fly.animate([
+      { transform: `translate(${a.left}px, ${a.top}px)` },
+      { transform: `translate(${a.left + 14}px, ${a.top - 10}px) rotate(9deg) scale(1.08)`, offset: 0.28, easing: MOVE },
+      { transform: `translate(${b.left}px, ${b.top}px) scale(${k})` }], { duration: 720, easing: OUT, fill: "forwards" }).finished;
+    stamp.classList.add("is-on"); fly.remove();
+    // 2. the postmark thumps down on it
+    mark.classList.add("is-on");
+    await mark.animate([{ opacity: 0, transform: "scale(1.8)" }, { opacity: 1, transform: "none" }], { duration: 200, delay: 90, fill: "backwards", easing: "cubic-bezier(.5,0,.9,.4)" }).finished;
+    card.animate([{ transform: "none" }, { transform: "translateY(7px)", offset: 0.25 }, { transform: "none" }], { duration: 240, easing: OUT });
+    await new Promise((ok) => setTimeout(ok, 330));
+    // 3. off to Grand Central; the card feeds at the slot until the answer comes
+    scene.classList.add("is-open");
+    await inner.animate([{ transform: FLAT }, { transform: slot(0) }], { duration: 650, easing: MOVE, fill: "forwards" }).finished;
+    feed = into(0, 0.3, { duration: 650, iterations: Infinity, direction: "alternate", easing: "cubic-bezier(.45,0,.55,1)" });
+  }
+  const still = () => [inner, back].forEach((el) => el.getAnimations().forEach((x) => { if (!(x instanceof CSSTransition)) x.cancel(); }));
+  async function drop() { // sent: the rest of the card goes in
+    label.textContent = "Sent";
+    if (!feed) return;
+    const p = 0.3 * feed.effect.getComputedTiming().progress;
+    feed = null; still();
+    await into(p, 1, { duration: 380, easing: "cubic-bezier(.5,0,.75,.6)" }).finished;
+    await new Promise((ok) => setTimeout(ok, 350));
+  }
+  function unmail() { // not sent: the card comes back out and the stamp goes back on the button
+    if (feed) { feed = null; still(); inner.animate([{ transform: slot(0) }, { transform: FLAT }], { duration: 450, easing: OUT }); }
+    clear();
+  }
+  function clear() {
+    scene.classList.remove("is-open"); btn.classList.remove("is-torn"); rest();
+    stamp.classList.remove("is-on"); mark.classList.remove("is-on");
   }
   function finish(title, line, again) {
     form.hidden = true; done.hidden = false;
@@ -80,9 +129,8 @@
     if (again) $(".write__again", done).addEventListener("click", () => { done.hidden = true; form.hidden = false; f.message.focus(); });
   }
   function blank() { // a new card, photo side up
-    form.reset(); draw(); turn(false);
-    mark.classList.remove("is-on");
-    card.getAnimations().forEach((a) => a.cancel());
+    form.reset(); draw(); clear();
+    inner.style.transition = "none"; turn(false); still(); inner.offsetWidth; inner.style.transition = "";
     if (!reduced) card.animate([{ opacity: 0 }, { opacity: 1 }], 500);
   }
   function byEmail(d) {
@@ -107,26 +155,32 @@
     }
     if (!business && d.message.length > MAX) return fail(`That's too long for a postcard. Keep it to ${MAX} characters.`);
     if (!api) return byEmail(d);
-    btn.disabled = true; msg.className = "form-msg"; msg.textContent = "Sending…";
+    btn.disabled = true;
+    msg.className = business ? "form-msg" : "form-msg visually-hidden"; msg.textContent = "Sending…";
+    let sent = false;
     try {
-      const res = await send({ type: business ? "inquiry" : "postcard", ...d });
+      const answer = send({ type: business ? "inquiry" : "postcard", ...d });
+      answer.catch(() => {}); // handled below, once the card is at the letter box
+      if (!business) await mailing();
+      const res = await answer;
       if (res.error === "fields") return fail("Check your name, email and message.");
       if (res.error === "many") return fail("That's five postcards today. Send the next one tomorrow.");
       if (!res.ok) return byEmail(d);
-      msg.textContent = "";
+      sent = true; msg.textContent = "";
       const first = esc(d.name.split(" ")[0]);
       if (business) { form.reset(); return finish("Message sent", `Thanks, ${first}. If I write back, it'll be to ${esc(d.email)}.`); }
-      await post();
+      await drop();
       finish("It's in the mail", res.shown ? `Thanks, ${first}. Your postcard is up below.` : `Thanks, ${first}. I'll read it first, then it goes up.`, true);
+      done.insertAdjacentHTML("beforeend", `<p class="write__credit">Letter box at Grand Central, photo by <a href="https://commons.wikimedia.org/wiki/File:Grand_Central_Station_Brass_Mailbox_(4684171159).jpg">Tony Hisgett</a>, cropped, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></p>`);
       blank();
       if (res.shown) {
         list.insertAdjacentHTML("afterbegin", item({ name: d.name.split(" ")[0], text: d.message, date: new Date() }));
         mail.hidden = false;
         fitAll();
         mail.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-        if (!reduced) list.firstElementChild.animate([{ opacity: 0, transform: "translateY(-40px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 400, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
+        if (!reduced) list.firstElementChild.animate([{ opacity: 0, transform: "translateY(-70px) scale(1.06)" }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: "none" }], { duration: 750, delay: 450, easing: "cubic-bezier(.34,1.45,.64,1)", fill: "backwards" });
       }
-    } catch { byEmail(d); } finally { btn.disabled = false; }
+    } catch { if (!sent) byEmail(d); } finally { if (!sent && !business) unmail(); btn.disabled = false; }
   });
 
   /* ---------- Everyone's postcards ---------- */
