@@ -20,9 +20,9 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1220card">
-  <link rel="stylesheet" href="css/message.css?v=1220a">
+  <link rel="stylesheet" href="css/message.css?v=1220b">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -50,13 +50,11 @@
       <!-- The postcard: his photo on the front; it turns over and writes itself as the fan types (js/message.js) -->
       <div class="card" aria-hidden="true"><div class="card__in">
         <img class="card__face card__front" src="images/fans/keys.jpg" alt="" width="1600" height="1200" fetchpriority="high">
-        <div class="card__face card__back">
-          <p class="card__text"></p>
-          <div class="card__side">
-            <span class="card__stamp">New<br>York</span>
-            <p class="card__to"><span>Xander Hudson</span><span>New York, NY</span><span class="card__from"></span></p>
-          </div>
-          <span class="card__mark"></span>
+        <div class="card__face card__back pc pc--long">
+          <p class="pc__text"></p>
+          <p class="pc__to"><span>Xander Hudson</span><span>New York, NY</span><span class="pc__from"></span></p>
+          <img class="pc__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421">
+          <img class="pc__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300">
         </div>
       </div></div>
 
@@ -87,6 +85,6 @@
 
   <script src="content/config.js?v=1219w"></script>
   <script src="js/site.js?v=1220card"></script>
-  <script src="js/message.js?v=1220a"></script>
+  <script src="js/message.js?v=1220b"></script>
 </body>
 </html>

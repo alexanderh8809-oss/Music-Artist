@@ -1,7 +1,7 @@
 /* Contact: a postcard to Xander. The card sits beside the form (above it on phones) and is
    written on as the fan types; everyone's postcards are listed below (Xander, Dec 19 2026). */
 body { overflow-x: clip; } /* the card flies off the side without widening the page */
-.write { --f-scrap: "Patrick Hand", cursive; /* neat and upright: the site's usual handwriting leans every which way */
+.write { --f-scrap: "Nanum Pen Script", cursive; /* a real pen, neat and upright: the site's usual handwriting leans every which way */
   padding: 40px var(--gutter) 88px; max-width: 1280px; margin: 0 auto; }
 .write h1 { font-size: clamp(48px, 9vw, 112px); }
 .write__lead { margin: 16px 0 28px; max-width: 40ch; color: var(--bone-dim); font-size: 19px; line-height: 1.45; }
@@ -9,22 +9,38 @@ body { overflow-x: clip; } /* the card flies off the side without widening the p
 .write__side { position: relative; display: grid; gap: 12px; align-content: start; }
 
 /* ---------- The card ---------- */
-.card { container-type: inline-size; perspective: 1400px; aspect-ratio: 3 / 2; width: 100%; }
+.card { container-type: inline-size; perspective: 1400px; aspect-ratio: 1400 / 895; width: 100%; }
 .card__in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .8s var(--ease); }
 .card.is-over .card__in { transform: rotateY(180deg); }
 .card__face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.card__front { object-fit: cover; border: 2.4cqw solid var(--bone); }
-.card__back { transform: rotateY(180deg); display: grid; grid-template-columns: 58% 1fr; padding: 5cqw; background: var(--bone); color: #1d2c55; }
-.card__text { margin: 0; padding-right: 4cqw; height: 100%; min-height: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere;
-  font-family: var(--f-scrap); font-size: 3.6cqw; line-height: 1.3; }
-.card__side { display: flex; flex-direction: column; justify-content: space-between; padding-left: 4cqw; border-left: 1px solid rgba(40,35,30,.35); min-width: 0; }
-.card__stamp { align-self: flex-end; width: 13cqw; height: 16cqw; display: grid; place-items: center; text-align: center; background: var(--verdigris-deep); color: var(--bone);
-  font-family: var(--f-label); font-stretch: 62%; font-weight: 800; font-size: 3cqw; line-height: 1.1; letter-spacing: .08em; text-transform: uppercase; }
-.card__to { margin: 0; font-family: var(--f-scrap); font-size: 3.9cqw; line-height: 1.3; }
-.card__to span { display: block; min-height: 7.4cqw; padding-top: 1.6cqw; border-bottom: 1px solid rgba(40,35,30,.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card__mark { position: absolute; top: 5cqw; right: 15cqw; width: 18cqw; height: 18cqw; border-radius: 50%; border: .6cqw solid currentColor; display: grid; place-items: center; text-align: center; opacity: 0;
-  color: #1d2c55; font-family: var(--f-label); font-stretch: 62%; font-weight: 800; font-size: 2.7cqw; line-height: 1.25; letter-spacing: .1em; text-transform: uppercase; }
-.card__mark.is-on { opacity: 1; }
+.card__front { object-fit: cover; -webkit-mask: url(../images/postcard/back-long.webp) center / 100% 100%; mask: url(../images/postcard/back-long.webp) center / 100% 100%; } /* cut to the real card's worn edges */
+.card__back { transform: rotateY(180deg); }
+
+/* A real postcard back, scanned: every size and place is measured off the scan (images/postcard/README.txt). */
+.pc { position: relative; aspect-ratio: 1400 / 895; background: center / 100% 100% no-repeat; color: #1f2a55; font-family: var(--f-scrap); }
+.pc > * { position: absolute; margin: 0; }
+.pc__text { overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 4.2cqw; line-height: 1.15; mix-blend-mode: multiply; }
+.pc__to { font-size: 5cqw; line-height: 1.3; mix-blend-mode: multiply; }
+.pc__to span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc__stamp { height: auto; }
+.pc__mark { width: 17%; height: auto; mix-blend-mode: multiply; }
+.pc--long { background-image: url(../images/postcard/back-long.webp); }
+.pc--long .pc__text { left: 6.5%; top: 17%; width: 40%; height: 78%; }
+.pc--long .pc__to { left: 53%; top: 47%; width: 43%; }
+.pc--long .pc__stamp { left: 83.3%; top: 5%; width: 13%; }
+.pc--long .pc__mark { left: 72%; top: 9%; }
+.pc--newyork { background-image: url(../images/postcard/back-newyork.webp); }
+.pc--newyork .pc__text { left: 7.5%; top: 29%; width: 34%; height: 51%; }
+.pc--newyork .pc__to { left: 48%; top: 45%; width: 48%; }
+.pc--newyork .pc__stamp { left: 82.6%; top: 7.5%; width: 12.8%; }
+.pc--newyork .pc__mark { left: 70%; top: 16%; }
+.pc--photo { background-image: url(../images/postcard/back-photo.webp); }
+.pc--photo .pc__text { left: 4%; top: 45%; width: 41%; height: 50%; }
+.pc--photo .pc__to { left: 51%; top: 48%; width: 45%; }
+.pc--photo .pc__stamp { left: 74%; top: 11%; width: 15%; }
+.pc--photo .pc__mark { left: 62%; top: 7%; }
+.card .pc__mark { opacity: 0; }
+.card .pc__mark.is-on { opacity: 1; }
 .ink { animation: ink .35s ease-out backwards; }
 @keyframes ink { from { opacity: 0; } }
 
@@ -52,10 +68,8 @@ body { overflow-x: clip; } /* the card flies off the side without widening the p
 /* ---------- Everyone's postcards ---------- */
 .mail { margin-top: 72px; scroll-margin-top: calc(var(--header-h) + 20px); }
 .mail h2 { font-size: clamp(36px, 6vw, 64px); padding-bottom: 14px; border-bottom: 3px solid var(--bone); }
-.mail__list { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
-.mail__list li { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 200px; padding: 20px; background: var(--bone); color: #1d2c55; }
-.mail__text { margin: 0; font-family: var(--f-scrap); font-size: 17px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
-.mail__by { margin: 0; display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(40,35,30,.35); color: var(--ink); font-size: 15px; }
+.mail__list { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 28px; }
+.mail__list li { container-type: inline-size; }
 
 /* phones: the card stays in sight above the keyboard while the fan types */
 @media (max-width: 799px) { .card { position: sticky; top: calc(var(--header-h) + 8px); z-index: 2; } }

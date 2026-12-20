@@ -5,7 +5,7 @@
   const S = window.SITE || {};
   const { $, esc, send, api } = window.XH;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const desk = $(".write__desk"), card = $(".card"), text = $(".card__text"), from = $(".card__from"), mark = $(".card__mark");
+  const desk = $(".write__desk"), card = $(".card"), text = $(".pc__text"), from = $(".pc__from"), mark = $(".pc__mark");
   const form = $(".reach__form"), f = form.elements, msg = $(".form-msg", form), btn = $("[type=submit]", form);
   const left = $(".write__left"), done = $(".write__done"), swap = $(".write__swap"), mail = $(".mail"), list = $(".mail__list");
   const MAX = 500;
@@ -30,9 +30,11 @@
       text.append(s);
     }
     inked = want;
-    // smaller writing as the card fills up
-    let size = 3.6;
-    do text.style.fontSize = `${size}cqw`; while (text.scrollHeight > text.clientHeight && (size -= 0.1) > 2.4);
+    fit(text);
+  }
+  function fit(el) { // smaller writing as the card fills up
+    let size = 4.2;
+    do el.style.fontSize = `${size}cqw`; while (el.scrollHeight > el.clientHeight && (size -= 0.1) > 2.4);
   }
   const turn = (over) => card.classList.toggle("is-over", over);
   function draw() {
@@ -64,7 +66,6 @@
 
   /* ---------- Sending ---------- */
   async function post() { // the postmark lands, then the card goes off in the mail
-    mark.innerHTML = `New York<br>${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
     mark.classList.add("is-on");
     if (reduced) return;
     const ease = "cubic-bezier(.22,.61,.36,1)";
@@ -121,6 +122,7 @@
       if (res.shown) {
         list.insertAdjacentHTML("afterbegin", item({ name: d.name.split(" ")[0], text: d.message, date: new Date() }));
         mail.hidden = false;
+        fitAll();
         mail.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
         if (!reduced) list.firstElementChild.animate([{ opacity: 0, transform: "translateY(-40px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 400, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
       }
@@ -128,10 +130,17 @@
   });
 
   /* ---------- Everyone's postcards ---------- */
-  const item = (c) => `<li><p class="mail__text">${esc(c.text)}</p><p class="mail__by"><b>${esc(c.name)}</b><time>${new Date(c.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></p></li>`;
+  // three real cards; a long message gets the one with the most room to write
+  const item = (c, i = 0) => `<li><div class="pc pc--${c.text.length > 150 || c.text.split("\n").length > 4 ? "long" : ["newyork", "photo", "long"][i % 3]}">
+    <p class="pc__text">${esc(c.text)}</p>
+    <p class="pc__to"><span>Xander Hudson</span><span>New York, NY</span><span>from ${esc(c.name)}, <time>${new Date(c.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></span></p>
+    <img class="pc__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421"><img class="pc__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300"></div></li>`;
+  const fitAll = () => document.querySelectorAll(".pc__text").forEach(fit);
+  document.fonts.ready.then(fitAll);
   if (api) fetch(`${api}?postcards=1`).then((r) => r.json()).then((r) => {
     if (!r.ok || !r.cards || !r.cards.length) return;
     list.insertAdjacentHTML("beforeend", r.cards.map(item).join(""));
     mail.hidden = false;
+    document.fonts.ready.then(fitAll);
   }).catch(() => {});
 })();
