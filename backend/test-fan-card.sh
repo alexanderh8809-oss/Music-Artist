@@ -9,9 +9,12 @@ need js/site.js 'dock.addEventListener("click", () => showCard());' "the floatin
 need js/site.js 'return joined() && n <= 1000 ? n : 0;' "fans past 1,000 get a Founding Fan card"
 need css/style.css '.dock .fcard__turn { animation: dock-turn 14s linear infinite; }' "the floating card doesn't turn"
 need css/style.css '.dock, .dock * { animation: none !important; }' "the card keeps moving for people who turned motion off"
-# 2026-12-20: the day they joined on the front; his signature and three strings on the back; save or share it as a picture
+# 2026-12-20: the day they joined on the front; his signature on the back; save or share it as a picture
 need js/site.js '<span class="fcard__foot">${since()}</span>' "the front doesn't say when they joined"
-need js/site.js 'i < friendsIn()' "friends who join don't light the card's strings"
+# 2026-12-20 (later): no Inner Circle on the card; shows they were at are engraved on the back; nobody's name in lowercase
+grep -q 'fcard__strings' js/site.js css/style.css && { echo "FAIL: the Inner Circle strings are back on the card"; fail=1; }
+need js/site.js 'class="fcard__nights"' "shows aren't engraved on the back"
+need js/site.js 'name = titleCase(form.elements.fan_name.value);' "names can be saved in lowercase"
 need js/site.js 'data-save>Save or share' "there's no save or share button"
 need js/site.js 'data-flip>Turn it over' "the card can't be turned over"
 need js/site.js 'c.width = 1080; c.height = 1920;' "the saved picture isn't Stories size"

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1220card">
+  <link rel="stylesheet" href="css/style.css?v=1220nights">
   <style>
     /* The back office: the building's ledger. Ink surface, bone text, verdigris data. */
     body::after { display: none; }
@@ -75,7 +75,7 @@
     #tourform li { grid-template-columns: 120px 1fr; gap: 14px; align-items: start; padding-top: 16px; border-top: 1px solid rgba(242,236,226,.1); }
     #tourform .shot { display: grid; gap: 8px; } #tourform .shot > span { display: block; min-height: 90px; background: var(--ink); border: 1px dashed rgba(242,236,226,.25); } #tourform .shot > .aim { position: relative; min-height: 0; border: 0; cursor: crosshair; } .aim img { width: 100%; } .aim i { position: absolute; width: 14px; height: 14px; margin: -7px; border: 2px solid #fff; background: var(--sunset); pointer-events: none; }
     #tourform .words { margin: 0; gap: 8px; } #tourform .shot label { cursor: pointer; } #tourform .shot label:focus-within { outline: 2px solid var(--verdigris); outline-offset: 3px; }
-    #showsform ol { gap: 14px; }
+    #showsform ol { gap: 14px; } .showbtns { display: flex; gap: 8px; }
     #showsform li { grid-template-columns: 160px 1fr 1fr 1.2fr auto; align-items: end; } #showsform label { display: grid; gap: 4px; font-size: 13px; color: var(--bone-dim); } #showsform input { color-scheme: dark; min-width: 0; }
     @media (max-width: 900px) { #showsform li { grid-template-columns: 1fr 1fr; padding-top: 14px; border-top: 1px solid rgba(242,236,226,.1); } }
     @media (max-width: 640px) { .announce li { grid-template-columns: 28px 1fr; } .announce li input + input { grid-column: 2; } }
@@ -96,6 +96,7 @@
   <script src="content/tour.js?v=1218z"></script>
   <script src="content/tourpage.js?v=1218z"></script>
   <script src="js/grade.js?v=1218v"></script>
+  <script src="js/qr.js?v=1220"></script>
   <script>
   (function () {
     const API = ((window.SITE || {}).backend || "").trim();
@@ -216,6 +217,7 @@
         <section class="card announce" id="shows" aria-labelledby="shows-title">
           <h2 id="shows-title">Shows</h2>
           <p>Your tour dates. They go on the home page and the Tour page, soonest first, and under the matching city photo. Each one hides itself the day after. No tickets link yet? Leave it empty and it says "Tickets soon".</p>
+          <p>Each saved show has a QR code to put up at the venue. Fans scan it and that show is engraved on their Founding Fan card. It only works around the show date. Changing the date or city makes a new code, so print it last.</p>
           <form id="showsform" novalidate>
             <ol></ol>
             <datalist id="showcities"></datalist>
@@ -346,7 +348,7 @@
         ol.insertAdjacentHTML("beforeend", `<li>
           <label>Date<input data-k="date" type="date" value="${esc(s.date)}"></label><label>City<input data-k="city" maxlength="40" list="showcities" placeholder="e.g. Paris" value="${esc(s.city)}"></label>
           <label>Venue<input data-k="venue" maxlength="80" value="${esc(s.venue)}"></label><label>Tickets link<input data-k="tickets" type="url" maxlength="300" placeholder="https://" value="${esc(s.tickets)}"></label>
-          <button class="btn btn--sm" type="button" data-remove>Remove</button></li>`);
+          <span class="showbtns">${s.code ? `<button class="btn btn--sm" type="button" data-qr="${esc(s.code)}">QR code</button>` : ""}<button class="btn btn--sm" type="button" data-remove>Remove</button></span></li>`);
         return ol.lastElementChild;
       };
       const fill = (list) => { ol.innerHTML = ""; list.forEach(add); };
@@ -354,12 +356,29 @@
       cities(window.TOUR_PAGE);
       // waits for your saved shows, so saving can't wipe them
       btn.disabled = true; msg.textContent = "Loading your shows…"; fill((window.TOUR || []).flatMap((r) => r.dates));
-      fetch(`${API}?shows=1`).then((r) => r.json()).then((d) => {
+      fetch(`${API}?shows=1&key=${encodeURIComponent(get("xh_admin_key") || "")}`).then((r) => r.json()).then((d) => {
         if (!d.ok) { msg.textContent = "Not switched on yet: the new Code.gs has to be deployed first."; return; }
         if (d.shows) fill(d.shows);
         btn.disabled = false; msg.textContent = "";
       }).catch(() => (msg.textContent = "Couldn't reach the Google Sheet. Reload to try again."));
       document.getElementById("addshow").addEventListener("click", () => add().querySelector("input").focus());
+      // a poster to print or put on a screen at the show
+      const poster = async (code, city) => {
+        const squares = window.XH_QR(`https://xanderhudson.com/fans.html?at=${code}`), c = document.createElement("canvas"), g = c.getContext("2d"), cell = 24, x = (1080 - 29 * cell) / 2, y = 420;
+        await Promise.all([document.fonts.load("50px Anton"), document.fonts.load("50px Archivo")]);
+        c.width = 1080; c.height = 1350;
+        g.fillStyle = "#f2ece2"; g.fillRect(0, 0, 1080, 1350); g.fillStyle = "#131417"; g.textAlign = "center";
+        g.font = "150px Anton"; g.fillText("YOU WERE HERE.", 540, 235, 960);
+        g.font = "42px Archivo"; g.fillText("Scan this and tonight goes on your card.", 540, 325);
+        squares.forEach((row, r) => row.forEach((on, k) => on && g.fillRect(x + k * cell, y + r * cell, cell, cell)));
+        g.font = "64px Anton"; g.fillText("XANDER HUDSON", 540, 1240);
+        const a = document.createElement("a");
+        a.href = c.toDataURL("image/png"); a.download = `check-in ${city}.png`; a.click();
+      };
+      ol.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-qr]");
+        if (b) poster(b.dataset.qr, b.closest("li").querySelector("[data-k=city]").value).then(() => (msg.textContent = "Saved to your downloads."), () => (msg.textContent = "Couldn't make the QR code. Try again."));
+      });
       ol.addEventListener("click", (e) => { if (e.target.closest("[data-remove]")) { e.target.closest("li").remove(); msg.textContent = "Removed. Save to take it off the site."; } });
       form.addEventListener("submit", (e) => {
         e.preventDefault();

@@ -371,11 +371,13 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .fcard__foot { left: 7%; bottom: 6%; font-size: calc(var(--w) * .05); line-height: 1.2; }
 .fcard__back b { left: 7%; top: 5%; font-family: var(--f-head); font-weight: 400; font-size: calc(var(--w) * .3); line-height: 1; text-transform: uppercase; }
 .fcard__sig { left: 20%; top: 43%; width: 60%; height: auto; }
-.fcard__strings { inset: 83% 0 auto; height: 8%; } /* Inner Circle: three strings, one lit per friend who joined */
-.fcard__strings i { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--w) * .009); background: rgba(242,236,226,.4); }
-.fcard__strings i:nth-child(2) { top: 32.5%; height: calc(var(--w) * .007); }
-.fcard__strings i:nth-child(3) { top: 65%; height: calc(var(--w) * .005); }
-.fcard__strings .is-lit { background: #ff7a4a; box-shadow: 0 0 calc(var(--w) * .04) var(--sunset); }
+.has-nights .fcard__sig { left: 25%; width: 50%; }
+.fcard__nights { inset: 74.8% 6% auto 7%; display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--w) * .03); color: var(--peach); font-size: calc(var(--w) * .037); line-height: 1.4; text-shadow: 0 -1px 1px rgba(0,0,0,.85); } /* shows they were at, cut into the metal */
+.fcard__nights > span { display: flex; gap: .5em; min-width: 0; }
+.fcard__nights em { font-style: normal; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fcard__nights .is-new { animation: engrave 1.6s 2s linear both; }
+@keyframes engrave { from { clip-path: inset(-1em 100% -1em 0); color: #fff; text-shadow: 0 0 .6em var(--sunset), 0 0 .2em #fff; } 75% { clip-path: inset(-1em -1em -1em 0); color: #fff; text-shadow: 0 0 .6em var(--sunset), 0 0 .2em #fff; } }
+@media (prefers-reduced-motion: reduce) { .fcard__nights .is-new { animation: none; } }
 
 /* flying in over everything */
 .show { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--bone); place-content: center; justify-items: center; gap: 26px; touch-action: none; }

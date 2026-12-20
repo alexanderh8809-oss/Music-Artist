@@ -4,7 +4,7 @@
 # Run: sh backend/test-shows.sh   (macOS, no installs needed)
 cd "$(dirname "$0")"
 osascript -l JavaScript -e "$(cat Code.gs fake-sheet.js)"'
-const props = { ADMIN_KEY: "k" }, tabs = { [SUBS]: [SUB_HEAD], [EVENTS]: [EV_HEAD], [SHARES]: [SHARE_HEAD], [CITIES]: [CITY_HEAD] };
+const props = { ADMIN_KEY: "k" }, tabs = { [SUBS]: [SUB_HEAD], [EVENTS]: [EV_HEAD], [SHARES]: [SHARE_HEAD], [CITIES]: [CITY_HEAD], [NIGHTS]: [NIGHT_HEAD], [INNER]: [INNER_HEAD] };
 const ss = fakeGoogle(tabs, props);
 Utilities.newBlob = (d) => ({ getBytes: () => unescape(encodeURIComponent(String(d))) });
 const bad = [], check = (name, ok) => ok || bad.push(name), asks = () => tabs[CITIES].length - 1;
@@ -33,4 +33,20 @@ post({ type: "city", city: "PARIS", visitor: "vb" });
 const c = cityRequests(ss);
 check("most wanted first", c[0].name === "Paris" && c[0].emails.join() === "a@a.com,b@b.com");
 check("emails need the key", get({ cities: "1" }).error === "key" && !JSON.stringify(get({ shows: "1" })).includes("@"));
+
+// Concert check-in: only with that show s code, only around the show, once per fan
+const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+post({ type: "shows", key: "k", shows: [{ date: day(0), city: "New York, NY", venue: "A" }, { date: day(9), city: "Paris" }, { date: day(-9), city: "Rome" }] });
+check("codes need the key", !JSON.stringify(get({ shows: "1" })).includes("code") && !JSON.stringify(get({ shows: "1", key: "x" })).includes("code"));
+const [rome, ny, paris] = get({ shows: "1", key: "k" }).shows.map((x) => x.code), rows = () => tabs[NIGHTS].length - 1;
+check("each show has its own code", new Set([rome, ny, paris]).size === 3 && /^[a-z0-9]{5}$/.test(ny));
+check("wrong code", post({ type: "attend", night: "zzzzz", visitor: "va" }).error === "code" && post({ type: "attend", visitor: "va" }).error === "code");
+check("not before or after", post({ type: "attend", night: paris, visitor: "va" }).error === "closed" && post({ type: "attend", night: rome, visitor: "va" }).error === "closed" && rows() === 0);
+check("a known fan is checked in", post({ type: "attend", night: ny, visitor: "va" }).night.city === "New York, NY" && rows() === 1);
+check("once", post({ type: "attend", night: ny, visitor: "va" }).ok && rows() === 1);
+check("strangers sign up first", post({ type: "attend", night: ny, visitor: "vz" }).error === "join" && post({ type: "signup", email: "z@z.com", name: "zoe", visitor: "vz", night: ny }).night.date === day(0) && rows() === 2 && tabs[NIGHTS][2][3] === "Zoe");
+check("a late signup gets nothing", post({ type: "signup", email: "y@y.com", name: "Y", visitor: "vy", night: rome }).night === null && rows() === 2);
+check("only their browser gets the list", circle(ss, { fan: 1, visitor: "va" }).nights.length === 1 && circle(ss, { fan: 1, visitor: "vb" }).nights === undefined);
+tabs[NIGHTS][1][4] = false;
+check("unticking takes it off", circle(ss, { fan: 1, visitor: "va" }).nights.length === 0 && !post({ type: "attend", night: ny, visitor: "va" }).ok);
 bad.length ? "FAIL: " + bad.join(", ") : "PASS"'

@@ -157,7 +157,7 @@
     $(".sign__skip", sign).addEventListener("click", () => done(""));
     sign.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = sign.name.value.trim();
+      const name = titleCase(sign.elements.name.value);
       if (!name) return done("");
       $("button[type=submit]", sign).disabled = true;
       send({ type: "wall", key: res.key, name }).then((r) => {
@@ -177,12 +177,22 @@
     if (navigator.vibrate) navigator.vibrate([40, 660, 40, 660, 40]); // Android phones feel the landing and each beat
   }
 
+  // Names get their capitals as they're typed. Same rule as titleCase in backend/Code.gs.
+  const capital = (w) => (w[0] === "@" ? w : w.replace(/(^|[-'’])(\p{L})/gu, (m, a, c) => a + c.toUpperCase()));
+  const titleCase = (name) => name.trim().split(/\s+/).map((w) => capital(w[0] !== "@" && w === w.toUpperCase() ? w.toLowerCase() : w)).join(" ");
+  document.addEventListener("input", (e) => {
+    const i = e.target;
+    if (e.isComposing || !i.matches("input[name=fan_name], .sign input[name=name]")) return;
+    const v = i.value.split(" ").map(capital).join(" "), at = i.selectionStart;
+    if (v !== i.value) { i.value = v; i.setSelectionRange(at, at); }
+  });
+
   // one form, used by the dialog, the pop-up and the Founding Fans page
-  function wireForm(root, how, onDone, city = "") {
+  function wireForm(root, how, onDone, city = "", night = "") {
     const form = $("form", root), msg = $(".form-msg", root), btn = $("button[type=submit]", root);
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = form.elements.email.value.trim(), name = form.elements.fan_name.value.trim();
+      const email = form.elements.email.value.trim(), name = titleCase(form.elements.fan_name.value);
       msg.className = "form-msg";
       if (!name) { msg.textContent = "Add your name. It goes on the fan wall."; msg.classList.add("err"); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "That email doesn't look right."; msg.classList.add("err"); return; }
@@ -191,12 +201,13 @@
         return;
       }
       btn.disabled = true; msg.textContent = "Adding you…";
-      send({ type: "signup", email, name, how, city, ref: store("xh_ref") || "" }).then((res) => {
+      send({ type: "signup", email, name, how, city, night, ref: store("xh_ref") || "" }).then((res) => {
         if (res.ok === false) throw 0;
-        if (!res.already || String(res.fan) !== store("xh_fan")) { // the card's date and strings; a fan coming back gets theirs from the Sheet
-          store("xh_since", res.already ? "" : String(Date.now())); store("xh_in", "");
+        if (!res.already || String(res.fan) !== store("xh_fan")) { // the card's date and shows; a fan coming back gets theirs from the Sheet
+          store("xh_since", res.already ? "" : String(Date.now())); store("xh_nights", "");
         }
         store("xh_joined", "1"); store("xh_name", name);
+        if (res.night) addNight(res.night);
         form.hidden = true;
         if (!res.already) beat(msg, res);
         welcome(msg, res, onDone);
@@ -286,23 +297,27 @@
   }
   /* ---------- The Founding Fan card: metal that reflects the city lights from the stage photo (css/style.css, .fcard) ----------
      A new Founding Fan sees it fly in and spin, then it goes to the Fans page, where it floats on the right. Tapping it there opens it again.
-     Front: their number, name and the day they joined. Back: Xander's signature and three strings, one lit per friend who joined through them. */
+     Front: their number, name and the day they joined. Back: Xander's signature, and each show they were at, engraved under it. */
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const PICK = '<svg viewBox="0 0 30 34" aria-hidden="true"><path fill="currentColor" d="M15 33C10 33 1 15 1 7.5 1 2 7 1 15 1s14 1 14 6.5C29 15 20 33 15 33Z"/></svg>';
   const cardFan = () => { const n = Number(store("xh_fan")) || 0; return joined() && n <= 1000 ? n : 0; };
-  const friendsIn = () => Math.min(3, Number(store("xh_in")) || 0);
+  // [{ date: "2027-03-14", city }], oldest first. shortcut: the card has room for the latest 8
+  const nights = () => { try { return JSON.parse(store("xh_nights")) || []; } catch { return []; } };
+  const engraved = () => nights().slice(-8).map((n) => { const [y, m, d] = n.date.split("-"); return { ...n, city: n.city.split(",")[0], day: `${+m}.${+d}.${y.slice(2)}` }; });
+  let justNow = null; // checked in on this page: kept even if a slower, older list from the Sheet lands after it
+  const addNight = (n) => { justNow = n; store("xh_nights", JSON.stringify([...nights().filter((o) => o.date !== n.date || o.city !== n.city), n].sort((a, b) => (a.date < b.date ? -1 : 1)))); };
   const since = () => { // "One of the first 1,000" until the Sheet has sent the date
     const t = Number(store("xh_since"));
     return t ? `Here since ${new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : "One of the first 1,000";
   };
   function cardFacts(c) {
-    const was = since() + friendsIn();
+    const was = since() + store("xh_nights");
     if (c.since) store("xh_since", String(c.since));
-    store("xh_in", String(c.joins));
-    if (since() + friendsIn() !== was) drawDock();
+    if (c.nights) { store("xh_nights", JSON.stringify(c.nights)); if (justNow) addNight(justNow); } // only the browser they joined with gets the list
+    if (since() + store("xh_nights") !== was) drawDock();
   }
-  function cardHTML() {
-    const name = store("xh_name") || "", metal = `<span class="fcard__light"></span><span class="fcard__sheen"></span>`;
+  function cardHTML(fresh) { // fresh: the show being engraved right now
+    const name = titleCase(store("xh_name") || ""), list = engraved(), metal = `<span class="fcard__light"></span><span class="fcard__sheen"></span>`;
     return `<span class="fcard" aria-hidden="true"><span class="fcard__turn">
       <i></i><i></i><i></i>
       <span class="fcard__face">${metal}
@@ -311,14 +326,14 @@
         <span class="fcard__name" style="--fit:${Math.min(1, 11 / Math.max(1, name.length))}">${esc(name)}</span>
         <span class="fcard__foot">${since()}</span>
       </span>
-      <span class="fcard__face fcard__back">${metal}<b>Xander<br>Hudson</b><img class="fcard__sig" src="images/fans/signature.png" alt=""><span class="fcard__strings">${[0, 1, 2].map((i) => `<i${i < friendsIn() ? ' class="is-lit"' : ""}></i>`).join("")}</span><span class="fcard__foot">You were here early.</span></span>
+      <span class="fcard__face fcard__back${list.length ? " has-nights" : ""}">${metal}<b>Xander<br>Hudson</b><img class="fcard__sig" src="images/fans/signature.png" alt=""><span class="fcard__nights">${list.map((n) => `<span${fresh && n.date === fresh.date && fresh.city.split(",")[0] === n.city ? ' class="is-new"' : ""}><em>${esc(n.city)}</em> ${n.day}</span>`).join("")}</span><span class="fcard__foot">You were here early.</span></span>
     </span></span>`;
   }
 
   /* The side they're looking at as a 1080x1920 picture, for Stories. Places and sizes match .fcard in css/style.css: change both together. */
   async function cardPicture(back) {
     const load = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
-    const name = (store("xh_name") || "").replace(/(^|\s)\S/g, (l) => l.toUpperCase());
+    const name = titleCase(store("xh_name") || "");
     const [light, sig] = await Promise.all([load("images/fans/reflection.jpg"), load("images/fans/signature.png"),
       document.fonts.load("50px Anton"), document.fonts.load("600 50px Archivo"), document.fonts.load("50px Archivo"), document.fonts.load('50px "XH Hand"', name || "a")]);
     const c = document.createElement("canvas"), g = c.getContext("2d"), w = 760, h = w * 1.56, x = 160, y = 250;
@@ -337,13 +352,16 @@
     g.fillStyle = "#f2ece2";
     if (back) {
       text("XANDER", w * 0.07, h * 0.05 + w * 0.276, w * 0.3, "Anton"); text("HUDSON", w * 0.07, h * 0.05 + w * 0.576, w * 0.3, "Anton");
-      g.drawImage(sig, w * 0.2, h * 0.43, w * 0.6, w * 0.6 * sig.height / sig.width);
-      [0, 1, 2].forEach((i) => {
-        const lit = i < friendsIn();
-        g.save(); g.fillStyle = lit ? "#ff7a4a" : "rgba(242,236,226,.4)";
-        if (lit) { g.shadowColor = "#ff6a3d"; g.shadowBlur = w * 0.04; }
-        g.fillRect(w * 0.0025, h * (0.83 + i * 0.026), w * 0.995, w * (0.009 - i * 0.002)); g.restore();
+      const list = engraved(), sw = w * (list.length ? 0.5 : 0.6);
+      g.drawImage(sig, (w - sw) / 2, h * 0.43, sw, sw * sig.height / sig.width);
+      g.save(); g.fillStyle = "#eac392"; g.shadowColor = "rgba(0,0,0,.85)"; g.shadowOffsetY = -w * 0.004; // a dark top edge, so it looks cut in
+      list.forEach((n, i) => {
+        const nx = w * (i % 2 ? 0.52 : 0.07), ny = h * 0.748 + w * (0.037 + (i >> 1) * 0.052);
+        g.font = `${w * 0.037}px Archivo`; const room = w * 0.40 - g.measureText(n.day).width;
+        g.font = `600 ${w * 0.037}px Archivo`; g.fillText(n.city, nx, ny, room);
+        text(n.day, nx + Math.min(room, g.measureText(n.city).width) + w * 0.02, ny, w * 0.037, "Archivo");
       });
+      g.restore();
       text("You were here early.", w * 0.07, h * 0.94 - w * 0.012, w * 0.05, "Archivo");
     } else {
       g.shadowColor = "#131417"; g.shadowBlur = w * 0.026;
@@ -378,12 +396,13 @@
   }
 
   // auto: just joined, so it leaves by itself. Opened from the Fans page it stays until they close it.
-  function showCard(auto) {
+  // night: they just checked in at a show, so it turns over by itself and the show is engraved.
+  function showCard(auto, night) {
     if (!cardFan() || $(".show")) return;
     const d = document.createElement("dialog");
     d.className = "show";
     d.setAttribute("aria-label", `Your Founding Fan card, number ${cardFan()}`);
-    d.innerHTML = `<span class="show__dim"></span>${cardHTML()}<p aria-live="polite">${auto ? "This is yours. It lives on the Fans page." : ""}</p><div class="show__row"><button class="btn btn--hit btn--sm" type="button" data-save>Save or share</button><button class="btn btn--sm" type="button" data-flip>Turn it over</button></div><button class="show__close" type="button" aria-label="Close">&times;</button>`;
+    d.innerHTML = `<span class="show__dim"></span>${cardHTML(night)}<p aria-live="polite">${auto ? "This is yours. It lives on the Fans page." : ""}</p><div class="show__row"><button class="btn btn--hit btn--sm" type="button" data-save>Save or share</button><button class="btn btn--sm" type="button" data-flip>Turn it over</button></div><button class="show__close" type="button" aria-label="Close">&times;</button>`;
     document.body.append(d);
     d.showModal(); // a dialog, so it can sit over the join window
     const card = $(".fcard", d), turn = $(".fcard__turn", d), small = [$(".show__dim", d), $("p", d), $(".show__row", d), $(".show__close", d)];
@@ -404,13 +423,13 @@
     // drawn ahead of time, because phones only open the share sheet straight after a tap
     const draw = () => { const p = cardPicture(side === 180); p.catch(() => {}); return p; };
     let picture = draw();
-    const flip = () => {
+    const flip = (say) => {
       if (gone) return;
       clearTimeout(timer);
-      const from = side, n = friendsIn();
+      const from = side;
       side = 180 - side; lean(); picture = draw();
       if (!calm.matches) spin(from, from + 180, { duration: 800, easing: "cubic-bezier(.3,.7,.2,1)" });
-      $("p", d).textContent = !side ? "" : n === 3 ? "All three lit. You're in the Inner Circle." : `Each friend who joins lights a string: ${n} of 3.`;
+      $("p", d).textContent = !side ? "" : say || (nights().length ? "" : "Shows you come to get engraved here.");
     };
     const save = async (e) => {
       const b = e.currentTarget, phone = matchMedia("(pointer: coarse)").matches;
@@ -448,6 +467,7 @@
       small.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "backwards" }));
       if (auto) timer = setTimeout(leave, 4600);
     }
+    if (night) timer = setTimeout(() => flip(`${night.city.split(",")[0]} is on your card for good.`), calm.matches ? 0 : 1200); // the engraving starts as it lands (.is-new)
     d.addEventListener("cancel", (e) => { e.preventDefault(); leave(); });
     d.addEventListener("click", (e) => {
       if (e.target.closest("[data-flip], .fcard")) flip();
@@ -473,6 +493,7 @@
   addEventListener("xh:joined", ({ detail: r }) => {
     drawDock();
     setTimeout(wallName, 900); // js/fans.js fetches the wall again at 400
+    if (r.night) return void setTimeout(() => showNight(r.night), 1900);
     if (!r.founding || r.already) return;
     if (dock) dock.classList.add("is-out");
     setTimeout(() => showCard(true), 1900); // after "You're in" has had its two beats
@@ -481,36 +502,65 @@
   const formHTML = (id) => `
     <form class="field" novalidate>
       <label class="visually-hidden" for="${id}-name">Your name</label>
-      <input id="${id}-name" name="fan_name" maxlength="24" autocomplete="given-name" placeholder="Your name (goes on the fan wall)" required>
+      <input id="${id}-name" name="fan_name" maxlength="24" autocapitalize="words" autocomplete="given-name" placeholder="Your name (goes on the fan wall)" required>
       <label class="visually-hidden" for="${id}">Email address</label>
       <input id="${id}" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required>
       <button class="btn btn--hit" type="submit">Join the list</button>
     </form>
     <div class="form-msg" role="status" aria-live="polite"></div>`;
 
-  function buildDialog(city) {
+  /* ---------- At a show: the QR code there opens fans.html?at=<code> ---------- */
+  function note(title, text) {
+    const d = document.createElement("dialog");
+    d.className = "dialog";
+    d.innerHTML = `<div class="dialog__card paper"><button class="dialog__close" type="button" aria-label="Close">&times;</button><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
+    document.body.append(d);
+    d.addEventListener("click", (e) => { if (e.target === d || e.target.closest(".dialog__close")) d.close(); });
+    d.addEventListener("close", () => d.remove());
+    d.showModal();
+  }
+  function showNight(n) {
+    document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+    drawDock();
+    if (cardFan()) showCard(false, n);
+    else note("You're checked in.", `${n.city.split(",")[0]}. Thanks for coming out tonight.`);
+  }
+  const at = /^[a-z0-9]{5}$/.exec(params.get("at") || "");
+  if (at) {
+    params.delete("at"); // off the address bar, so it isn't passed on by accident
+    history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : "") + location.hash);
+    send({ type: "attend", night: at[0] }).then((r) => {
+      if (r.ok) { addNight(r.night); showNight(r.night); }
+      else if (r.error === "join") window.XH.join("", at[0]);
+      else if (r.error === "closed") note("Not right now.", "This code only works on the night of the show.");
+      else note("That code didn't work.", "Scan the one at the show again.");
+    }).catch(() => note("No signal.", "Scan the code again in a moment. It works all night."));
+  }
+
+  function buildDialog(city, night) {
     const d = document.createElement("dialog");
     d.className = "dialog";
     d.setAttribute("aria-labelledby", "join-title");
     d.innerHTML = `
       <div class="dialog__card paper">
                 <button class="dialog__close" type="button" aria-label="Close">&times;</button>
-        <h2 id="join-title">${city ? `Hear first when I play ${esc(city)}.` : "Get the next postcard first."}</h2>
-        <p>${city ? "You'll also get new songs and postcard drops." : "New songs, postcard drops and shows near you."} The first 1,000 on the list are <a href="fans.html">Founding Fans</a>, with early access for life.</p>
+        <h2 id="join-title">${night ? "You made it tonight." : city ? `Hear first when I play ${esc(city)}.` : "Get the next postcard first."}</h2>
+        <p>${night ? "Add your name and tonight goes on your card. Already on the list? Use the same email." : city ? "You'll also get new songs and postcard drops." : "New songs, postcard drops and shows near you."} The first 1,000 on the list are <a href="fans.html">Founding Fans</a>, with early access for life.</p>
         ${formHTML("join-email")}
       </div>`;
     document.body.appendChild(d);
     $(".dialog__close", d).addEventListener("click", () => d.close());
     d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-    wireForm(d, city ? "city" : "button", () => hidePop(), city);
+    wireForm(d, night ? "show" : city ? "city" : "button", () => hidePop(), city, night);
     return d;
   }
   let dialog, dialogFor = "";
   // city: they asked to hear when Xander plays there (Tour page), so the sign-up carries it
-  window.XH.join = (city = "") => {
-    if (dialog && (city || dialogFor)) { dialog.remove(); dialog = null; }
-    dialogFor = city;
-    dialog = dialog || buildDialog(city);
+  // night: the code they scanned at a show
+  window.XH.join = (city = "", night = "") => {
+    if (dialog && (city || night || dialogFor)) { dialog.remove(); dialog = null; }
+    dialogFor = city || night;
+    dialog = dialog || buildDialog(city, night);
     dialog.showModal();
     window.XH.track("open_join", city);
   };

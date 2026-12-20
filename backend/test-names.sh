@@ -10,6 +10,6 @@ wrong.length ? 'FAIL: ' + wrong.join(', ') : 'PASS'"
 # Names are capitalized: first and last names, hyphens and apostrophes; McDonald and @handles stay as typed.
 osascript -l JavaScript -e "$(cat Code.gs)
 const cases = { 'xander hudson': 'Xander Hudson', 'XANDER HUDSON': 'Xander Hudson', \"mary-jane o'brien\": \"Mary-Jane O'Brien\",
-  'ronald McDonald': 'Ronald McDonald', '@xander.music': '@xander.music', 'josé': 'José', '  sam   lee ': 'Sam Lee' };
+  'ronald McDonald': 'Ronald McDonald', 'deShawn mary-Jane': 'DeShawn Mary-Jane', '@xander.music': '@xander.music', 'josé': 'José', '  sam   lee ': 'Sam Lee' };
 const wrong = Object.keys(cases).filter((k) => cleanName(k) !== cases[k]).map((k) => k + ' -> ' + cleanName(k));
 wrong.length ? 'FAIL: ' + wrong.join(', ') : 'PASS'"

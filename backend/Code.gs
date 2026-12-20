@@ -23,6 +23,7 @@
    11. Keeps your tour dates, which you edit on the dashboard, and which fans asked
       to hear when you play their city ("City requests" tab).
    12. Keeps the postcards fans write on the Contact page ("Postcards" tab) and shows them there.
+   13. Checks fans in at your shows with a QR code ("Concerts" tab), for the back of their Founding Fan card.
    7. Takes fan wall uploads ("Send yours" on the home page): the file
       goes to the "Fan wall uploads" folder in your Drive, a row goes to
       the "Submissions" tab, and you get an email.
@@ -31,7 +32,7 @@
    ============================================================ */
 
 const TZ = "America/New_York";
-const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", INNER = "Inner Circle", SUBMIT = "Submissions", CITIES = "City requests", CARDS = "Postcards";
+const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", INNER = "Inner Circle", SUBMIT = "Submissions", CITIES = "City requests", CARDS = "Postcards", NIGHTS = "Concerts";
 // Fan wall uploads. "Posted" is yours to tick once it's on the wall.
 const SUBMIT_HEAD = ["Time", "Name or @", "What", "Message", "File", "Link", "Page", "Visitor", "Posted"];
 const FOUNDING = 1000; // the first this-many signups are Founding Fans, for life
@@ -44,6 +45,8 @@ const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind", "Counts", "Why not", "Fr
 // Row 2: the demo only the Inner Circle hears. Its title uncovers a bit per friend; the link stays here until a fan has all 3.
 // One row per fan and city: they tapped "Tell me when you come here" on the Tour page.
 const CITY_HEAD = ["Time", "City", "Email", "Visitor"];
+// One row per fan and show: they scanned that night's QR code. Untick "Counts" to take it off their Founding Fan card.
+const NIGHT_HEAD = ["Time", "Show", "Fan #", "Name", "Counts"];
 // Postcards fans write on the Contact page. "Show on site" is a checkbox: untick it to take one down.
 // It starts unticked when the words look rude or carry a link, handle or number ("Why not" says why).
 const CARD_HEAD = ["Time", "Name", "Email", "Message", "Show on site", "Why not", "Page", "Visitor"];
@@ -104,6 +107,7 @@ function doPost(e) {
     if (body.type === "tour") return json(saveTour(body));
     if (body.type === "shows") return json(saveShows(body));
     if (body.type === "city") return json(wantCity(ss, body));
+    if (body.type === "attend") return json(attend(ss, body));
     if (body.type === "events" && Array.isArray(body.events)) {
       const rows = body.events.slice(0, 50).map(eventRow);
       if (rows.length) {
@@ -125,7 +129,7 @@ function addSubscriber(ss, b) {
   const dupe = sh.getRange("B:B").createTextFinder(email).matchEntireCell(true).findNext();
   if (dupe) {
     const fan = Number(sh.getRange(dupe.getRow(), 7).getValue()) || dupe.getRow() - 1;
-    return { ok: true, already: true, fan, founding: fan <= FOUNDING, city: addCity(ss, b.city, email, b.visitor) };
+    return { ok: true, already: true, fan, founding: fan <= FOUNDING, city: addCity(ss, b.city, email, b.visitor), night: addNight(ss, b.night, fan) };
   }
   // numbered in the order they joined; under the lock, so no two people get the same number
   const fan = sh.getLastRow(), founding = fan <= FOUNDING;
@@ -147,7 +151,7 @@ function addSubscriber(ss, b) {
   // the signup also counts as an event, so the dashboard can see where it happened
   const ev = ss.getSheetByName(EVENTS);
   ev.appendRow(eventRow({ event: "join_list", visitor: b.visitor, session: b.session, page: b.page, source: b.source, detail: b.how }));
-  return { ok: true, fan, founding, key: founding ? key : "", named: !!name, city: addCity(ss, b.city, email, b.visitor) };
+  return { ok: true, fan, founding, key: founding ? key : "", named: !!name, city: addCity(ss, b.city, email, b.visitor), night: addNight(ss, b.night, fan) };
 }
 
 const rowsOf = (sh) => (sh ? sh.getDataRange().getValues().slice(1) : []);
@@ -209,7 +213,7 @@ function circle(ss, b) {
   const me = clip(b.visitor, 40), mine = !!me && String(subs.getRange(fan + 1, 5).getValue()) === me;
   const demo = rowsOf(ss.getSheetByName(INNER))[0] || [], n = joins.length;
   return {
-    ok: true, goal: CIRCLE, joins: n, since: new Date(subs.getRange(fan + 1, 1).getValue()).getTime() || 0, mine, title: cover(String(demo[0] || ""), n),
+    ok: true, goal: CIRCLE, joins: n, nights: mine ? nightsOf(ss, fan) : undefined, since: new Date(subs.getRange(fan + 1, 1).getValue()).getTime() || 0, mine, title: cover(String(demo[0] || ""), n),
     friends: mine ? joins.map((r) => String(r[6] || "")).filter((f) => f && !rude(f)).slice(0, 20) : [],
     url: mine && n >= CIRCLE && /^https:\/\//.test(demo[1]) ? String(demo[1]) : "",
     codes: Array.from({ length: 6 }, () => makeCode(fan))
@@ -258,10 +262,11 @@ function onEdit(e) {
 
 const cleanName = (v) => titleCase(clip(v, 40).replace(/[^\p{L}\p{N} @._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24));
 /* "xander hudson" / "XANDER HUDSON" -> "Xander Hudson", "mary-jane o'brien" -> "Mary-Jane O'Brien".
-   Mixed case they chose ("McDonald", "DeShawn") and @handles stay as typed. */
+   Mixed case they chose ("McDonald", "DeShawn") keeps its capitals, and every name starts with one. @handles stay as typed.
+   js/site.js has the same rule for the sign-up forms. */
 const titleCase = (name) => String(name).split(" ").map((w) =>
-  w[0] === "@" || (w !== w.toLowerCase() && w !== w.toUpperCase()) ? w
-    : w.toLowerCase().replace(/(^|[-'])(\p{L})/gu, (m, a, c) => a + c.toUpperCase())).join(" ");
+  w[0] === "@" ? w
+    : (w !== w.toLowerCase() && w !== w.toUpperCase() ? w : w.toLowerCase()).replace(/(^|[-'])(\p{L})/gu, (m, a, c) => a + c.toUpperCase())).join(" ");
 
 function signWall(ss, b) {
   const name = cleanName(b.name);
@@ -510,9 +515,9 @@ function saveTourPhoto(b) {
 /* ---------- Tour dates ---------- */
 // [{ date: "2027-03-14", city, venue, tickets }], soonest first. null = never set (the site uses content/tour.js).
 // The site hides a show once its day has passed.
-function shows() {
-  const raw = PropertiesService.getScriptProperties().getProperty("SHOWS");
-  return { ok: true, shows: raw ? JSON.parse(raw) : null };
+function shows(key) { // the check-in codes only come with the admin key
+  const props = PropertiesService.getScriptProperties(), raw = props.getProperty("SHOWS"), admin = props.getProperty("ADMIN_KEY");
+  return { ok: true, shows: raw ? JSON.parse(raw).map((s) => (admin && key === admin ? { ...s, code: nightCode(s) } : s)) : null };
 }
 function saveShows(b) {
   const props = PropertiesService.getScriptProperties();
@@ -524,7 +529,47 @@ function saveShows(b) {
   const raw = JSON.stringify(list);
   if (Utilities.newBlob(raw).getBytes().length > 9000) return { ok: false, error: "long" }; // one Script Property holds 9 KB
   props.setProperty("SHOWS", raw);
-  return { ok: true, shows: list };
+  return shows(b.key);
+}
+
+/* ---------- Concerts: each show has a QR code to put up that night. Scanning it engraves the show on the fan's card. ---------- */
+// The code comes from the date and city, so changing either makes a new one.
+const nightCode = (s) => to36(mac("night" + s.date + s.city.toLowerCase()));
+function nightTab(ss) {
+  const sh = ss.getSheetByName(NIGHTS) || ss.insertSheet(NIGHTS);
+  if (!sh.getLastRow()) sh.appendRow(NIGHT_HEAD);
+  return sh;
+}
+/* The show a code opens, or null. Only around the show: from midnight UTC on its date for 36 hours, which covers
+   an evening anywhere from Tokyo to Los Angeles.
+   shortcut: someone at the show can text the code to a friend that same night; untick them on the Concerts tab. */
+function tonight(code, now) {
+  if (!/^[a-z0-9]{5}$/.test(String(code))) return null;
+  const s = (shows().shows || []).find((x) => nightCode(x) === code);
+  if (!s) return null;
+  const from = Date.parse(s.date + "T00:00:00Z");
+  return { show: s, open: now >= from && now < from + 36 * 36e5 };
+}
+function addNight(ss, code, fan) { // { date, city } once it's saved, else null
+  const t = tonight(code, Date.now());
+  if (!t || !t.open) return null;
+  const sh = nightTab(ss), label = [t.show.date, t.show.city, t.show.venue].join(" · "), old = rowsOf(sh).find((r) => Number(r[2]) === fan && String(r[1]).startsWith(t.show.date + " · " + t.show.city + " · "));
+  if (old) return old[4] === false ? null : { date: t.show.date, city: t.show.city };
+  sh.appendRow([new Date(), label, fan, ss.getSheetByName(SUBS).getRange(fan + 1, 9).getValue(), ""]);
+  sh.getRange(sh.getLastRow(), 5).insertCheckboxes().setValue(true);
+  return { date: t.show.date, city: t.show.city };
+}
+const nightsOf = (ss, fan) => rowsOf(ss.getSheetByName(NIGHTS)).filter((r) => Number(r[2]) === fan && r[4] !== false)
+  .map((r) => { const [date, city] = String(r[1]).split(" · "); return { date, city }; }).sort((a, b) => (a.date < b.date ? -1 : 1));
+/* Fans are known by their browser. Anyone else gets error "join": the site asks for their email and the signup carries the code. */
+function attend(ss, b) {
+  const t = tonight(b.night, Date.now());
+  if (!t) return { ok: false, error: "code" };
+  if (!t.open) return { ok: false, error: "closed" };
+  const me = clip(b.visitor, 40), row = me ? rowsOf(ss.getSheetByName(SUBS)).findIndex((r) => String(r[4]) === me) : -1;
+  if (row < 0) return { ok: false, error: "join" };
+  const night = addNight(ss, b.night, row + 1);
+  return night ? { ok: true, night } : { ok: false, error: "code" };
 }
 
 /* "Tell me when you come here". Fans already on the list are known by their browser, so it's one tap;
@@ -565,7 +610,7 @@ function doGet(e) {
   if (p.socials) return json(socials());
   if (p.epkwords) return json(epkWords());
   if (p.tour) return json(tour());
-  if (p.shows) return json(shows());
+  if (p.shows) return json(shows(p.key));
   if (p.tourphoto) return json(tourPhoto(p.tourphoto));
   const key = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
   if (!key || p.key !== key) return json({ ok: false, error: "key" });
