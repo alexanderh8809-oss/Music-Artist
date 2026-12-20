@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1220nights">
-  <link rel="stylesheet" href="css/message.css?v=1220c">
+  <link rel="stylesheet" href="css/message.css?v=1220d">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -49,7 +49,7 @@
     <div class="write__desk">
       <!-- The postcard: his photo on the front; it turns over and writes itself as the fan types (js/message.js) -->
       <div class="card" aria-hidden="true">
-        <img class="card__scene" src="images/postcard/letterbox.webp" alt="" width="1200" height="762" fetchpriority="low">
+        <div class="card__scene"><div class="card__cam"><img src="images/postcard/letterbox.webp" alt="" width="1480" height="940" fetchpriority="low"><i class="card__light"></i></div></div>
         <div class="card__in">
         <img class="card__face card__front" src="images/fans/keys.jpg" alt="" width="1600" height="1200" fetchpriority="high">
         <div class="card__face card__back pc pc--long">
@@ -58,7 +58,10 @@
           <img class="pc__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421">
           <img class="pc__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300">
         </div>
-      </div></div>
+      </div>
+        <!-- in front of the card: the dark inside of the slot and its LETTERS flap, cut out of the same photo -->
+        <div class="card__scene"><div class="card__cam"><span class="card__slot"><img class="card__flap" src="images/postcard/letterbox-flap.webp" alt="" width="358" height="129" fetchpriority="low"></span></div></div>
+      </div>
 
       <div class="write__side">
         <form class="reach__form" novalidate>
@@ -88,6 +91,6 @@
 
   <script src="content/config.js?v=1219w"></script>
   <script src="js/site.js?v=1220nights"></script>
-  <script src="js/message.js?v=1220c"></script>
+  <script src="js/message.js?v=1220d"></script>
 </body>
 </html>

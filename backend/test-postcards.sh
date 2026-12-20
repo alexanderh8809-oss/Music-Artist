@@ -35,10 +35,11 @@ grep -q 'everyone can read it' message.html || no "the form no longer says postc
 [ "$(grep -n 'id="most-played"' index.html | cut -d: -f1)" -lt "$(grep -n 'id="songs"' index.html | cut -d: -f1)" ] || no "TikToks are not right under the opening"
 grep -q 'f-scrap: "Nanum Pen Script"' css/message.css && grep -q 'let size = 4.2;' js/message.js || no "the postcard writing is big or wobbly again"
 [ "$(grep -o 'MAX = [0-9]*' js/message.js)" = "$(grep -o 'CARD_MAX = [0-9]*' backend/Code.gs | sed 's/CARD_//')" ] && grep -q 'maxlength="500"' message.html || no "the postcard length limits don't match"
-for f in back-long back-newyork back-photo stamp postmark letterbox; do [ -s images/postcard/$f.webp ] && grep -q "$f.webp" css/message.css js/message.js message.html || no "the real scan $f is missing from the postcards"; done
+for f in back-long back-newyork back-photo stamp postmark letterbox letterbox-flap; do [ -s images/postcard/$f.webp ] && grep -q "$f.webp" css/message.css js/message.js message.html || no "the real scan $f is missing from the postcards"; done
 grep -q 'class="stamps"' message.html && ! grep -q 'btn--hit" type="submit"' message.html || no "the send button is a plain square again"
 grep -q 'await mailing()' js/message.js && grep -q 'unmail()' js/message.js || no "sending a postcard no longer plays, or a failed one doesn't come back"
-grep -q 'Tony Hisgett' js/message.js || no "the letter box photo lost its credit (CC BY needs it)"
+grep -q 'DanTD' js/message.js || no "the letter box photo lost its credit (CC BY-SA needs it)"
+grep -q 'swing(' js/message.js && grep -q 'card__light' message.html || no "the letter box is a still picture again"
 grep -q 'class="board"' index.html || no "the arrival board is gone"
 grep -q 'places=1' js/globe.js && no "the globe counts site visitors again"
 grep -q 'class="globe__open"' merch.html && ! grep -q 'openBtn.hidden' js/globe.js || no "the listening button is gone from the Music page"

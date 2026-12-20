@@ -7,7 +7,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const desk = $(".write__desk"), card = $(".card"), text = $(".pc__text"), from = $(".pc__from"), mark = $(".pc__mark");
   const form = $(".reach__form"), f = form.elements, msg = $(".form-msg", form), btn = $("[type=submit]", form), label = $(".stamps__label", btn);
-  const inner = $(".card__in"), back = $(".card__back"), scene = $(".card__scene"), stamp = $(".pc__stamp", card);
+  const inner = $(".card__in"), back = $(".card__back"), scenes = card.querySelectorAll(".card__scene"), cams = card.querySelectorAll(".card__cam"), flap = $(".card__flap"), light = $(".card__light"), stamp = $(".pc__stamp", card);
   const left = $(".write__left"), done = $(".write__done"), swap = $(".write__swap"), mail = $(".mail"), list = $(".mail__list");
   const MAX = 500;
   let business = false;
@@ -68,11 +68,15 @@
   /* ---------- Sending ---------- */
   const rest = () => { label.textContent = business ? "Send message" : "Send the postcard"; };
   const OUT = "cubic-bezier(.23,1,.32,1)", MOVE = "cubic-bezier(.77,0,.175,1)";
-  const FLAT = "translateY(0%) scale(1) rotateX(0deg) rotateY(180deg)";
+  const FLAT = "translate(0%, 0%) scale(1) rotateX(0deg) rotateY(180deg)";
   // the card in the letter box slot, p of the way in (0 to 1); the numbers are measured off the photo
-  const slot = (p) => `translateY(${26.3 - 15.9 * p}%) scale(.3) rotateX(58deg) rotateY(180deg)`;
+  const slot = (p) => `translate(-.3%, ${4.7 - 20 * p}%) scale(.3) rotateX(48deg) rotateY(180deg)`;
   const cut = (p) => `inset(${p * 100}% 0 0 0)`;
-  let feed = null;
+  const zoom = (from, to, opts) => cams.forEach((c) => c.animate([{ transform: `scale(${from})` }, { transform: `scale(${to})` }], { fill: "forwards", ...opts }));
+  const swing = (angles, opts) => flap.animate(angles.map((a) => ({ transform: `rotateX(${-a}deg)` })), { fill: "forwards", ...opts }); // the flap hangs from its top edge
+  const open = (on) => scenes.forEach((x) => x.classList.toggle("is-open", on));
+  let feed = null, closing = 0;
+  const stop = () => { clearTimeout(closing); [...cams, flap, light].forEach((el) => el.getAnimations().forEach((x) => x.cancel())); };
   function into(from, to, opts) { // slides the card into the slot; what has gone in is cut off at the brass
     back.animate([{ clipPath: cut(from) }, { clipPath: cut(to) }], { fill: "forwards", ...opts });
     return inner.animate([{ transform: slot(from) }, { transform: slot(to) }], { fill: "forwards", ...opts });
@@ -101,9 +105,15 @@
     card.animate([{ transform: "none" }, { transform: "translateY(7px)", offset: 0.25 }, { transform: "none" }], { duration: 240, easing: OUT });
     await new Promise((ok) => setTimeout(ok, 330));
     // 3. off to Grand Central; the card feeds at the slot until the answer comes
-    scene.classList.add("is-open");
-    await inner.animate([{ transform: FLAT }, { transform: slot(0) }], { duration: 650, easing: MOVE, fill: "forwards" }).finished;
-    feed = into(0, 0.3, { duration: 650, iterations: Infinity, direction: "alternate", easing: "cubic-bezier(.45,0,.55,1)" });
+    stop(); open(true);
+    zoom(1, 1.4, { duration: 900, easing: MOVE });
+    light.animate([{ transform: "translateX(-110%)" }, { transform: "translateX(240%)" }], { duration: 2400, iterations: Infinity, easing: "cubic-bezier(.45,0,.55,1)" });
+    swing([0, 52], { duration: 320, delay: 580, easing: OUT });
+    await inner.animate([{ transform: FLAT }, { transform: slot(0) }], { duration: 850, easing: MOVE, fill: "forwards" }).finished;
+    const nudge = { duration: 650, iterations: Infinity, direction: "alternate", easing: "cubic-bezier(.45,0,.55,1)" };
+    feed = into(0, 0.3, nudge);
+    swing([52, 60], nudge);
+    zoom(1.4, 1.52, { duration: 9000, easing: OUT }); // keeps creeping in for as long as it takes
   }
   const still = () => [inner, back].forEach((el) => el.getAnimations().forEach((x) => { if (!(x instanceof CSSTransition)) x.cancel(); }));
   async function drop() { // sent: the rest of the card goes in
@@ -112,14 +122,16 @@
     const p = 0.3 * feed.effect.getComputedTiming().progress;
     feed = null; still();
     await into(p, 1, { duration: 380, easing: "cubic-bezier(.5,0,.75,.6)" }).finished;
-    await new Promise((ok) => setTimeout(ok, 350));
+    await swing([60, 0, 20, 0, 7, 0], { duration: 750, easing: "linear" }).finished; // and the flap swings shut behind it
+    await new Promise((ok) => setTimeout(ok, 200));
   }
   function unmail() { // not sent: the card comes back out and the stamp goes back on the button
     if (feed) { feed = null; still(); inner.animate([{ transform: slot(0) }, { transform: FLAT }], { duration: 450, easing: OUT }); }
     clear();
   }
   function clear() {
-    scene.classList.remove("is-open"); btn.classList.remove("is-torn"); rest();
+    open(false); clearTimeout(closing); closing = setTimeout(stop, 450); // once it has faded out
+    btn.classList.remove("is-torn"); rest();
     stamp.classList.remove("is-on"); mark.classList.remove("is-on");
   }
   function finish(title, line, again) {
@@ -171,7 +183,7 @@
       if (business) { form.reset(); return finish("Message sent", `Thanks, ${first}. If I write back, it'll be to ${esc(d.email)}.`); }
       await drop();
       finish("It's in the mail", res.shown ? `Thanks, ${first}. Your postcard is up below.` : `Thanks, ${first}. I'll read it first, then it goes up.`, true);
-      done.insertAdjacentHTML("beforeend", `<p class="write__credit">Letter box at Grand Central, photo by <a href="https://commons.wikimedia.org/wiki/File:Grand_Central_Station_Brass_Mailbox_(4684171159).jpg">Tony Hisgett</a>, cropped, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></p>`);
+      done.insertAdjacentHTML("beforeend", `<p class="write__credit">Letter box at Grand Central, photo by <a href="https://commons.wikimedia.org/wiki/File:Letter_Box_at_Grand_Central_Terminal.jpg">DanTD</a>, retouched, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>`);
       blank();
       if (res.shown) {
         list.insertAdjacentHTML("afterbegin", item({ name: d.name.split(" ")[0], text: d.message, date: new Date() }));
