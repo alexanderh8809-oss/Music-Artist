@@ -19,7 +19,7 @@ check("ordinary numbers are fine", post({ message: "Seen you 3 times since 2024!
 check("only the two clean ones show", get().cards.length === 2 && get().cards[0].text.includes("Boston"));
 check("he is told about every one", sent.length === 8 && sent.filter((m) => /waiting/.test(m.subject)).length === 6);
 check("no email is fine, a broken one is not", post({ email: "" }).ok && post({ email: "nope" }).error === "fields");
-check("too long or empty is refused", post({ message: "x".repeat(241) }).error === "fields" && post({ message: " " }).error === "fields");
+check("too long or empty is refused", post({ message: "x".repeat(501) }).error === "fields" && post({ message: "x".repeat(500) }).ok && post({ message: " " }).error === "fields");
 check("no formulas", post({ message: "=IMPORTXML(1)" }).ok && tabs[CARDS].slice(-1)[0][3][0] === "\u0027");
 for (let i = 0; i < 5; i++) post({ visitor: "same" });
 check("five a day each", post({ visitor: "same" }).error === "many");
@@ -33,6 +33,8 @@ cd .. ; fail=0; no() { echo "FAIL: $1"; fail=1; }
 [ "$out" = PASS ] || fail=1
 grep -q 'everyone can read it' message.html || no "the form no longer says postcards are public"
 [ "$(grep -n 'id="most-played"' index.html | cut -d: -f1)" -lt "$(grep -n 'id="songs"' index.html | cut -d: -f1)" ] || no "TikToks are not right under the opening"
+grep -q 'f-scrap: "Patrick Hand"' css/message.css && grep -q 'let size = 3.6;' js/message.js || no "the postcard writing is big or wobbly again"
+[ "$(grep -o 'MAX = [0-9]*' js/message.js)" = "$(grep -o 'CARD_MAX = [0-9]*' backend/Code.gs | sed 's/CARD_//')" ] && grep -q 'maxlength="500"' message.html || no "the postcard length limits don't match"
 grep -q 'class="board"' index.html || no "the arrival board is gone"
 grep -q 'places=1' js/globe.js && no "the globe counts site visitors again"
 grep -q 'class="globe__open"' merch.html && ! grep -q 'openBtn.hidden' js/globe.js || no "the listening button is gone from the Music page"

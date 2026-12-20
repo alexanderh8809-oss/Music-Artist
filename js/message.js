@@ -8,7 +8,7 @@
   const desk = $(".write__desk"), card = $(".card"), text = $(".card__text"), from = $(".card__from"), mark = $(".card__mark");
   const form = $(".reach__form"), f = form.elements, msg = $(".form-msg", form), btn = $("[type=submit]", form);
   const left = $(".write__left"), done = $(".write__done"), swap = $(".write__swap"), mail = $(".mail"), list = $(".mail__list");
-  const MAX = 240;
+  const MAX = 500;
   let business = false;
 
   /* ---------- The handwriting ---------- */
@@ -31,8 +31,8 @@
     }
     inked = want;
     // smaller writing as the card fills up
-    let size = 5.6;
-    do text.style.fontSize = `${size}cqw`; while (text.scrollHeight > text.clientHeight && (size -= 0.2) > 2.4);
+    let size = 3.6;
+    do text.style.fontSize = `${size}cqw`; while (text.scrollHeight > text.clientHeight && (size -= 0.1) > 2.4);
   }
   const turn = (over) => card.classList.toggle("is-over", over);
   function draw() {

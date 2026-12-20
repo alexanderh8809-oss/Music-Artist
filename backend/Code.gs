@@ -300,7 +300,7 @@ function addInquiry(ss, b) {
 
 /* ---------- Postcards to Xander (Contact page) ----------
    Public: first name, words and day. The email never leaves the Sheet. */
-const CARD_MAX = 240;
+const CARD_MAX = 500;
 const plain = (v) => (/^[=+@-]/.test(v) ? "'" + v : v); // a cell starting like this would run as a formula
 function cardTab(ss) {
   const sh = ss.getSheetByName(CARDS) || ss.insertSheet(CARDS);
