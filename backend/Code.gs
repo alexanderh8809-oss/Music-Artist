@@ -209,7 +209,7 @@ function circle(ss, b) {
   const me = clip(b.visitor, 40), mine = !!me && String(subs.getRange(fan + 1, 5).getValue()) === me;
   const demo = rowsOf(ss.getSheetByName(INNER))[0] || [], n = joins.length;
   return {
-    ok: true, goal: CIRCLE, joins: n, mine, title: cover(String(demo[0] || ""), n),
+    ok: true, goal: CIRCLE, joins: n, since: new Date(subs.getRange(fan + 1, 1).getValue()).getTime() || 0, mine, title: cover(String(demo[0] || ""), n),
     friends: mine ? joins.map((r) => String(r[6] || "")).filter((f) => f && !rude(f)).slice(0, 20) : [],
     url: mine && n >= CIRCLE && /^https:\/\//.test(demo[1]) ? String(demo[1]) : "",
     codes: Array.from({ length: 6 }, () => makeCode(fan))

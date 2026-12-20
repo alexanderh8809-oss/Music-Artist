@@ -37,5 +37,6 @@ check("3 opens it", mine().url === "https://x.test/demo" && mine().title === "Ni
 check("only in their browser", mine("stranger").url === "" && mine("stranger").friends.length === 0 && mine("").url === "");
 tabs[SHARES][tabs[SHARES].length - 1][4] = false;
 check("unticking takes it back", mine().joins === 2 && mine().url === "" && wall().shares[1][1] === 2);
+check("the card gets the day they joined", Math.abs(mine().since - Date.now()) < 60000);
 check("not a fan", circle(ss, { fan: 999 }).ok === false);
 bad.length ? "FAIL: " + bad.join(", ") : "PASS"'

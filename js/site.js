@@ -193,6 +193,9 @@
       btn.disabled = true; msg.textContent = "Adding you…";
       send({ type: "signup", email, name, how, city, ref: store("xh_ref") || "" }).then((res) => {
         if (res.ok === false) throw 0;
+        if (!res.already || String(res.fan) !== store("xh_fan")) { // the card's date and strings; a fan coming back gets theirs from the Sheet
+          store("xh_since", res.already ? "" : String(Date.now())); store("xh_in", "");
+        }
         store("xh_joined", "1"); store("xh_name", name);
         form.hidden = true;
         if (!res.already) beat(msg, res);
@@ -219,7 +222,7 @@
   window.XH.circle = (again) => {
     const fan = Number(store("xh_fan")) || 0;
     if (!API || !fan) return Promise.resolve(null);
-    if (again || !circleP) circleP = send({ type: "circle", fan }).then((c) => { if (c.ok) codes = c.codes; return c; }).catch(() => null);
+    if (again || !circleP) circleP = send({ type: "circle", fan }).then((c) => { if (c.ok) { codes = c.codes; cardFacts(c); } return c; }).catch(() => null);
     return circleP;
   };
   function copy(text) {
@@ -282,10 +285,22 @@
     };
   }
   /* ---------- The Founding Fan card: metal that reflects the city lights from the stage photo (css/style.css, .fcard) ----------
-     A new Founding Fan sees it fly in and spin, then it goes to the Fans page, where it floats on the right. Tapping it there opens it again. */
+     A new Founding Fan sees it fly in and spin, then it goes to the Fans page, where it floats on the right. Tapping it there opens it again.
+     Front: their number, name and the day they joined. Back: Xander's signature and three strings, one lit per friend who joined through them. */
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const PICK = '<svg viewBox="0 0 30 34" aria-hidden="true"><path fill="currentColor" d="M15 33C10 33 1 15 1 7.5 1 2 7 1 15 1s14 1 14 6.5C29 15 20 33 15 33Z"/></svg>';
   const cardFan = () => { const n = Number(store("xh_fan")) || 0; return joined() && n <= 1000 ? n : 0; };
+  const friendsIn = () => Math.min(3, Number(store("xh_in")) || 0);
+  const since = () => { // "One of the first 1,000" until the Sheet has sent the date
+    const t = Number(store("xh_since"));
+    return t ? `Here since ${new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : "One of the first 1,000";
+  };
+  function cardFacts(c) {
+    const was = since() + friendsIn();
+    if (c.since) store("xh_since", String(c.since));
+    store("xh_in", String(c.joins));
+    if (since() + friendsIn() !== was) drawDock();
+  }
   function cardHTML() {
     const name = store("xh_name") || "", metal = `<span class="fcard__light"></span><span class="fcard__sheen"></span>`;
     return `<span class="fcard" aria-hidden="true"><span class="fcard__turn">
@@ -294,10 +309,58 @@
         <span class="fcard__top"><span>${PICK}Founding Fan</span><span>For life</span></span>
         <b class="fcard__n"${cardFan() > 999 ? ' style="font-size:calc(var(--w) * .42)"' : ""}>${pad(cardFan())}</b>
         <span class="fcard__name" style="--fit:${Math.min(1, 11 / Math.max(1, name.length))}">${esc(name)}</span>
-        <span class="fcard__foot">One of the first 1,000</span>
+        <span class="fcard__foot">${since()}</span>
       </span>
-      <span class="fcard__face fcard__back">${metal}<b>Xander<br>Hudson</b><span class="fcard__foot">You were here early.</span></span>
+      <span class="fcard__face fcard__back">${metal}<b>Xander<br>Hudson</b><img class="fcard__sig" src="images/fans/signature.png" alt=""><span class="fcard__strings">${[0, 1, 2].map((i) => `<i${i < friendsIn() ? ' class="is-lit"' : ""}></i>`).join("")}</span><span class="fcard__foot">You were here early.</span></span>
     </span></span>`;
+  }
+
+  /* The side they're looking at as a 1080x1920 picture, for Stories. Places and sizes match .fcard in css/style.css: change both together. */
+  async function cardPicture(back) {
+    const load = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
+    const name = (store("xh_name") || "").replace(/(^|\s)\S/g, (l) => l.toUpperCase());
+    const [light, sig] = await Promise.all([load("images/fans/reflection.jpg"), load("images/fans/signature.png"),
+      document.fonts.load("50px Anton"), document.fonts.load("600 50px Archivo"), document.fonts.load("50px Archivo"), document.fonts.load('50px "XH Hand"', name || "a")]);
+    const c = document.createElement("canvas"), g = c.getContext("2d"), w = 760, h = w * 1.56, x = 160, y = 250;
+    c.width = 1080; c.height = 1920;
+    const text = (t, tx, ty, size, font, weight = 400) => { g.font = `${weight} ${size}px ${font}`; g.fillText(t, tx, ty); };
+    const shade = (x0, y0, x1, y1, stops) => { const s = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([at, color]) => s.addColorStop(at, color)); return s; };
+    g.fillStyle = "#131417"; g.fillRect(0, 0, 1080, 1920);
+    g.save(); g.translate(x, y); g.beginPath(); g.roundRect(0, 0, w, h, w * 0.065);
+    g.shadowColor = "rgba(255,106,61,.45)"; g.shadowBlur = 160; g.fill(); g.shadowBlur = 0;
+    g.save(); g.clip();
+    g.drawImage(light, -0.6 * w, 0, 2.6 * w, h);
+    g.fillStyle = shade(w * 0.1, h * 0.35, w * 0.75, h * 0.52, [[0, "rgba(255,240,222,0)"], [0.5, "rgba(255,240,222,.3)"], [0.62, "rgba(255,240,222,.1)"], [1, "rgba(255,240,222,0)"]]); g.fillRect(0, 0, w, h);
+    g.fillStyle = shade(0, h * 0.45, 0, h, [[0, "rgba(19,20,23,0)"], [1, "rgba(19,20,23,.72)"]]); g.fillRect(0, 0, w, h);
+    g.restore();
+    g.strokeStyle = "rgba(255,226,196,.5)"; g.lineWidth = w * 0.005; g.stroke();
+    g.fillStyle = "#f2ece2";
+    if (back) {
+      text("XANDER", w * 0.07, h * 0.05 + w * 0.276, w * 0.3, "Anton"); text("HUDSON", w * 0.07, h * 0.05 + w * 0.576, w * 0.3, "Anton");
+      g.drawImage(sig, w * 0.2, h * 0.43, w * 0.6, w * 0.6 * sig.height / sig.width);
+      [0, 1, 2].forEach((i) => {
+        const lit = i < friendsIn();
+        g.save(); g.fillStyle = lit ? "#ff7a4a" : "rgba(242,236,226,.4)";
+        if (lit) { g.shadowColor = "#ff6a3d"; g.shadowBlur = w * 0.04; }
+        g.fillRect(w * 0.0025, h * (0.83 + i * 0.026), w * 0.995, w * (0.009 - i * 0.002)); g.restore();
+      });
+      text("You were here early.", w * 0.07, h * 0.94 - w * 0.012, w * 0.05, "Archivo");
+    } else {
+      g.shadowColor = "#131417"; g.shadowBlur = w * 0.026;
+      g.save(); g.translate(w * 0.07, h * 0.06 + w * 0.004); g.scale(w * 0.0494 / 30, w * 0.0494 / 30); g.fill(new Path2D(PICK.match(/ d="([^"]+)/)[1])); g.restore();
+      text("Founding Fan", w * 0.143, h * 0.06 + w * 0.05, w * 0.052, "Archivo", 600);
+      g.textAlign = "right"; text("For life", w * 0.93, h * 0.06 + w * 0.05, w * 0.052, "Archivo", 600); g.textAlign = "left";
+      g.shadowBlur = 0;
+      const n = w * (cardFan() > 999 ? 0.42 : 0.56);
+      text(pad(cardFan()), w * 0.06, h * 0.73 - n * 0.05, n, "Anton");
+      const size = w * 0.115 * Math.min(1, 11 / Math.max(1, name.length));
+      text(name, w * 0.07, h * 0.865 - size * 0.4, size, getComputedStyle(document.documentElement).getPropertyValue("--f-scrap"));
+      text(since(), w * 0.07, h * 0.94 - w * 0.012, w * 0.05, "Archivo");
+    }
+    g.restore();
+    if (!back) { g.fillStyle = "#f2ece2"; g.textAlign = "center"; text("XANDER HUDSON", 540, 1630, 92, "Anton"); } // the back already has it
+    const blob = await new Promise((done) => c.toBlob(done, "image/png"));
+    return new File([blob], "xander-hudson-founding-fan.png", { type: "image/png" });
   }
 
   let dock = null;
@@ -320,10 +383,10 @@
     const d = document.createElement("dialog");
     d.className = "show";
     d.setAttribute("aria-label", `Your Founding Fan card, number ${cardFan()}`);
-    d.innerHTML = `<span class="show__dim"></span>${cardHTML()}<p>${auto ? "This is yours. It lives on the Fans page." : ""}</p><button class="show__close" type="button" aria-label="Close">&times;</button>`;
+    d.innerHTML = `<span class="show__dim"></span>${cardHTML()}<p aria-live="polite">${auto ? "This is yours. It lives on the Fans page." : ""}</p><div class="show__row"><button class="btn btn--hit btn--sm" type="button" data-save>Save or share</button><button class="btn btn--sm" type="button" data-flip>Turn it over</button></div><button class="show__close" type="button" aria-label="Close">&times;</button>`;
     document.body.append(d);
     d.showModal(); // a dialog, so it can sit over the join window
-    const card = $(".fcard", d), turn = $(".fcard__turn", d), small = [$(".show__dim", d), $("p", d), $(".show__close", d)];
+    const card = $(".fcard", d), turn = $(".fcard__turn", d), small = [$(".show__dim", d), $("p", d), $(".show__row", d), $(".show__close", d)];
     const metal = d.querySelectorAll(".fcard__light, .fcard__sheen");
     const spin = (from, to, o) => {
       turn.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], o);
@@ -336,14 +399,42 @@
       return `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${el === dock && dock ? b.width / a.width : 0.06})`;
     };
     const tucked = (on) => { if (dock) dock.classList.toggle("is-out", on); };
-    let gone = false, timer = 0;
+    let gone = false, timer = 0, side = 0, x = 0, y = 0; // side: degrees turned, 180 is the back
+    const lean = () => { turn.style.cssText = `--rx:${-y * 24}deg;--ry:${side + x * 44}deg;--x:${x}`; };
+    // drawn ahead of time, because phones only open the share sheet straight after a tap
+    const draw = () => { const p = cardPicture(side === 180); p.catch(() => {}); return p; };
+    let picture = draw();
+    const flip = () => {
+      if (gone) return;
+      clearTimeout(timer);
+      const from = side, n = friendsIn();
+      side = 180 - side; lean(); picture = draw();
+      if (!calm.matches) spin(from, from + 180, { duration: 800, easing: "cubic-bezier(.3,.7,.2,1)" });
+      $("p", d).textContent = !side ? "" : n === 3 ? "All three lit. You're in the Inner Circle." : `Each friend who joins lights a string: ${n} of 3.`;
+    };
+    const save = async (e) => {
+      const b = e.currentTarget, phone = matchMedia("(pointer: coarse)").matches;
+      clearTimeout(timer);
+      try {
+        const file = await picture;
+        window.XH.track("card_save", side ? "back" : "front");
+        if (phone && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { return await navigator.share({ files: [file] }); } catch (err) { if (err.name === "AbortError") return; } // closed the sheet; anything else downloads it
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        b.textContent = "Saved";
+      } catch { b.textContent = "Try again"; picture = draw(); }
+      setTimeout(() => { b.textContent = "Save or share"; }, 2600);
+    };
     const end = () => { d.close(); d.remove(); drawDock(); tucked(false); if (dock && !auto) dock.focus({ preventScroll: true }); }; // drawn again so its slow spin starts face-on, where this one stopped
     const leave = () => {
       if (gone) return;
       gone = true; clearTimeout(timer);
       if (calm.matches) return end();
       const o = { duration: auto ? 1500 : 900, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" };
-      spin(0, auto ? 1080 : 360, o);
+      spin(side, auto ? 1080 : 360, o);
       small.forEach((el) => el.animate({ opacity: 0 }, { duration: 500, fill: "forwards" }));
       const to = away();
       card.animate([{ transform: "none" }, ...(auto ? [{ transform: "scale(1.06)", offset: 0.3 }] : []), { transform: to }], o).finished.then(end, end);
@@ -358,10 +449,14 @@
       if (auto) timer = setTimeout(leave, 4600);
     }
     d.addEventListener("cancel", (e) => { e.preventDefault(); leave(); });
-    d.addEventListener("click", leave);
+    d.addEventListener("click", (e) => {
+      if (e.target.closest("[data-flip], .fcard")) flip();
+      else if (!e.target.closest(".show__row")) leave();
+    });
+    $("[data-save]", d).addEventListener("click", save);
     d.addEventListener("pointermove", (e) => { // it leans toward the cursor or finger and the light moves across it
-      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-      turn.style.cssText = `--rx:${-y * 24}deg;--ry:${x * 44}deg;--x:${x}`;
+      x = e.clientX / innerWidth - 0.5; y = e.clientY / innerHeight - 0.5;
+      lean();
     });
   }
   drawDock();
