@@ -412,7 +412,7 @@
       metal.forEach((m) => m.animate([{ transform: "translateX(-50%)" }, { transform: "none" }], o)); // the reflection slides as it turns
     };
     // where it lives: the floating card, or the Fans link in the menu on other pages
-    const home = () => [dock, $('.site-nav a[href="fans.html"]'), $(".floors-btn")].find((el) => el && el.offsetWidth);
+    const home = () => [dock, $('.site-nav a[href="fans.html"]')].find((el) => el && el.offsetWidth);
     const away = () => {
       const a = card.getBoundingClientRect(), el = home(), b = el ? el.getBoundingClientRect() : { left: innerWidth, top: 0, width: 0, height: 0 };
       return `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${el === dock && dock ? b.width / a.width : 0.06})`;
@@ -609,7 +609,7 @@
     }, 8000);
   }
 
-  /* ---------- Social icons (header + footer) ---------- */
+  /* ---------- Social icons (footer) ---------- */
   const L = S.links || {};
   const icons = window.XH.icons = {
     spotify: '<path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21Zm4.8 15.1a.65.65 0 0 1-.9.22c-2.46-1.5-5.56-1.84-9.2-1.01a.65.65 0 1 1-.3-1.27c3.99-.91 7.4-.52 10.17 1.17.31.19.4.59.23.89Zm1.28-2.85a.82.82 0 0 1-1.12.27c-2.82-1.73-7.12-2.23-10.45-1.22a.82.82 0 1 1-.47-1.57c3.8-1.15 8.54-.6 11.77 1.39.38.23.5.74.27 1.13Zm.11-2.97C14.8 8.77 9.2 8.58 5.96 9.56a.98.98 0 1 1-.57-1.88c3.72-1.13 9.9-.91 13.81 1.41a.98.98 0 0 1-1 1.69Z"/>',
@@ -621,24 +621,6 @@
   const socials = [["spotify", "Spotify"], ["instagram", "Instagram"], ["tiktok", "TikTok"], ["youtube", "YouTube"]]
     .filter(([k]) => L[k])
     .map(([k, n]) => `<a class="follow__btn" href="${esc(L[k])}" target="_blank" rel="noopener" data-track="${k}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${icons[k]}</svg></a>`).join("");
-
-  /* ---------- Phones: the floors fold into one button ---------- */
-  const header = $(".site-header"), nav = $(".site-nav", header || document);
-  if (nav && socials) nav.insertAdjacentHTML("afterbegin", `<span class="follow follow--head" aria-label="Follow Xander">${socials}</span>`);
-  if (header && nav) {
-    nav.id = nav.id || "floors";
-    const btn = document.createElement("button");
-    btn.className = "floors-btn";
-    btn.type = "button";
-    btn.setAttribute("aria-controls", nav.id);
-    btn.setAttribute("aria-expanded", "false");
-    btn.textContent = "Menu";
-    header.insertBefore(btn, nav);
-    const open = (on) => { header.classList.toggle("is-open", on); btn.setAttribute("aria-expanded", on); };
-    btn.addEventListener("click", () => open(!header.classList.contains("is-open")));
-    document.addEventListener("click", (e) => { if (!header.contains(e.target) || e.target.closest(".floor")) open(false); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
-  }
 
   /* ---------- Footer ---------- */
   const footer = $(".site-footer");
