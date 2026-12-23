@@ -1,16 +1,15 @@
-/* Contact: a postcard to Xander. What you type is written onto the card as you go; sending it
+/* Top of the Fans page: a postcard to Xander. What you type is written onto the card as you go; sending it
    postmarks the card, mails it off, and it lands in the public list below (backend/Code.gs, "Postcards" tab).
-   Business messages stay private: they go to the "Inquiries" tab, like the EPK form. */
+   Business messages go through the EPK's form instead. */
 (function () {
   const S = window.SITE || {};
   const { $, esc, send, api } = window.XH;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const desk = $(".write__desk"), card = $(".card"), text = $(".pc__text"), from = $(".pc__from"), mark = $(".pc__mark");
+  const card = $(".card"), text = $(".pc__text"), from = $(".pc__from"), mark = $(".pc__mark");
   const form = $(".reach__form"), f = form.elements, msg = $(".form-msg", form), btn = $("[type=submit]", form), label = $(".stamps__label", btn);
   const inner = $(".card__in"), back = $(".card__back"), scenes = card.querySelectorAll(".card__scene"), cams = card.querySelectorAll(".card__cam"), flap = $(".card__flap"), light = $(".card__light"), stamp = $(".pc__stamp", card);
-  const left = $(".write__left"), done = $(".write__done"), swap = $(".write__swap"), mail = $(".mail"), list = $(".mail__list");
+  const left = $(".write__left"), done = $(".write__done"), mail = $(".mail"), list = $(".mail__list"), all = $(".mail__all");
   const MAX = 500;
-  let business = false;
 
   /* ---------- The handwriting ---------- */
   // whole characters, so an emoji isn't cut in half
@@ -41,32 +40,16 @@
   function draw() {
     const n = MAX - f.message.value.length;
     left.textContent = n <= 60 ? `${n} left` : "";
-    if (business) return;
     write(f.message.value);
     from.textContent = f.name.value.trim() ? `from ${f.name.value.trim()}` : "";
     if (f.message.value || f.name.value) turn(true);
   }
-  form.addEventListener("focusin", () => { if (!business) turn(true); });
+  form.addEventListener("focusin", () => turn(true));
   form.addEventListener("input", (e) => { e.target.classList.remove("is-bad"); draw(); });
   addEventListener("resize", draw);
 
-  /* ---------- Business: the same form, private, no card ---------- */
-  swap.addEventListener("click", () => {
-    business = !business;
-    desk.classList.toggle("is-business", business);
-    done.hidden = true; form.hidden = false;
-    f.message.maxLength = business ? 4000 : MAX;
-    f.message.placeholder = business ? "Your message" : "Dear Xander…";
-    f.email.placeholder = business ? "Your email" : "Email for a reply (stays private)";
-    rest();
-    swap.textContent = business ? "Write a postcard instead" : "Business? Send a private message";
-    msg.textContent = "";
-    draw();
-    f.message.focus();
-  });
-
   /* ---------- Sending ---------- */
-  const rest = () => { label.textContent = business ? "Send message" : "Send the postcard"; };
+  const rest = () => { label.textContent = "Send the postcard"; };
   const OUT = "cubic-bezier(.23,1,.32,1)", MOVE = "cubic-bezier(.77,0,.175,1)";
   const FLAT = "translate(0%, 0%) scale(1) rotateX(0deg) rotateY(180deg)";
   // the card in the letter box slot, p of the way in (0 to 1); the numbers are measured off the photo
@@ -134,11 +117,11 @@
     btn.classList.remove("is-torn"); rest();
     stamp.classList.remove("is-on"); mark.classList.remove("is-on");
   }
-  function finish(title, line, again) {
+  function finish(title, line) {
     form.hidden = true; done.hidden = false;
-    done.innerHTML = `<h2>${title}</h2><p>${line}</p>${again ? `<button class="write__again" type="button">Write another</button>` : ""}`;
+    done.innerHTML = `<h2>${title}</h2><p>${line}</p><button class="write__again" type="button">Write another</button>`;
     done.focus({ preventScroll: true });
-    if (again) $(".write__again", done).addEventListener("click", () => { done.hidden = true; form.hidden = false; f.message.focus(); });
+    $(".write__again", done).addEventListener("click", () => { done.hidden = true; form.hidden = false; f.message.focus(); });
   }
   function blank() { // a new card, photo side up
     form.reset(); draw(); clear();
@@ -146,7 +129,7 @@
     if (!reduced) card.animate([{ opacity: 0 }, { opacity: 1 }], 500);
   }
   function byEmail(d) {
-    location.href = `mailto:${S.contactEmail}?subject=${encodeURIComponent(`${d.about} from ${d.name}`)}&body=${encodeURIComponent(`${d.message}\n\n${d.name}\n${d.email}`)}`;
+    location.href = `mailto:${S.contactEmail}?subject=${encodeURIComponent(`Postcard from ${d.name}`)}&body=${encodeURIComponent(`${d.message}\n\n${d.name}\n${d.email}`)}`;
     msg.textContent = `Your email app should open with the message ready to send. If it doesn't, write to ${S.contactEmail}.`;
   }
   const fail = (t) => { msg.className = "form-msg err"; msg.textContent = t; };
@@ -154,45 +137,43 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const val = (n) => f[n].value.trim();
-    const d = { about: business ? "Business" : "Postcard", name: val("name"), email: val("email"), message: val("message"), website: val("website") };
+    const d = { name: val("name"), email: val("email"), message: val("message"), website: val("website") };
     const bad = [];
     if (d.message.length < 2) bad.push("message");
     if (!d.name) bad.push("name");
-    if ((business || d.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) bad.push("email");
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) bad.push("email");
     bad.forEach((n) => f[n].classList.add("is-bad"));
     if (bad.length) {
       fail(`Check your ${bad.join(", ").replace(/, ([^,]*)$/, " and $1")}.`);
       f[bad[0]].focus();
       return;
     }
-    if (!business && d.message.length > MAX) return fail(`That's too long for a postcard. Keep it to ${MAX} characters.`);
+    if (d.message.length > MAX) return fail(`That's too long for a postcard. Keep it to ${MAX} characters.`);
     if (!api) return byEmail(d);
     btn.disabled = true;
-    msg.className = business ? "form-msg" : "form-msg visually-hidden"; msg.textContent = "Sending…";
+    msg.className = "form-msg visually-hidden"; msg.textContent = "Sending…";
     let sent = false;
     try {
-      const answer = send({ type: business ? "inquiry" : "postcard", ...d });
+      const answer = send({ type: "postcard", ...d });
       answer.catch(() => {}); // handled below, once the card is at the letter box
-      if (!business) await mailing();
+      await mailing();
       const res = await answer;
       if (res.error === "fields") return fail("Check your name, email and message.");
       if (res.error === "many") return fail("That's five postcards today. Send the next one tomorrow.");
       if (!res.ok) return byEmail(d);
       sent = true; msg.textContent = "";
       const first = esc(d.name.split(" ")[0]);
-      if (business) { form.reset(); return finish("Message sent", `Thanks, ${first}. If I write back, it'll be to ${esc(d.email)}.`); }
       await drop();
-      finish("It's in the mail", res.shown ? `Thanks, ${first}. Your postcard is up below.` : `Thanks, ${first}. I'll read it first, then it goes up.`, true);
+      finish("It's in the mail", res.shown ? `Thanks, ${first}. Your postcard is up below.` : `Thanks, ${first}. I'll read it first, then it goes up.`);
       done.insertAdjacentHTML("beforeend", `<p class="write__credit">Letter box at Grand Central, photo by <a href="https://commons.wikimedia.org/wiki/File:Letter_Box_at_Grand_Central_Terminal.jpg">DanTD</a>, retouched, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>`);
       blank();
       if (res.shown) {
         list.insertAdjacentHTML("afterbegin", item({ name: d.name.split(" ")[0], text: d.message, date: new Date() }));
-        mail.hidden = false;
-        fitAll();
+        show();
         mail.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
         if (!reduced) list.firstElementChild.animate([{ opacity: 0, transform: "translateY(-70px) scale(1.06)" }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: "none" }], { duration: 750, delay: 450, easing: "cubic-bezier(.34,1.45,.64,1)", fill: "backwards" });
       }
-    } catch { if (!sent) byEmail(d); } finally { if (!sent && !business) unmail(); btn.disabled = false; }
+    } catch { if (!sent) byEmail(d); } finally { if (!sent) unmail(); btn.disabled = false; }
   });
 
   /* ---------- Everyone's postcards ---------- */
@@ -203,10 +184,19 @@
     <img class="pc__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421"><img class="pc__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300"></div></li>`;
   const fitAll = () => document.querySelectorAll(".pc__text").forEach(fit);
   document.fonts.ready.then(fitAll);
+  function show() { mail.hidden = false; all.hidden = list.children.length <= 6 || list.classList.contains("is-all"); fitAll(); }
+  all.addEventListener("click", () => { list.classList.add("is-all"); show(); });
+  let moved = false; // the fan has started scrolling or typing themselves
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((e) => addEventListener(e, () => { moved = true; }, { once: true, passive: true }));
   if (api) fetch(`${api}?postcards=1`).then((r) => r.json()).then((r) => {
     if (!r.ok || !r.cards || !r.cards.length) return;
+    // the cards arrive above the rest of the page: a link to a spot down there (fans.html#share) still lands on it, and anyone reading there stays put
+    const below = $(".fans-page"), was = below.getBoundingClientRect().top;
     list.insertAdjacentHTML("beforeend", r.cards.map(item).join(""));
-    mail.hidden = false;
+    show();
+    const spot = !moved && /^#\w+$/.test(location.hash) && $(location.hash, below);
+    if (spot) spot.scrollIntoView({ behavior: "instant" });
+    else if (was < innerHeight / 2) scrollBy({ top: below.getBoundingClientRect().top - was, behavior: "instant" });
     document.fonts.ready.then(fitAll);
   }).catch(() => {});
 })();

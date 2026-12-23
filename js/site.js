@@ -162,7 +162,7 @@
       $("button[type=submit]", sign).disabled = true;
       send({ type: "wall", key: res.key, name }).then((r) => {
         if (!r.ok) throw 0;
-        done(`<a href="fans.html">See it on the wall.</a>`);
+        done(`<a href="fans.html#names">See it on the wall.</a>`);
         dispatchEvent(new CustomEvent("xh:signed"));
       }).catch(() => done("That didn't save. Try again later from the Founding Fans page."));
     });
@@ -545,7 +545,7 @@
       <div class="dialog__card paper">
                 <button class="dialog__close" type="button" aria-label="Close">&times;</button>
         <h2 id="join-title">${night ? "You made it tonight." : city ? `Hear first when I play ${esc(city)}.` : "Get the next postcard first."}</h2>
-        <p>${night ? "Add your name and tonight goes on your card. Already on the list? Use the same email." : city ? "You'll also get new songs and postcard drops." : "New songs, postcard drops and shows near you."} The first 1,000 on the list are <a href="fans.html">Founding Fans</a>, with early access for life.</p>
+        <p>${night ? "Add your name and tonight goes on your card. Already on the list? Use the same email." : city ? "You'll also get new songs and postcard drops." : "New songs, postcard drops and shows near you."} The first 1,000 on the list are <a href="fans.html#pass">Founding Fans</a>, with early access for life.</p>
         ${formHTML("join-email")}
       </div>`;
     document.body.appendChild(d);
@@ -576,7 +576,7 @@
   let pop = null;
   function hidePop() { if (pop) pop.classList.remove("is-in"); }
   function showPop() {
-    if (pop || joined() || editing || ["admin.html", "404.html", "fans.html", "contact.html", "message.html"].includes(page)) return;
+    if (pop || joined() || editing || ["admin.html", "404.html", "fans.html", "contact.html"].includes(page)) return;
     if (page === "index.html" && matchMedia("(max-width: 760px)").matches) return; // phones: the home page already asks twice
     const until = Number(store("xh_pop_until") || 0);
     if (Date.now() < until) return;
@@ -652,10 +652,10 @@
         <span class="label">Directory</span>
         <ul class="directory">
           <li><a href="merch.html"><b>1</b>Music</a></li>
-          <li><a href="fans.html"><b>2</b>Founding Fans</a></li>
+          <li><a href="fans.html"><b>2</b>Fans</a></li>
           <li><a href="./#shows"><b>X</b>Shows</a></li>
           <li><a href="about.html">About</a></li>
-          <li><a href="message.html">Contact</a></li>
+          <li><a href="about.html#contact">Contact</a></li>
         </ul>
       </div>
       <div>

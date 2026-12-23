@@ -1,4 +1,4 @@
-/* Contact: a postcard to Xander. The card sits beside the form (above it on phones) and is
+/* Top of the Fans page: a postcard to Xander. The card sits beside the form (above it on phones) and is
    written on as the fan types; everyone's postcards are listed below (Xander, Dec 19 2026). */
 body { overflow-x: clip; } /* the card flies off the side without widening the page */
 .write { --f-scrap: "Nanum Pen Script", cursive; /* a real pen, neat and upright: the site's usual handwriting leans every which way */
@@ -74,22 +74,21 @@ body { overflow-x: clip; } /* the card flies off the side without widening the p
 .stamps:active { transform: scale(.98); }
 .stamps:disabled { cursor: default; transform: none; opacity: 1; }
 .stamps.is-torn .stamps__stamp { visibility: hidden; }
-.is-business .stamps__stamp { display: none; }
 @media (hover: hover) and (pointer: fine) { .stamps:not(:disabled):hover .stamps__stamp { transform: translateX(5px) rotate(5deg); } } /* starts to tear along the perforations */
 .write__credit { color: var(--bone-dim); font-size: 14px; }
 .write__left { color: var(--bone-dim); font-size: 14px; text-align: right; }
-.write__swap, .write__again { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
-.write__swap { color: var(--bone-dim); }
+.write__again { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
 .write__done:focus { outline: none; }
 .write__done h2 { font-size: 40px; }
 .write__done p { margin: 12px 0; max-width: 40ch; }
-.is-business .card { display: none; }
 
 /* ---------- Everyone's postcards ---------- */
 .mail { margin-top: 72px; scroll-margin-top: calc(var(--header-h) + 20px); }
 .mail h2 { font-size: clamp(36px, 6vw, 64px); padding-bottom: 14px; border-bottom: 3px solid var(--bone); }
 .mail__list { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 28px; }
 .mail__list li { container-type: inline-size; }
+.mail__list:not(.is-all) li:nth-child(n+7) { display: none; } /* the newest six; "See all" shows the rest */
+.mail__all { margin-top: 28px; }
 
 /* phones: the card stays in sight above the keyboard while the fan types */
 @media (max-width: 799px) { .card { position: sticky; top: calc(var(--header-h) + 8px); z-index: 2; } }
@@ -97,6 +96,5 @@ body { overflow-x: clip; } /* the card flies off the side without widening the p
   .write { padding-top: 56px; }
   .write__desk { grid-template-columns: minmax(300px, 5fr) 7fr; gap: 48px; align-items: start; }
   .card { order: 2; }
-  .is-business .write__side { grid-column: 1 / -1; max-width: 640px; }
 }
 @media (prefers-reduced-motion: reduce) { .card__in, .stamps, .stamps__stamp { transition: none; } }

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <script src="js/gate.js?v=1219g"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Founding Fans · Xander Hudson</title>
-  <meta name="description" content="The first 1,000 people on Xander Hudson's mailing list are Founding Fans, with early access for life.">
+  <title>Fans · Xander Hudson</title>
+  <meta name="description" content="Write Xander Hudson a postcard, read the ones other fans sent, and become a Founding Fan.">
   <!-- Link previews (iMessage, Instagram, X...). The image must be a full web address. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xander Hudson">
-  <meta property="og:title" content="Founding Fans · Xander Hudson">
-  <meta property="og:description" content="The first 1,000 people on Xander Hudson's mailing list are Founding Fans, with early access for life.">
+  <meta property="og:title" content="Fans · Xander Hudson">
+  <meta property="og:description" content="Write Xander Hudson a postcard, read the ones other fans sent, and become a Founding Fan.">
   <meta property="og:url" content="https://xanderhudson.com/fans.html">
   <meta property="og:image" content="https://xanderhudson.com/images/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -20,9 +20,10 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1220nights">
-  <link rel="stylesheet" href="css/fans.css?v=1219z">
+  <link rel="stylesheet" href="css/message.css?v=1222a">
+  <link rel="stylesheet" href="css/fans.css?v=1222a">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -35,19 +36,67 @@
       <a class="floor" href="tour.html"><i>T</i>Tour</a>
       <a class="floor" href="fans.html" aria-current="page"><i>2</i>Fans</a>
       <a class="floor" href="about.html">About</a>
-      <a class="floor" href="message.html">Contact</a>
       <a class="btn btn--hit btn--sm hide-sm" href="#pass">Join</a>
     </nav>
   </header>
 
-  <main class="fans-page">
+  <main>
+    <!-- Write Xander a postcard, then everyone's postcards (js/message.js). First on this page since 2026-12-22. -->
+    <div class="write">
+      <header class="write__head">
+        <h1>Write me a postcard</h1>
+        <p class="write__lead">It goes up on this page with your first name, where everyone can read it.</p>
+      </header>
+
+      <div class="write__desk">
+        <!-- The postcard: his photo on the front; it turns over and writes itself as the fan types (js/message.js) -->
+        <div class="card" aria-hidden="true">
+          <div class="card__scene"><div class="card__cam"><img src="images/postcard/letterbox.webp" alt="" width="1480" height="940" fetchpriority="low"><i class="card__light"></i></div></div>
+          <div class="card__in">
+          <img class="card__face card__front" src="images/fans/keys.jpg" alt="" width="1600" height="1200" fetchpriority="high">
+          <div class="card__face card__back pc pc--long">
+            <p class="pc__text"></p>
+            <p class="pc__to"><span>Xander Hudson</span><span>New York, NY</span><span class="pc__from"></span></p>
+            <img class="pc__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421">
+            <img class="pc__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300">
+          </div>
+        </div>
+          <!-- in front of the card: the dark inside of the slot and its LETTERS flap, cut out of the same photo -->
+          <div class="card__scene"><div class="card__cam"><span class="card__slot"><img class="card__flap" src="images/postcard/letterbox-flap.webp" alt="" width="358" height="129" fetchpriority="low"></span></div></div>
+        </div>
+
+        <div class="write__side">
+          <form class="reach__form" novalidate>
+            <textarea name="message" rows="4" maxlength="500" required placeholder="Dear Xander…" aria-label="Your message"></textarea>
+            <p class="write__left" aria-hidden="true"></p>
+            <input name="name" autocomplete="given-name" maxlength="24" required placeholder="Your name" aria-label="Your name">
+            <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="Email for a reply (stays private)" aria-label="Your email">
+            <!-- left empty by people; bots fill it in -->
+            <label class="visually-hidden" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+            <p class="form-msg" role="status" aria-live="polite"></p>
+            <!-- two stamps in a strip: pressing it tears the Liberty one off and sticks it on the card -->
+            <button class="stamps" type="submit"><span class="stamps__label">Send the postcard</span><img class="stamps__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421"></button>
+          </form>
+          <div class="write__done" tabindex="-1" hidden></div>
+        </div>
+      </div>
+
+      <!-- Everyone's postcards, newest first (the Sheet's "Postcards" tab). Hidden until there is one. -->
+      <section class="mail" aria-labelledby="mail-title" hidden>
+        <h2 id="mail-title">Postcards to Xander</h2>
+        <ul class="mail__list"></ul>
+        <button class="btn mail__all" type="button" hidden>See all</button>
+      </section>
+    </div>
+
+    <div class="fans-page">
     <!-- No boxes on this page: photos run edge to edge and the words sit straight on them. -->
 
     <!-- Opening: him on stage, the sign-up. Fans who joined see their number here (js/fans.js). -->
     <section class="open" id="pass" aria-labelledby="pass-title">
-      <img class="open__photo" src="images/fans/stage.jpg" alt="Xander singing on stage at night, city lights behind him" width="1206" height="1496" fetchpriority="high">
+      <img class="open__photo" src="images/fans/stage.jpg" alt="Xander singing on stage at night, city lights behind him" width="1206" height="1496" loading="lazy">
       <div class="open__words">
-        <h1 id="pass-title">Founding Fans</h1>
+        <h2 id="pass-title">Founding Fans</h2>
         <p class="open__lead">The first 1,000 people on my list. Your number is yours for life, and so is the early access.</p>
         <div class="pass__join">
           <form class="field" novalidate>
@@ -64,7 +113,7 @@
     </section>
 
     <!-- The fans' names, moving (js/backwall.js), and what Founding Fans get. Edit the sentence to match what you'll really do for them. -->
-    <section class="names" aria-label="What Founding Fans get">
+    <section class="names" id="names" aria-label="What Founding Fans get">
       <div class="backwall" aria-hidden="true"><canvas></canvas></div>
       <p>You hear new songs before they come out. You get first pick of every postcard drop, tickets before they go on sale, and your name up here with everyone else's.</p>
     </section>
@@ -109,12 +158,14 @@
         <p class="unlock__how">When a demo goes up here, everyone hears a piece of it. Share your link, and once enough new people come in, the full track opens for everyone.</p>
       </div>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer"></footer>
 
   <script src="content/config.js?v=1219w"></script>
-  <script src="js/site.js?v=1220nights"></script>
+  <script src="js/site.js?v=1222a"></script>
+  <script src="js/message.js?v=1222a"></script>
   <script src="js/backwall.js?v=1219a"></script>
   <script src="js/fans.js?v=1219z"></script>
 </body>

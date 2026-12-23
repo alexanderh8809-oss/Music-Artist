@@ -10,7 +10,7 @@
 @media (min-width: 960px) { .office { grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; } }
 
 /* the slip: bone paper, printed in marker red, filled in with pen */
-.slip { --bg: var(--bone); --u: 4px; --red: #a3302a; padding: 28px clamp(18px, 4vw, 36px) 26px; color: var(--ink); max-width: 720px; }
+.slip { --bg: var(--bone); --u: 4px; --red: #a3302a; padding: 28px clamp(18px, 4vw, 36px) 26px; color: var(--ink); max-width: 720px; scroll-margin-top: calc(var(--header-h) + 16px); }
 .slip > * { position: relative; z-index: 2; }
 .slip h2 { font-size: clamp(26px, 5.6vw, 34px); line-height: 1.1; margin: 0 0 20px; }
 .slip legend, .slip .line > span, .slip__msg > span {

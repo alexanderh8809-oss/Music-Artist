@@ -1,5 +1,5 @@
 #!/bin/sh
-# Postcards to Xander (Contact page): clean ones go public at once, anything rude or with contact details waits,
+# Postcards to Xander (Fans page): clean ones go public at once, anything rude or with contact details waits,
 # and emails never come out. Also the home page rules from 2026-12-19.
 # Run: sh backend/test-postcards.sh   (macOS, no installs needed)
 cd "$(dirname "$0")" || exit 1
@@ -31,17 +31,22 @@ bad.length ? "FAIL: " + bad.join(", ") : "PASS"')
 echo "$out"
 cd .. ; fail=0; no() { echo "FAIL: $1"; fail=1; }
 [ "$out" = PASS ] || fail=1
-grep -q 'everyone can read it' message.html || no "the form no longer says postcards are public"
+grep -q 'everyone can read it' fans.html || no "the form no longer says postcards are public"
 [ "$(grep -n 'id="most-played"' index.html | cut -d: -f1)" -lt "$(grep -n 'id="songs"' index.html | cut -d: -f1)" ] || no "TikToks are not right under the opening"
 grep -q 'f-scrap: "Nanum Pen Script"' css/message.css && grep -q 'let size = 4.2;' js/message.js || no "the postcard writing is big or wobbly again"
-[ "$(grep -o 'MAX = [0-9]*' js/message.js)" = "$(grep -o 'CARD_MAX = [0-9]*' backend/Code.gs | sed 's/CARD_//')" ] && grep -q 'maxlength="500"' message.html || no "the postcard length limits don't match"
-for f in back-long back-newyork back-photo stamp postmark letterbox letterbox-flap; do [ -s images/postcard/$f.webp ] && grep -q "$f.webp" css/message.css js/message.js message.html || no "the real scan $f is missing from the postcards"; done
-grep -q 'class="stamps"' message.html && ! grep -q 'btn--hit" type="submit"' message.html || no "the send button is a plain square again"
+[ "$(grep -o 'MAX = [0-9]*' js/message.js)" = "$(grep -o 'CARD_MAX = [0-9]*' backend/Code.gs | sed 's/CARD_//')" ] && grep -q 'maxlength="500"' fans.html || no "the postcard length limits don't match"
+for f in back-long back-newyork back-photo stamp postmark letterbox letterbox-flap; do [ -s images/postcard/$f.webp ] && grep -q "$f.webp" css/message.css js/message.js fans.html || no "the real scan $f is missing from the postcards"; done
+grep -q 'class="stamps"' fans.html && ! sed -n '/class="write"/,/class="fans-page"/p' fans.html | grep -q 'btn--hit" type="submit"'  || no "the send button is a plain square again"
 grep -q 'await mailing()' js/message.js && grep -q 'unmail()' js/message.js || no "sending a postcard no longer plays, or a failed one doesn't come back"
 grep -q 'DanTD' js/message.js || no "the letter box photo lost its credit (CC BY-SA needs it)"
-grep -q 'swing(' js/message.js && grep -q 'card__light' message.html || no "the letter box is a still picture again"
+grep -q 'swing(' js/message.js && grep -q 'card__light' fans.html || no "the letter box is a still picture again"
 grep -q 'class="board"' index.html || no "the arrival board is gone"
 grep -q 'places=1' js/globe.js && no "the globe counts site visitors again"
 grep -q 'class="globe__open"' merch.html && ! grep -q 'openBtn.hidden' js/globe.js || no "the listening button is gone from the Music page"
+# Xander, 2026-12-22: postcards live at the top of Fans, contact is a strip on About, and Contact is out of the menu
+[ "$(grep -n 'class="write"' fans.html | cut -d: -f1)" -lt "$(grep -n 'id="pass"' fans.html | cut -d: -f1)" ] || no "writing a postcard is not first on the Fans page"
+grep -q 'class="floor" href="message.html"' *.html && no "Contact is back in the menu"
+grep -q 'location.replace("fans.html"' message.html || no "old Contact links don't reach the postcards"
+grep -q 'id="contact"' about.html && grep -q 'about.html#contact' js/site.js && grep -q 'id="write"' contact.html && grep -q 'contact.html#write' about.html || no "the contact strip on About doesn't lead anywhere"
 [ $fail = 0 ] && echo "PASS: page rules hold"
 exit $fail

@@ -6,7 +6,7 @@
   background: #c9c5bb url(../images/about/paper-tall.webp) center / cover;
   padding: 26px var(--gutter) 34px;
 }
-.poster__hi, .locked h2 { font-family: var(--f-body); font-stretch: 125%; font-weight: 900; letter-spacing: -.045em; line-height: .8; }
+.poster__hi, .touch h2, .locked h2 { font-family: var(--f-body); font-stretch: 125%; font-weight: 900; letter-spacing: -.045em; line-height: .8; }
 .poster__hi { position: relative; width: max-content; font-size: 20.5vw; margin-left: -.05em; }
 /* the H's left leg runs on down the page */
 .poster__hi::before { content: ""; position: absolute; left: .073em; top: .6em; width: .2525em; height: var(--leg, 1.05em); background: currentColor; }
@@ -38,6 +38,14 @@
   .poster__lines p:last-child { margin: 0; }
   .poster__bar { position: absolute; right: 2vw; bottom: calc(3.4 * var(--u)); width: calc(9.5 * var(--u)); height: calc(3 * var(--u)); margin: 0; }
 }
+
+/* Contact */
+.touch { padding: 64px var(--gutter); display: grid; gap: 28px; scroll-margin-top: var(--header-h); }
+.touch h2 { font-size: min(12vw, 104px); line-height: .9; margin-left: -.04em; }
+.touch p { margin: 0 0 22px; max-width: 30em; font-size: 19px; line-height: 1.45; }
+.touch .touch__more { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 12px 0 0; font-size: 17px; }
+.touch__more a { padding: 10px 0; color: var(--bone); text-underline-offset: 4px; }
+@media (min-width: 800px) { .touch { grid-template-columns: 1fr 1fr; gap: 60px; align-items: end; padding-block: 96px; } .touch h2 { font-size: min(8vw, 120px); } }
 
 /* Journey, locked */
 .locked { position: relative; overflow: hidden; display: grid; align-items: end; min-height: min(78svh, 680px); }

@@ -12,7 +12,7 @@
 .open { position: relative; isolation: isolate; scroll-margin-top: var(--header-h); }
 .open__photo { width: 100%; height: min(118vw, 46svh); min-height: 290px; object-fit: cover; object-position: 50% 32%; -webkit-mask: linear-gradient(#000 50%, transparent 98%); mask: linear-gradient(#000 50%, transparent 98%); }
 .open__words { position: relative; margin-top: -36vw; padding: 0 var(--gutter) 24px; }
-.open h1 { font-size: clamp(68px, 20vw, 168px); line-height: .9; }
+.open h2 { font-size: clamp(68px, 20vw, 168px); line-height: .9; }
 .open__lead { margin-top: 14px !important; max-width: 34ch; font-size: 19px; line-height: 1.45; }
 .pass__join { max-width: 440px; margin-top: 16px; }
 .pass__join .field { gap: 4px; }
@@ -99,7 +99,7 @@
   .open { min-height: max(640px, calc(100svh - var(--header-h))); display: grid; align-items: end; }
   .open__photo { min-height: 0; position: absolute; z-index: -1; right: 0; top: 0; width: 64%; height: 100%; object-position: 50% 42%; -webkit-mask: linear-gradient(90deg, transparent, #000 48%), linear-gradient(#000 72%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 48%) intersect, linear-gradient(#000 72%, transparent); }
   .open__words { margin: 0; padding-bottom: 7vh; }
-  .open h1 { max-width: 5em; font-size: clamp(120px, 13vw, 210px); }
+  .open h2 { max-width: 5em; font-size: clamp(120px, 13vw, 210px); }
 
   .names { min-height: 100vh; padding-block: 0; display: grid; align-items: center; }
   .names p { max-width: 13.5em; }

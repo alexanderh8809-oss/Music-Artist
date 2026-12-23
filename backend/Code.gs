@@ -22,7 +22,7 @@
       go to the "Tour page photos" folder in your Drive, viewable by link so the site can show them.
    11. Keeps your tour dates, which you edit on the dashboard, and which fans asked
       to hear when you play their city ("City requests" tab).
-   12. Keeps the postcards fans write on the Contact page ("Postcards" tab) and shows them there.
+   12. Keeps the postcards fans write on the Fans page ("Postcards" tab) and shows them there.
    13. Checks fans in at your shows with a QR code ("Concerts" tab), for the back of their Founding Fan card.
    7. Takes fan wall uploads ("Send yours" on the home page): the file
       goes to the "Fan wall uploads" folder in your Drive, a row goes to
@@ -47,7 +47,7 @@ const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind", "Counts", "Why not", "Fr
 const CITY_HEAD = ["Time", "City", "Email", "Visitor"];
 // One row per fan and show: they scanned that night's QR code. Untick "Counts" to take it off their Founding Fan card.
 const NIGHT_HEAD = ["Time", "Show", "Fan #", "Name", "Counts"];
-// Postcards fans write on the Contact page. "Show on site" is a checkbox: untick it to take one down.
+// Postcards fans write on the Fans page. "Show on site" is a checkbox: untick it to take one down.
 // It starts unticked when the words look rude or carry a link, handle or number ("Why not" says why).
 const CARD_HEAD = ["Time", "Name", "Email", "Message", "Show on site", "Why not", "Page", "Visitor"];
 const INNER_HEAD = ["Demo title", "Private link"];
@@ -303,7 +303,7 @@ function addInquiry(ss, b) {
   return { ok: true };
 }
 
-/* ---------- Postcards to Xander (Contact page) ----------
+/* ---------- Postcards to Xander (Fans page) ----------
    Public: first name, words and day. The email never leaves the Sheet. */
 const CARD_MAX = 500;
 const plain = (v) => (/^[=+@-]/.test(v) ? "'" + v : v); // a cell starting like this would run as a formula
@@ -332,7 +332,7 @@ function addPostcard(ss, b) {
     const to = PropertiesService.getScriptProperties().getProperty("NOTIFY_EMAIL") || Session.getEffectiveUser().getEmail();
     const mail = { to, subject: (why ? "Postcard waiting for you: " : "New postcard from ") + name,
       body: [message, "", name + (email ? " / " + email : ""), "",
-        why ? "It's not on the site yet: " + why.toLowerCase() + ". Tick \"Show on site\" in the Postcards tab to put it up." : "It's on your Contact page now. Untick \"Show on site\" in the Postcards tab to take it down."].join("\n") };
+        why ? "It's not on the site yet: " + why.toLowerCase() + ". Tick \"Show on site\" in the Postcards tab to put it up." : "It's on your Fans page now. Untick \"Show on site\" in the Postcards tab to take it down."].join("\n") };
     if (email) mail.replyTo = email;
     MailApp.sendEmail(mail);
   } catch (err) { /* it's still in the Postcards tab */ }
