@@ -1,9 +1,9 @@
 /* Top of the Fans page: the wall of postcards, and writing one. What you type is written onto the card as you go; sending it
-   postmarks the card, mails it off, and it goes up on the wall (backend/Code.gs, "Postcards" tab).
+   postmarks the card, mails it off, puts it on the wall (backend/Code.gs, "Postcards" tab) and makes them a Founding Fan.
    Business messages go through the EPK's form instead. */
 (function () {
   const S = window.SITE || {};
-  const { $, esc, send, api } = window.XH;
+  const { $, esc, send, api, pad, joined, signup } = window.XH;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const card = $(".card"), text = $(".pc__text", card), from = $(".pc__from", card), mark = $(".pc__mark", card);
   const form = $(".reach__form"), f = form.elements, msg = $(".form-msg", form), btn = $("[type=submit]", form), label = $(".stamps__label", btn);
@@ -46,6 +46,10 @@
   form.addEventListener("focusin", () => turn(true));
   form.addEventListener("input", (e) => { e.target.classList.remove("is-bad"); draw(); });
   addEventListener("resize", draw);
+
+  // already on the list: the email is only for a reply
+  const known = () => { if (joined()) { f.email.placeholder = "Email for a reply (stays private)"; f.email.required = false; } };
+  known(); addEventListener("xh:joined", known);
 
   /* ---------- Sending ---------- */
   const rest = () => { label.textContent = "Send the postcard"; };
@@ -140,7 +144,7 @@
     const bad = [];
     if (d.message.length < 2) bad.push("message");
     if (!d.name) bad.push("name");
-    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) bad.push("email");
+    if (d.email ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) : !joined()) bad.push("email");
     bad.forEach((n) => f[n].classList.add("is-bad"));
     if (bad.length) {
       fail(`Check your ${bad.join(", ").replace(/, ([^,]*)$/, " and $1")}.`);
@@ -162,8 +166,15 @@
       if (!res.ok) return byEmail(d);
       sent = true; msg.textContent = "";
       const first = esc(d.name.split(" ")[0]);
+      // the postcard is what makes them a Founding Fan; only the first name, like on the wall
+      const isNew = !joined() && !d.website;
+      const fan = isNew ? await signup({ email: d.email, name: d.name.split(/\s+/)[0], how: "postcard" }).catch(() => null) : null;
       await drop();
-      finish("It's in the mail", res.shown ? `Thanks, ${first}. Your postcard is up.` : `Thanks, ${first}. I'll read it first, then it goes up.`, res.shown);
+      const up = res.shown ? "Your postcard is up." : "I'll read your postcard first, then it goes up.";
+      finish(fan && fan.founding ? `You're Founding&nbsp;Fan No.&nbsp;${pad(fan.fan)}` : "It's in the mail",
+        !isNew ? `Thanks, ${first}. ${up}`
+          : !fan ? `${up} You're not on my list yet, though: that part didn't go through. Press Join at the top to try again.`
+          : `Thanks, ${first}. ${up} You'll hear new songs first.`, res.shown);
       done.insertAdjacentHTML("beforeend", `<p class="write__credit">Letter box at Grand Central, photo by <a href="https://commons.wikimedia.org/wiki/File:Letter_Box_at_Grand_Central_Terminal.jpg">DanTD</a>, retouched, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>`);
       blank();
       if (res.shown) {
@@ -247,9 +258,6 @@
   [sheet, read].forEach((d) => d.addEventListener("click", (e) => { if (e.target === d && d === read || e.target.closest(".shut")) d.close(); }));
 
   document.fonts.ready.then(() => { if (width) lay(); });
-  // links to a spot further down (fans.html#share, #pass): the browser's own smooth scroll gets lost while the wall is being hung
-  const spot = /^#(pass|names|share)$/.test(location.hash) && $(location.hash);
-  if (spot) addEventListener("load", () => setTimeout(() => { if (scrollY < innerHeight / 2) spot.scrollIntoView({ behavior: "instant" }); }, 60));
   if (api) fetch(`${api}?postcards=1`).then((r) => r.json()).then((r) => {
     if (!r.ok || !r.cards || !r.cards.length) return;
     cards.push(...r.cards);

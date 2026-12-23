@@ -1,34 +1,11 @@
 /* ============================================================
-   Founding Fans. No boxes: photos run edge to edge, fade into the
-   page, and the words sit straight on them. Anton (the tall font)
-   is for one big line per screen; everything else is quiet.
+   The Inner Circle, hidden for now. No boxes: photos run edge to edge,
+   fade into the page, and the words sit straight on them.
    ============================================================ */
 .fans-page { overflow: clip; }
 .fans-page p { margin: 0; }
 .fans-page h2 { letter-spacing: 0; }
 .fans-page .btn { font-family: var(--f-body); font-stretch: normal; font-weight: 700; font-size: 18px; letter-spacing: 0; text-transform: none; }
-
-/* ---------- Opening: him on stage, the sign-up ---------- */
-.open { position: relative; isolation: isolate; scroll-margin-top: var(--header-h); }
-.open__photo { width: 100%; height: min(118vw, 46svh); min-height: 290px; object-fit: cover; object-position: 50% 32%; -webkit-mask: linear-gradient(#000 50%, transparent 98%); mask: linear-gradient(#000 50%, transparent 98%); }
-.open__words { position: relative; text-shadow: 0 0 14px var(--ink); margin-top: -36vw; padding: 0 var(--gutter) 24px; }
-.open h2 { font-size: clamp(68px, 20vw, 168px); line-height: .9; }
-.open__lead { margin-top: 14px !important; max-width: 34ch; font-size: 19px; line-height: 1.45; }
-.pass__join { max-width: 440px; margin-top: 16px; }
-.pass__join .field { gap: 4px; }
-.pass__join input { min-height: 54px; padding: 0; border: 0; border-bottom: 1px solid rgba(242,236,226,.5); border-radius: 0; background: none; color: var(--bone); font-size: 18px; }
-.pass__join input::placeholder { color: var(--bone); opacity: .72; }
-.pass__join .field input:focus { border-color: var(--bone); box-shadow: 0 1px 0 var(--bone); }
-.pass__join .btn { margin-top: 16px; text-shadow: none; }
-.pass__join .form-msg, .pass__join .form-msg b, .pass__join .form-msg a { color: var(--bone); }
-.pass__join .form-msg:empty { display: none; }
-.pass__join .form-msg.err { color: #ff9b7c; }
-.pass__join .sign label, .pass__join .sign__skip { color: var(--bone-dim); }
-.pass__count { margin-top: 16px !important; color: var(--bone-dim); font-size: 16px; }
-
-/* the fans' names, faint behind the words */
-.backwall { position: absolute; z-index: -2; inset: 45% 0 0; pointer-events: none; opacity: .4; -webkit-mask: linear-gradient(transparent, #000 30%, #000 86%, transparent); mask: linear-gradient(transparent, #000 30%, #000 86%, transparent); }
-.backwall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ---------- The Inner Circle: the studio, the record ---------- */
 html:not(.is-joined) .share { display: none; } /* one thing at a time: it opens once they have joined */
@@ -82,34 +59,12 @@ html:not(.is-joined) .share { display: none; } /* one thing at a time: it opens 
 .picks { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; perspective: 900px; }
 .picks svg { position: absolute; will-change: transform, opacity; }
 
-/* ---------- The demo everyone opens together: him on keys ---------- */
-.unlock__photo { width: 100%; height: 86vw; object-fit: cover; object-position: 30% 50%; }
-.unlock__body { display: grid; gap: 16px; justify-items: start; padding: 30px var(--gutter) 80px; }
-.unlock h2 { font-family: var(--f-body); font-weight: 700; font-size: clamp(34px, 9vw, 54px); line-height: 1.05; letter-spacing: -.025em; text-transform: none; }
-.unlock__how { max-width: 38ch; font-size: 18px; line-height: 1.5; }
-.unlock__audio { width: 100%; }
-.unlock__bar { width: 100%; height: 5px; background: rgba(242,236,226,.22); }
-.unlock__bar i { display: block; height: 100%; background: var(--sunset); transition: width 1.2s var(--ease); }
-.unlock__count { color: var(--bone-dim); font-size: 16px; }
-.unlock__count b { color: var(--bone); }
-
 /* ---------- Computers ---------- */
 @media (min-width: 900px) {
-  .open { min-height: max(640px, calc(100svh - var(--header-h))); display: grid; align-items: end; }
-  .open__photo { min-height: 0; position: absolute; z-index: -1; right: 0; top: 0; width: 64%; height: 100%; object-position: 50% 42%; -webkit-mask: linear-gradient(90deg, transparent, #000 48%), linear-gradient(#000 72%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 48%) intersect, linear-gradient(#000 72%, transparent); }
-  .open__words { margin: 0; padding-bottom: 7vh; }
-  .open h2 { max-width: 5em; font-size: clamp(120px, 13vw, 210px); }
-
-  .backwall { inset: 0 45% 0 0; opacity: .75; }
-
   .share__photo { height: 96vh; object-position: 100% 22%; }
   .share__row { margin-top: -44vh; grid-template-columns: minmax(0, 560px) 340px; justify-content: space-between; gap: 34px 60px; padding-bottom: 130px; }
   .share__mine, .share__locked { grid-column: 1; }
   .ring { width: 340px; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .ring p { margin-top: 16px; font-size: 22px; }
   .vault__title { font-size: 40px; }
-
-  .unlock { display: grid; grid-template-columns: 56% 1fr; align-items: center; }
-  .unlock__photo { height: 82vh; }
-  .unlock__body { padding: 0 var(--gutter) 0 clamp(40px, 5vw, 90px); }
 }

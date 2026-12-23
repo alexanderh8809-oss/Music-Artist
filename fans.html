@@ -3,15 +3,14 @@
 <head>
   <meta charset="utf-8">
   <script src="js/gate.js?v=1219g"></script>
-  <script>try { if (localStorage.getItem("xh_joined") === "1") document.documentElement.classList.add("is-joined"); } catch {} // before the page draws, so fans.html#share has somewhere to land</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fans · Xander Hudson</title>
-  <meta name="description" content="Write Xander Hudson a postcard, read the ones other fans sent, and become a Founding Fan.">
+  <meta name="description" content="Write Xander Hudson a postcard and become a Founding Fan.">
   <!-- Link previews (iMessage, Instagram, X...). The image must be a full web address. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xander Hudson">
   <meta property="og:title" content="Fans · Xander Hudson">
-  <meta property="og:description" content="Write Xander Hudson a postcard, read the ones other fans sent, and become a Founding Fan.">
+  <meta property="og:description" content="Write Xander Hudson a postcard and become a Founding Fan.">
   <meta property="og:url" content="https://xanderhudson.com/fans.html">
   <meta property="og:image" content="https://xanderhudson.com/images/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -22,9 +21,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1222all">
-  <link rel="stylesheet" href="css/message.css?v=1222wall">
-  <link rel="stylesheet" href="css/fans.css?v=1222wall">
+  <link rel="stylesheet" href="css/style.css?v=1223">
+  <link rel="stylesheet" href="css/message.css?v=1223">
+  <link rel="stylesheet" href="css/fans.css?v=1223">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -36,7 +35,7 @@
       <a class="floor" href="merch.html"><i>1</i>Music</a>
       <a class="floor" href="tour.html"><i>T</i>Tour</a>
       <a class="floor" href="fans.html" aria-current="page"><i>2</i>Fans</a>
-      <a class="btn btn--hit btn--sm" href="#pass">Join</a>
+      <a class="btn btn--hit btn--sm" href="#join" data-join>Join</a>
     </nav>
   </header>
 
@@ -46,7 +45,7 @@
       <div class="hang__wall"></div>
       <div class="hang__front">
         <div class="hang__big"><div class="pc pc--long">
-          <div class="pc__text"><h1 id="hang-title">Write me a postcard.</h1><p>It goes up on this wall with your first name, where everyone can read it.</p></div>
+          <div class="pc__text"><h1 id="hang-title">Write me a postcard<span class="if-new">, become a Founding Fan</span>.</h1><p class="if-new">The first 1,000 hear my new songs first, for life.</p></div>
           <p class="pc__to"><span>Xander Hudson</span><span>New York, NY</span></p>
           <button class="hang__read" type="button" hidden>Read the others</button>
         </div></div>
@@ -81,7 +80,8 @@
             <textarea name="message" rows="4" maxlength="500" required placeholder="Dear Xander…" aria-label="Your message"></textarea>
             <p class="write__left" aria-hidden="true"></p>
             <input name="name" autocomplete="given-name" maxlength="24" required placeholder="Your name" aria-label="Your name">
-            <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="Email for a reply (stays private)" aria-label="Your email">
+            <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required placeholder="Your email (stays private)" aria-label="Your email">
+            <p class="write__why"><span class="if-new">Your email gets you your Founding Fan number and my new songs. </span>Your postcard goes on the wall with your first name, where everyone can read it.</p>
             <!-- left empty by people; bots fill it in -->
             <label class="visually-hidden" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
             <p class="form-msg" role="status" aria-live="polite"></p>
@@ -101,33 +101,9 @@
     </dialog>
 
     <div class="fans-page">
-    <!-- No boxes on this page: photos run edge to edge and the words sit straight on them. -->
-
-    <!-- Opening: him on stage, the sign-up. Fans who joined see their number here (js/fans.js). -->
-    <section class="open" id="pass" aria-labelledby="pass-title">
-      <!-- the fans' names, faint and moving (js/backwall.js) -->
-      <div class="backwall" id="names" aria-hidden="true"><canvas></canvas></div>
-      <img class="open__photo" src="images/fans/stage.jpg" alt="Xander singing on stage at night, city lights behind him" width="1206" height="1496" loading="lazy">
-      <div class="open__words">
-        <h2 id="pass-title">Founding Fans</h2>
-        <p class="open__lead">The first 1,000 people on my list. You hear new songs before they come out, get tickets before they go on sale, and keep your number for life.</p>
-        <div class="pass__join">
-          <form class="field" novalidate>
-            <label class="visually-hidden" for="fan-name">Your name</label>
-            <input id="fan-name" name="fan_name" maxlength="24" autocapitalize="words" autocomplete="given-name" placeholder="Your name (goes on the fan wall)" required>
-            <label class="visually-hidden" for="fan-email">Email address</label>
-            <input id="fan-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required>
-            <button class="btn btn--hit" type="submit">Get my number</button>
-          </form>
-          <div class="form-msg" role="status" aria-live="polite"></div>
-        </div>
-        <p class="pass__count" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <!-- Only shown to fans who joined (.is-joined). The Inner Circle: 3 friends who join the list through your links. The circle on the right is a guitar's soundhole: each link sent lights a string, each friend who joins fills the ring, the demo's title
+    <!-- Hidden for now (Xander, 2026-12-23): take `hidden` off to bring it back, and give fans a way down to it. The Inner Circle: 3 friends who join the list through your links. The circle on the right is a guitar's soundhole: each link sent lights a string, each friend who joins fills the ring, the demo's title
          uncovers, and at 3 the private demo opens. Set the demo in the Google Sheet's "Inner Circle" tab (row 2). -->
-    <section class="share" id="share" aria-labelledby="share-title">
+    <section class="share" id="share" hidden aria-labelledby="share-title">
       <img class="share__photo" src="images/fans/studio.jpg" alt="Xander at a studio mixing desk" width="1800" height="1440" loading="lazy">
       <div class="share__row">
         <div class="share__words">
@@ -152,28 +128,18 @@
           <a class="btn btn--hit vault__open" target="_blank" rel="noopener" data-track="inner_circle_demo" hidden>Hear the demo</a>
           <button class="sleeve" type="button"><span class="vinyl sleeve__disc" aria-hidden="true"></span><span class="sleeve__face" data-label aria-live="polite">Pull a friend in</span></button>
         </div>
-        <p class="share__locked"><a href="#pass">Get your number</a> first, then start pulling friends in.</p>
+        <p class="share__locked"><a href="#join" data-join>Get your number</a> first, then start pulling friends in.</p>
       </div>
     </section>
 
-    <!-- Break open the demo: a preview for everyone; the full track opens once fans' links bring enough new people.
-         Set it in the Google Sheet's "Unlock" tab (row 2). Hidden until that row is filled. -->
-    <section class="unlock" aria-labelledby="unlock-title" hidden>
-      <img class="unlock__photo" src="images/fans/keys.jpg" alt="Xander playing keys at home" width="1600" height="1200" loading="lazy">
-      <div class="unlock__body">
-        <h2 id="unlock-title">Next demo soon</h2>
-        <p class="unlock__how">When a demo goes up here, everyone hears a piece of it. Share your link, and once enough new people come in, the full track opens for everyone.</p>
-      </div>
-    </section>
     </div>
   </main>
 
   <footer class="site-footer"></footer>
 
   <script src="content/config.js?v=1222epk"></script>
-  <script src="js/site.js?v=1222live"></script>
-  <script src="js/message.js?v=1222wall"></script>
-  <script src="js/backwall.js?v=1219a"></script>
-  <script src="js/fans.js?v=1219z"></script>
+  <script src="js/site.js?v=1223"></script>
+  <script src="js/message.js?v=1223"></script>
+  <script src="js/fans.js?v=1223"></script>
 </body>
 </html>

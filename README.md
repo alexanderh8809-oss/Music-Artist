@@ -23,7 +23,7 @@ Everything you'd change lives in the **`content/`** folder. On GitHub, open a fi
 | `content/tour.js` | Tour dates, until you save them on the dashboard (admin.html, "Shows") |
 | `content/merch.js` | Postcards: price, place, date, photo, song clip, checkout link |
 | `content/journey.js` | Journey stages |
-| `content/fanwall.js` | The fan wall on the home page: fan photos, fan art and comments |
+| `content/photos.js` | The photo wall on About: photos of you and artwork of you |
 
 ### Adding journey stages
 1. Open **`yoursite/journey.html?edit`**.
@@ -45,9 +45,9 @@ Until the Sheet is connected, the Join form opens an email to your music address
 
 **Encore** (the artist-manager app) reads the same numbers and the full member list on its **Fans** page, using this same admin key. Nothing extra to set up here beyond keeping `backend/Code.gs` current.
 
-## The fan wall
+## The photo wall
 
-The "Made by you." section on the home page is two rows of fan photos, fan art and comments that drift slowly across the screen (they pause when you hover). To add a piece, ask the fan first, upload the picture to `images/fans/` on GitHub, then add a line to `content/fanwall.js`; the examples at the top of that file show each kind. Until there are 8 pieces, empty frames ("your selfie with Xander", "your drawing"...) fill the gaps and invite fans to send theirs. The **Send yours** link opens an email to your music address.
+About shows photos of you and artwork of you. Upload the picture to `images/photos/` on GitHub, then add a line to `content/photos.js`; the top of that file shows how. The site doesn't ask fans to send anything: pick what they tag you in, ask them, and credit them with `by`.
 
 ## Founding Fans
 
@@ -55,9 +55,11 @@ The first **1,000** people to join the mailing list are Founding Fans, for life.
 
 - **To email fans in a city you booked:** dashboard, "Cities asking for you", *Copy emails* (or the Sheet's **City requests** tab). Nothing is sent automatically.
 - **To email only Founding Fans:** in the Sheet's Subscribers tab, filter the **Founding** column to *Yes* and copy the emails.
-- **What they get** is listed on the pass in `fans.html` (search for "What Founding Fans get"). Change those lines to match what you'll really do for them.
+- **How fans become one:** they send a postcard on `fans.html` (their email signs them up), or press **Join**. What they get is written on the big card in `fans.html`.
 
-## Invite links and the Inner Circle
+## Invite links and the Inner Circle (hidden for now)
+
+Hidden since 2026-12-23. To bring it back, remove `hidden` from the `share` section in `fans.html`.
 
 Every fan on the list gets a **Pull a friend in** button on `fans.html`. Each press makes a **new link** (`yoursite/in/?i=<16-character code>`); it's never shown on the page. The code is signed by the backend, so it can't be guessed, edited or pointed at another fan. When **3 friends join the list** through a fan's links, the ring is full and the private demo opens for them.
 
@@ -65,16 +67,6 @@ Every fan on the list gets a **Pull a friend in** button on `fans.html`. Each pr
 - **See who really joined:** the **Shares** tab has one row per new person. *listen* = opened a link, *join* = joined the list (with the friend's name). **Counts** unticks itself when a join looks faked (same inbox, same browser, throwaway email, same device minutes apart, an old `?ref=42` link) and **Why not** says why. Tick or untick it to overrule.
 - The 3 is `CIRCLE` in `backend/Code.gs` (and `js/fans.js`, for before the numbers load). Test: `sh backend/test-circle.sh`.
 - The preview friends see in their messages is in `in/index.html`.
-
-## Break open the demo
-
-The Founding Fans page has a demo card. In the Google Sheet's **Unlock** tab, fill row 2:
-*Song*, *Goal* (new people fans' links must bring in), *Full track link* (private SoundCloud / unlisted YouTube, or an `https://` mp3), *Preview clip* (optional: a short mp3, e.g. upload `music/demo-preview.mp3` and type that path), *Counting from* (optional date).
-Everyone hears the preview; the full link stays in the Sheet until the goal is hit. Clear row 2 and the card goes back to "Next demo soon".
-
-## The back wall
-
-Behind the Founding Fans page, fans' names run in moving lines, and some letters light up into a spinning record, his name, the New York skyline and a guitar (`js/backwall.js`). Names come from the **Wall name** column (everyone gives one when they join). **Show on wall** is a checkbox: untick it to hide a name, tick it to show it (the site updates right away). It ticks itself for normal names; names that look rude start unticked.
 
 ## The listener globe
 

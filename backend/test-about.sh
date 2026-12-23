@@ -6,7 +6,7 @@ bad=""
 # Xander, 2026-12-22: the top row is Music, Tour, Fans and Join, nothing else; About is in the footer and on the home page
 for f in $(grep -l 'class="site-nav"' *.html); do [ "$f" = admin.html ] && continue
   row=$(sed -n '/class="site-nav"/,/<\/nav>/p' "$f" | sed -n 's/.*href="\([^"]*\)".*/\1/p' | tr '\n' ' ')
-  case "$row" in "merch.html tour.html fans.html #join "|"merch.html tour.html fans.html #pass ") ;; *) bad="$bad, top row of $f is: $row";; esac; done
+  case "$row" in "merch.html tour.html fans.html #join ") ;; *) bad="$bad, top row of $f is: $row";; esac; done
 grep -q 'follow--head\|floors-btn' js/site.js css/style.css && bad="$bad, icons or the Menu button are back in the top row"
 grep -q '<li><a href="about.html">About' js/site.js && grep -q 'href="about.html">Who' index.html || bad="$bad, no way to About"
 for i in $(grep -oh 'images/about/[a-z][a-z-]*\.[a-z]*' about.html css/about.css); do [ -f "$i" ] || bad="$bad, missing $i"; done

@@ -1,28 +1,9 @@
-/* Founding Fans: the pass (count + sign-up), the Inner Circle, the demo fans break open,
-   and the fans' names for the back wall (drawn by js/backwall.js). Data comes from the Google Sheet (backend/Code.gs).
-   Only the names fans chose are public; emails never leave the Sheet. */
+/* The Inner Circle, hidden for now (Xander, 2026-12-23): remove `hidden` from the .share section in fans.html to bring it back.
+   Also asks the Google Sheet (backend/Code.gs) for the date and shows on a fan's card. */
 (function () {
-  const { $, esc, pad, wireForm, welcome, wall, share, circle } = window.XH;
+  const { $, esc, wall, share, circle } = window.XH;
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
-
-  const count = $(".pass__count");
-  const join = $(".pass__join"), msg = $(".form-msg", join);
   const mine = () => Number(store("xh_fan")) || 0;
-
-  /* ---------- The sign-up on the pass ---------- */
-  wireForm(join, "fans", () => store("xh_sign_done", "1"));
-  if (store("xh_joined") === "1" && mine()) {
-    // already joined in this browser: show their number instead of the form
-    // (joined before numbers were saved? the form stays, so typing their email again gets their number and link back)
-    $("form", join).hidden = true;
-    const fan = mine(), key = store("xh_fan_key");
-    if (fan && fan <= 1000 && key && !store("xh_sign_done")) welcome(msg, { fan, founding: true, already: true, key }, () => store("xh_sign_done", "1"));
-    else if (fan && fan <= 1000) {
-      $("#pass-title").innerHTML = `You're No.&nbsp;${pad(fan)}`;
-      $(".open__lead").textContent = "Founding Fan, for life. Thank you for being early.";
-    }
-    else msg.textContent = "You're on the list.";
-  }
 
   /* ---------- Inner Circle: links you send light the strings; friends who join through them fill the ring and uncover the demo's title. ---------- */
   const CIRCLE = 3;
@@ -152,49 +133,10 @@
     Promise.allSettled(all).then(() => sky.remove());
   }
 
-  /* ---------- Break open the demo ---------- */
-  const box = $(".unlock__body");
-  const audio = (src, label) => `<audio class="unlock__audio" controls preload="none" src="${esc(src)}" aria-label="${esc(label)}"></audio>`;
-  const isAudio = (u) => /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(u);
-  function drawUnlock(u) {
-    if (!u) return; // nothing in the Unlock tab: the section stays hidden
-    box.parentElement.hidden = false;
-    const done = !!u.url, total = Math.min(u.total, u.goal), pct = Math.round((total / u.goal) * 100), fan = mine();
-    const play = done
-      ? (isAudio(u.url) ? audio(u.url, "Full track") : `<a class="btn btn--hit" href="${esc(u.url)}" target="_blank" rel="noopener" data-track="unlock_listen">Hear the full track</a>`)
-      : (u.preview ? audio(u.preview, "Preview") : "");
-    const act = done ? ""
-      : fan ? `<button class="btn btn--hit unlock__share" type="button">Share to break it open</button>`
-      : `<a class="btn btn--hit" href="#pass">Join to get your share link</a>`;
-    box.innerHTML = `
-      <h2 id="unlock-title">${esc(u.song)}</h2>
-      <p class="unlock__how">${done ? "You shared it this far. Here's the whole thing."
-        : u.preview ? "This is a piece of it. Once fans' links bring in enough new people, the full track opens for everyone."
-        : "Once fans' links bring in enough new people, the full track opens for everyone."}</p>
-      ${play}
-      <div class="unlock__bar" role="progressbar" aria-label="Progress to the full track" aria-valuemin="0" aria-valuemax="${u.goal}" aria-valuenow="${total}"><i style="width:${pct}%"></i></div>
-      <p class="unlock__count"><b>${u.total.toLocaleString()}</b> of ${u.goal.toLocaleString()} new people</p>
-      ${act}`;
-    const btn = $(".unlock__share", box);
-    if (btn) btn.addEventListener("click", () => share(btn, `Help break open Xander Hudson's new demo "${u.song}"`));
-  }
-
-  function draw(w) {
-    if (!w || !w.ok) return;
-    const limit = w.limit || 1000, taken = Math.min(w.taken || 0, limit);
-    count.textContent = taken >= limit ? "All 1,000 numbers are taken. You can still join the list." : `${(limit - taken).toLocaleString()} numbers left.`;
-    drawUnlock(w.unlock);
-    window.XH.backwall((w.names || []).map((f) => f.name));
-  }
-
   const load = (again) => {
-    const names = wall(again);
-    names.then(draw);
-    Promise.all([circle(again), names]).then(([c, w]) => drawCircle(c, w));
+    Promise.all([circle(again), wall(again)]).then(([c, w]) => drawCircle(c, w));
   };
   if (mine()) drawCircle(null, null); // the button is there right away; the numbers follow
   load();
-  // a new name shows up as soon as it's written
   addEventListener("xh:joined", () => setTimeout(() => load(true), 400));
-  addEventListener("xh:signed", () => load(true));
 })();

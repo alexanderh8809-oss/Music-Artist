@@ -18,7 +18,7 @@ button.hung:focus-visible { outline: 3px solid var(--sunset); outline-offset: 3p
 .hang__big .pc { border-radius: 6px; box-shadow: 0 2px 4px rgba(50,40,15,.4), 0 18px 30px rgba(50,40,15,.45); } /* not a filter: that left the writing half painted */
 .hang__big .pc > * { mix-blend-mode: normal; } /* blended, the heading vanishes on phones */
 .hang__big .pc__text { overflow: visible; }
-.hang h1 { font-family: var(--f-scrap); font-size: 10.5cqw; line-height: .86; letter-spacing: 0; text-transform: none; }
+.hang h1 { font-family: var(--f-scrap); font-size: 8cqw; line-height: .9; letter-spacing: 0; text-transform: none; }
 .hang__big .pc__text p { margin: 3.4cqw 0 0; font-size: 4.9cqw; line-height: 1.02; }
 .hang__do { width: min(330px, 86%); }
 .hang .stamps { filter: drop-shadow(0 3px 5px rgba(50,40,15,.45)); }
@@ -36,6 +36,8 @@ button.hung:focus-visible { outline: 3px solid var(--sunset); outline-offset: 3p
 .read__row button:disabled { color: rgba(242,236,226,.35); }
 .write__desk { display: grid; gap: 20px; }
 .write__side { position: relative; display: grid; gap: 12px; align-content: start; }
+
+.write__why { margin: 0; font-size: 16px; line-height: 1.4; }
 
 /* ---------- The card ---------- */
 .card { container-type: inline-size; perspective: 1400px; aspect-ratio: 1400 / 895; width: 100%; }

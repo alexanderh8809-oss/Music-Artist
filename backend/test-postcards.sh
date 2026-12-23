@@ -45,7 +45,6 @@ grep -q 'class="board"' index.html && no "the arrival board Xander found bland i
 grep -q 'places=1' js/globe.js && no "the globe counts site visitors again"
 grep -q 'class="globe__open"' merch.html && ! grep -q 'openBtn.hidden' js/globe.js || no "the listening button is gone from the Music page"
 # Xander, 2026-12-22: postcards live at the top of Fans, contact is a strip on About, and Contact is out of the menu
-[ "$(grep -n 'class="hang"' fans.html | cut -d: -f1)" -lt "$(grep -n 'id="pass"' fans.html | cut -d: -f1)" ] || no "writing a postcard is not first on the Fans page"
 grep -q 'class="floor" href="message.html"' *.html && no "Contact is back in the menu"
 grep -q 'location.replace("fans.html"' message.html || no "old Contact links don't reach the postcards"
 grep -q 'id="contact"' about.html && grep -q 'about.html#contact' js/site.js && grep -q 'id="write"' contact.html && grep -q 'contact.html#write' about.html || no "the contact strip on About doesn't lead anywhere"
@@ -53,8 +52,14 @@ grep -q 'id="contact"' about.html && grep -q 'about.html#contact' js/site.js && 
 for p in $(grep 'const PICS' js/message.js | grep -oE '"[a-z0-9-]+"' | tr -d '"'); do [ -s "images/wall/$p.webp" ] || no "the wall's picture $p is missing"; done
 for f in plaster.webp clip.webp README.txt; do [ -s "images/wall/$f" ] || no "the wall lost $f"; done
 [ "$(grep -c 'data-write' fans.html)" = 1 ] || no "the wall needs exactly one main button"
-grep -q 'html:not(.is-joined) .share { display: none; }' css/fans.css || no "the Inner Circle shows before fans join: too much on the page"
 grep -q 'sheet.append(fly)' js/message.js || no "the stamp flies behind the writing window"
-grep -q 'classList.add("is-joined")' fans.html || no "Invite a friend no longer lands on the Inner Circle"
+# Xander, 2026-12-23: Fans asks for one thing, a postcard, and says up front that it makes you a Founding Fan
+sed -n '/id="hang-title"/p' fans.html | grep -q 'become a Founding Fan' || no "the big card doesn't say a postcard makes you a Founding Fan"
+grep -q 'await signup({ email: d.email' js/message.js && grep -q ': !joined()) bad.push("email")' js/message.js || no "sending a postcard doesn't sign the fan up"
+grep -q 'your Founding Fan number and my new songs' fans.html || no "the form doesn't say the email puts them on the list"
+[ "$(sed -n '/<main>/,/<\/main>/p' fans.html | grep '<section' | grep -vc ' hidden')" = 1 ] || no "Fans has more than the postcard wall on it"
+grep -rq 'data-fan-send' ./*.html js && no "the site asks fans to send more than a postcard"
+grep -q 'content/photos.js' about.html && [ -s content/photos.js ] || no "the photo wall is gone from About"
+for p in $(grep -o '^  { src: "[^"]*"' content/photos.js | cut -d'"' -f2); do [ -s "$p" ] || no "the photo wall's $p is missing"; done
 [ $fail = 0 ] && echo "PASS: page rules hold"
 exit $fail

@@ -39,6 +39,13 @@
   .poster__bar { position: absolute; right: 2vw; bottom: calc(3.4 * var(--u)); width: calc(9.5 * var(--u)); height: calc(3 * var(--u)); margin: 0; }
 }
 
+/* Photos and artwork: rows of whole pictures, side by side at one height; --r is width / height (js/about.js) */
+.photos { --h: 150px; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
+.photos figure { margin: 0; flex: var(--r, 1) 1 calc(var(--r, 1) * var(--h)); max-width: calc(var(--r, 1) * 560px); }
+.photos img { display: block; width: 100%; height: auto; }
+.photos figcaption { padding: 6px 2px 4px; font-size: 16px; }
+@media (min-width: 800px) { .photos { --h: 280px; gap: 12px; padding: 12px; } }
+
 /* Contact */
 .touch { padding: 64px var(--gutter); display: grid; gap: 28px; scroll-margin-top: var(--header-h); }
 .touch h2 { font-size: min(12vw, 104px); line-height: .9; margin-left: -.04em; }

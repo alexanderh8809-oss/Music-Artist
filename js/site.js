@@ -105,18 +105,18 @@
 
   /* ---------- Mailing list ---------- */
   const joined = () => store("xh_joined") === "1";
-  // Already on the list: the top button invites friends instead, and every other Join button goes (.is-joined in css/style.css)
+  // Already on the list: the top button opens their Founding Fan card, and every other Join button goes (.is-joined in css/style.css)
   function hideJoin() {
     if (!joined()) return;
     document.documentElement.classList.add("is-joined");
     const top = $(".site-nav .btn--hit");
     if (!top) return;
     top.removeAttribute("data-join");
-    top.href = "fans.html#share";
-    top.textContent = "Invite a friend";
+    top.href = "fans.html";
+    top.hidden = !cardFan(); // joined after the first 1,000: there's no card to open
+    top.textContent = "My card";
+    top.onclick = (e) => { e.preventDefault(); showCard(); };
   }
-  hideJoin();
-  addEventListener("xh:joined", hideJoin);
   // posts to the sheet and reads its reply ({} if an older backend doesn't send one)
   const send = (body) => fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ ...body, ...base }) })
     .then((r) => r.json()).catch((err) => { if (err instanceof SyntaxError) return {}; throw err; });
@@ -125,49 +125,13 @@
   const pad = (n) => String(n).padStart(3, "0");
   window.XH.pad = pad;
 
-  // After joining: the first 1,000 get their Founding Fan number, and can put their name on the wall.
+  // After joining: the first 1,000 get their Founding Fan number.
   function welcome(msg, res, onDone) {
     const fan = Number(res.fan) || 0;
-    if (fan) store("xh_fan", String(fan));
-    // their own share link, right where they joined (the Founding Fans page has its own share box)
-    if (fan && !$(".share__mine")) {
-      const p = document.createElement("p");
-      p.className = "welcome__share";
-      p.innerHTML = `Your own link: when 3 friends join through it, you're in the <b>Inner Circle</b>. <button class="btn btn--sig btn--sm" type="button">Share your link</button>`;
-      msg.after(p);
-      window.XH.circle(); // has invite codes ready before they tap
-      $("button", p).addEventListener("click", (e) => window.XH.share(e.target, "Listen to Xander Hudson"));
-    }
-    if (!res.founding || !fan) {
-      msg.innerHTML = res.already ? "You're already on the list." : `You're on the list. <span class="scrap">see you soon</span>`;
-      onDone && onDone();
-      return;
-    }
-    msg.innerHTML = `<b>${res.already ? "You're already" : "You're"} Founding Fan No.&nbsp;${pad(fan)}.</b> Early access, for life.`;
-    if (!res.key || res.named) { onDone && onDone(); return; }
-    store("xh_fan_key", res.key);
-    const sign = document.createElement("form");
-    sign.className = "field sign";
-    sign.innerHTML = `
-      <label for="sign-${fan}">Put your name on the fan wall? Anyone can see it on the Founding Fans page.</label>
-      <input id="sign-${fan}" name="name" maxlength="24" autocomplete="nickname" placeholder="First name or @handle">
-      <div class="sign__row"><button class="btn btn--sig btn--sm" type="submit">Sign it</button><button class="sign__skip" type="button">No thanks</button></div>`;
-    msg.after(sign);
-    const done = (text) => { sign.remove(); if (text) msg.insertAdjacentHTML("beforeend", ` ${text}`); onDone && onDone(); };
-    $(".sign__skip", sign).addEventListener("click", () => done(""));
-    sign.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = titleCase(sign.elements.name.value);
-      if (!name) return done("");
-      $("button[type=submit]", sign).disabled = true;
-      send({ type: "wall", key: res.key, name }).then((r) => {
-        if (!r.ok) throw 0;
-        done(`<a href="fans.html#names">See it on the wall.</a>`);
-        dispatchEvent(new CustomEvent("xh:signed"));
-      }).catch(() => done("That didn't save. Try again later from the Founding Fans page."));
-    });
+    if (res.founding && fan) msg.innerHTML = `<b>${res.already ? "You're already" : "You're"} Founding Fan No.&nbsp;${pad(fan)}.</b> New songs first, for life.`;
+    else msg.innerHTML = res.already ? "You're already on the list." : `You're on the list. <span class="scrap">see you soon</span>`;
+    onDone && onDone();
   }
-  window.XH.welcome = welcome;
 
   // Officially in: the orange Join button becomes their number and beats twice, like a heart.
   // Only for new sign-ups. Hidden from screen readers because the message under it says the same.
@@ -182,36 +146,44 @@
   const titleCase = (name) => name.trim().split(/\s+/).map((w) => capital(w[0] !== "@" && w === w.toUpperCase() ? w.toLowerCase() : w)).join(" ");
   document.addEventListener("input", (e) => {
     const i = e.target;
-    if (e.isComposing || !i.matches("input[name=fan_name], .sign input[name=name]")) return;
+    if (e.isComposing || !i.matches("input[name=fan_name], .write input[name=name]")) return;
     const v = i.value.split(" ").map(capital).join(" "), at = i.selectionStart;
     if (v !== i.value) { i.value = v; i.setSelectionRange(at, at); }
   });
 
-  // one form, used by the dialog, the pop-up and the Founding Fans page
+  // Puts someone on the list and remembers them in this browser. Used by the join forms and the postcard (js/message.js).
+  window.XH.joined = joined;
+  const signup = window.XH.signup = async ({ email, name, how, city = "", night = "" }) => {
+    const res = await send({ type: "signup", email, name: titleCase(name), how, city, night, ref: store("xh_ref") || "" });
+    if (res.ok === false) throw new Error("signup");
+    if (!res.already || String(res.fan) !== store("xh_fan")) { // the card's date and shows; a fan coming back gets theirs from the Sheet
+      store("xh_since", res.already ? "" : String(Date.now())); store("xh_nights", "");
+    }
+    store("xh_joined", "1"); store("xh_name", titleCase(name));
+    if (res.fan) store("xh_fan", String(res.fan));
+    if (res.night) addNight(res.night);
+    dispatchEvent(new CustomEvent("xh:joined", { detail: { ...res, city: res.city ? city : "" } }));
+    return res;
+  };
+
+  // one form, used by the dialog and the pop-up
   function wireForm(root, how, onDone, city = "", night = "") {
     const form = $("form", root), msg = $(".form-msg", root), btn = $("button[type=submit]", root);
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const email = form.elements.email.value.trim(), name = titleCase(form.elements.fan_name.value);
       msg.className = "form-msg";
-      if (!name) { msg.textContent = "Add your name. It goes on the fan wall."; msg.classList.add("err"); return; }
+      if (!name) { msg.textContent = "Add your name."; msg.classList.add("err"); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "That email doesn't look right."; msg.classList.add("err"); return; }
       if (!API) { // until the Google Sheet is connected
         location.href = `mailto:${S.contactEmail}?subject=${encodeURIComponent("Add me to the mailing list")}&body=${encodeURIComponent(name + "\n" + email)}`;
         return;
       }
       btn.disabled = true; msg.textContent = "Adding you…";
-      send({ type: "signup", email, name, how, city, night, ref: store("xh_ref") || "" }).then((res) => {
-        if (res.ok === false) throw 0;
-        if (!res.already || String(res.fan) !== store("xh_fan")) { // the card's date and shows; a fan coming back gets theirs from the Sheet
-          store("xh_since", res.already ? "" : String(Date.now())); store("xh_nights", "");
-        }
-        store("xh_joined", "1"); store("xh_name", name);
-        if (res.night) addNight(res.night);
+      signup({ email, name, how, city, night }).then((res) => {
         form.hidden = true;
         if (!res.already) beat(msg, res);
         welcome(msg, res, onDone);
-        dispatchEvent(new CustomEvent("xh:joined", { detail: { ...res, city: res.city ? city : "" } }));
       }).catch(() => {
         msg.textContent = "Something went wrong. Try again in a moment."; msg.classList.add("err");
       }).finally(() => { btn.disabled = false; });
@@ -383,7 +355,7 @@
 
   let dock = null;
   function drawDock() {
-    const home = $(".fans-page .open");
+    const home = $(".hang");
     if (!home || !cardFan()) return;
     if (!dock) {
       dock = document.createElement("button");
@@ -479,8 +451,10 @@
       lean();
     });
   }
+  hideJoin();
+  addEventListener("xh:joined", hideJoin);
   drawDock();
-  // the name on the wall is the one the Sheet tidied up (and the only one a fan has who joined before names were saved here)
+  // the name in the Sheet is the one the Sheet tidied up (and the only one a fan has who joined before names were saved here)
   function wallName() {
     if (!dock) return;
     window.XH.wall().then((w) => {
@@ -489,10 +463,9 @@
     });
   }
   wallName();
-  addEventListener("xh:signed", () => setTimeout(wallName, 50));
   addEventListener("xh:joined", ({ detail: r }) => {
     drawDock();
-    setTimeout(wallName, 900); // js/fans.js fetches the wall again at 400
+    setTimeout(wallName, 900); // js/fans.js fetches the names again at 400
     if (r.night) return void setTimeout(() => showNight(r.night), 1900);
     if (!r.founding || r.already) return;
     if (dock) dock.classList.add("is-out");
@@ -502,7 +475,7 @@
   const formHTML = (id) => `
     <form class="field" novalidate>
       <label class="visually-hidden" for="${id}-name">Your name</label>
-      <input id="${id}-name" name="fan_name" maxlength="24" autocapitalize="words" autocomplete="given-name" placeholder="Your name (goes on the fan wall)" required>
+      <input id="${id}-name" name="fan_name" maxlength="24" autocapitalize="words" autocomplete="given-name" placeholder="Your name" required>
       <label class="visually-hidden" for="${id}">Email address</label>
       <input id="${id}" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required>
       <button class="btn btn--hit" type="submit">Join the list</button>
@@ -545,7 +518,7 @@
       <div class="dialog__card paper">
                 <button class="dialog__close" type="button" aria-label="Close">&times;</button>
         <h2 id="join-title">${night ? "You made it tonight." : city ? `Hear first when I play ${esc(city)}.` : "Get the next postcard first."}</h2>
-        <p>${night ? "Add your name and tonight goes on your card. Already on the list? Use the same email." : city ? "You'll also get new songs and postcard drops." : "New songs, postcard drops and shows near you."} The first 1,000 on the list are <a href="fans.html#pass">Founding Fans</a>, with early access for life.</p>
+        <p>${night ? "Add your name and tonight goes on your card. Already on the list? Use the same email." : city ? "You'll also get new songs and postcard drops." : "New songs, postcard drops and shows near you."} The first 1,000 on the list are Founding Fans: new songs first, for life.</p>
         ${formHTML("join-email")}
       </div>`;
     document.body.appendChild(d);
@@ -589,7 +562,7 @@
       <p>The first 1,000 are Founding Fans, for life.</p>
       ${formHTML("pop-email")}`;
     document.body.appendChild(pop);
-    wireForm(pop, "popup", () => { if (!$(".welcome__share", pop)) setTimeout(hidePop, 3600); }); // stays up if it's showing their link
+    wireForm(pop, "popup", () => setTimeout(hidePop, 3600));
     $(".pop__close", pop).addEventListener("click", () => {
       hidePop();
       store("xh_pop_until", String(Date.now() + 7 * 864e5));
