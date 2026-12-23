@@ -38,6 +38,8 @@
           <span class="gigs__where"><b>${esc(d.city)}</b>${esc(d.venue || "")}</span>
           ${d.tickets ? `<a class="btn btn--sm" href="${esc(d.tickets)}" target="_blank" rel="noopener" data-track="tickets">Tickets</a>` : `<span class="gigs__soon">Tickets soon</span>`}</li>`).join("")}</ul>`
       : `<p class="shows__none">No shows announced yet. <span class="if-new"><a href="#join" data-join>Join the list</a> to hear first.</span></p>`;
+    const home = document.querySelector("#shows"); // the home page only mentions shows once there is one
+    if (home) home.hidden = !shows.length;
     if (html === drawn) return;
     list.innerHTML = drawn = html;
     dispatchEvent(new Event("xh:shows"));

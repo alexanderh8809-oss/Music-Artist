@@ -41,6 +41,12 @@
 .rack__rear--long::before { background-image: url(../images/postcard/back-long.webp); }
 .rack__rear--newyork::before { background-image: url(../images/postcard/back-newyork.webp); }
 .rack__rear--photo::before { background-image: url(../images/postcard/back-photo.webp); }
+/* not out yet: still wrapped, in a real sheet of paper, a little out of the light so the open card is the lit one */
+.pcard--sealed, .rack__rear--sealed { padding: 0; background: url(../images/merch/sealed.webp) center / 100% 100%; filter: brightness(.7); }
+.rack__rear--sealed::before { content: none; }
+.pcard .pcard__mark { position: absolute; right: 7%; top: 5%; width: 44%; height: auto; filter: none; mix-blend-mode: multiply; }
+.rack__slot:nth-child(even) .pcard__mark { transform: rotate(-24deg); }
+.rack__slot:nth-child(3n) .pcard__mark { transform: rotate(17deg); }
 /* cards turning away from you fall into shadow */
 .pcard::after, .rack__rear::after { content: ""; position: absolute; inset: 0; background: #0b0c0e; opacity: var(--shade); pointer-events: none; }
 .rack__slot.is-front .pcard { cursor: pointer; }
@@ -121,7 +127,8 @@
 /* ---------- The opened postcard: on a stack of them, turned over to its story; the song slides out below ---------- */
 .song__empty { background: rgba(19,20,23,.7); border: 1px dashed rgba(242,236,226,.25); padding: 40px 28px; text-align: center; color: var(--bone-dim); }
 .song__empty p { margin: 0 0 6px; font-family: var(--f-head); font-size: 32px; color: var(--bone); }
-.song__empty span { font-size: 15px; }
+.song__empty span { display: block; font-size: 15px; }
+.song__empty .btn { margin-top: 20px; }
 .song { position: relative; z-index: 3; } /* a card on its way out passes in front of the rack */
 .stack { scroll-margin-bottom: 158px; position: relative; aspect-ratio: 1400 / 895; container-type: inline-size; perspective: 1600px; --f-scrap: "Nanum Pen Script", cursive; }
 .stack > i, .out, .out__turn, .out__turn > span { position: absolute; inset: 0; }

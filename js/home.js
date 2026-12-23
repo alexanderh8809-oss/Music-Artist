@@ -200,7 +200,7 @@
   }
 
   /* ---------- Song postcards ---------- */
-  const songs = (window.MERCH || []).filter((m) => !m.featured);
+  const songs = (window.MERCH || []).filter((m) => !m.featured && !m.sealed);
   const grid = $(".music__grid");
   // no covers yet: a plain track list instead of blank squares
   if (!songs.some((m) => m.image)) {
@@ -210,5 +210,6 @@
     <a class="tile" href="merch.html">
       ${m.image ? `<img src="${esc(m.image)}" alt="" decoding="async">` : `<span class="tile__blank" aria-hidden="true">${esc(m.number)}</span>`}
       <span class="tile__title">${esc(m.title)}</span>
-    </a>`).join("");
+    </a>`).join("") + (window.MERCH || []).filter((m) => m.sealed).slice(0, 3).map(() => `
+    <a class="tile tile--sealed" href="merch.html"><img src="images/merch/sealed.webp" alt="" decoding="async"><span class="tile__title">Sealed</span></a>`).join("");
 })();

@@ -45,7 +45,7 @@ window.SITE = {
   presave: {
     song: "Lucia",
     url: "",
-    release: ""
+    release: "2027-01-31T00:00:00-05:00"
   },
 
   // Where people are listening, for the globe on the Music page. Real listener numbers only

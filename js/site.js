@@ -166,6 +166,28 @@
     return res;
   };
 
+  // Just joined: which city they're in, so Xander knows where to play. Lands in the Sheet's "City requests" tab.
+  function askCity(msg, who, onDone) {
+    const f = document.createElement("form");
+    f.className = "field ask-city";
+    f.innerHTML = `<label for="ask-city">What city are you in? I'll write when I play there.</label>
+      <input id="ask-city" name="city" maxlength="40" autocomplete="address-level2" autocapitalize="words" placeholder="Your city" required>
+      <button class="btn" type="submit">Send</button>`;
+    msg.after(f);
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const city = f.elements.city.value.trim(), btn = $("button", f);
+      if (!city) return;
+      btn.disabled = true;
+      // the same sign-up again: they're already on the list, so it only adds the city
+      send({ type: "signup", ...who, how: "city", city }).then((r) => {
+        if (!r.city) throw new Error("city");
+        f.innerHTML = `<p role="status">Got it. I'll write when I play there.</p>`;
+        onDone && onDone();
+      }).catch(() => { btn.disabled = false; btn.textContent = "Try again"; });
+    });
+  }
+
   // one form, used by the dialog and the pop-up
   function wireForm(root, how, onDone, city = "", night = "") {
     const form = $("form", root), msg = $(".form-msg", root), btn = $("button[type=submit]", root);
@@ -184,6 +206,7 @@
         form.hidden = true;
         if (!res.already) beat(msg, res);
         welcome(msg, res, onDone);
+        if (!city && !night) askCity(msg, { email, name }, onDone);
       }).catch(() => {
         msg.textContent = "Something went wrong. Try again in a moment."; msg.classList.add("err");
       }).finally(() => { btn.disabled = false; });
@@ -562,7 +585,8 @@
       <p>The first 1,000 are Founding Fans, for life.</p>
       ${formHTML("pop-email")}`;
     document.body.appendChild(pop);
-    wireForm(pop, "popup", () => setTimeout(hidePop, 3600));
+    let done = 0; // it stays up to ask for their city, and leaves once they've answered
+    wireForm(pop, "popup", () => { if (done++) setTimeout(hidePop, 2400); });
     $(".pop__close", pop).addEventListener("click", () => {
       hidePop();
       store("xh_pop_until", String(Date.now() + 7 * 864e5));
