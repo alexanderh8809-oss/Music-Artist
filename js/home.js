@@ -215,6 +215,6 @@
     <a class="tile" href="merch.html">
       ${m.image ? `<img src="${esc(m.image)}" alt="" decoding="async">` : `<span class="tile__blank" aria-hidden="true">${esc(m.number)}</span>`}
       <span class="tile__title">${esc(m.title)}</span>
-    </a>`).join("") + (window.MERCH || []).filter((m) => m.sealed).slice(0, 3).map((m) => `
-    <a class="tile tile--sealed" href="merch.html"><img src="images/merch/sealed-${esc(m.id)}.webp" alt="" decoding="async"><span class="tile__title">Sealed</span></a>`).join("");
+    </a>`).join("") + (window.MERCH || []).filter((m) => m.sealed).slice(0, 3).map(() => `
+    <a class="tile tile--sealed" href="merch.html"><img src="images/merch/sealed.webp" alt="" decoding="async"><span class="tile__title">Sealed</span></a>`).join("");
 })();

@@ -25,8 +25,8 @@
   // each slot: the postcard in its wire pocket, and a real scanned back for when it's on the far side of the rack
   const backs = ["long", "newyork", "photo"];
   spin.innerHTML = cards.map((m, i) => `<div class="rack__slot" data-i="${i}">
-      ${m.sealed ? `<article class="pcard pcard--sealed"><img src="images/merch/sealed-${esc(m.id)}.webp" alt="" width="640" height="960" draggable="false"><button type="button" aria-label="A sealed song"></button></article>
-      <div class="rack__rear rack__rear--${backs[i % 3]} rack__rear--sealed" aria-hidden="true"></div>` : `<article class="pcard">${m.image ? `<img src="${esc(m.image)}" alt="" width="640" height="960" draggable="false">` : `<div class="ph" aria-hidden="true"></div>`}<h3>${esc(m.title)}</h3><button type="button" aria-label="Open ${esc(m.title)}"></button></article>
+      ${m.sealed ? `<article class="pcard pcard--sealed"><img class="pcard__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300" draggable="false"><button type="button" aria-label="A sealed song"></button></article>
+      <div class="rack__rear rack__rear--sealed" aria-hidden="true"></div>` : `<article class="pcard">${m.image ? `<img src="${esc(m.image)}" alt="" width="640" height="960" draggable="false">` : `<div class="ph" aria-hidden="true"></div>`}<h3>${esc(m.title)}</h3><button type="button" aria-label="Open ${esc(m.title)}"></button></article>
       <div class="rack__rear rack__rear--${backs[i % 3]}" aria-hidden="true"></div>`}<i class="rack__pocket" aria-hidden="true"></i>
     </div>`).join("");
   const slots = [...spin.children], n = slots.length, step = 360 / n;
