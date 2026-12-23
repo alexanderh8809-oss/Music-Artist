@@ -27,5 +27,17 @@ function fakeGoogle(tabs, props) {
     getUuid: () => "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)),
     computeHmacSha256Signature: (t, k) => Array.from({ length: 32 }, (_, i) => (hash(k + i + t, 2166136261 + i) & 255) - 128)
   };
+  const pad = (n) => String(n).padStart(2, "0");
+  this.Utilities.newBlob = (d) => ({ getBytes: () => unescape(encodeURIComponent(String(d))) });
+  this.Utilities.formatDate = (d, tz, f) => { // New York in winter
+    const n = new Date(d.getTime() - 5 * 36e5);
+    return f === "H" ? String(n.getUTCHours()) : f === "yyyy-MM-dd" ? n.getUTCFullYear() + "-" + pad(n.getUTCMonth() + 1) + "-" + pad(n.getUTCDate())
+      : n.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  };
+  this.MailApp = { sent: [], quota: 100, getRemainingDailyQuota() { return this.quota; },
+    sendEmail(m) { if (/^bad@/.test(m.to)) throw "Invalid email"; this.quota--; this.sent.push(m); } };
+  this.Session = { getEffectiveUser: () => ({ getEmail: () => "me@me.com" }) };
+  this.ScriptApp = { getService: () => ({ getUrl: () => "https://script.google.com/macros/s/x/exec" }) };
+  this.HtmlService = { createHtmlOutput: (t) => ({ setTitle: () => t }) };
   return ss;
 }

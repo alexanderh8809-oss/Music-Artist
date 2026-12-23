@@ -7,13 +7,13 @@
   const box = document.querySelector(".ticker");
   if (!box) return;
   const esc = window.XH.esc;
-  const P = S.presave || {};
-  const presaving = P.url && !(Date.parse(P.release) <= Date.now());
-  const fallback = (presaving && P.url) || (S.links && S.links.spotify) || "#songs";
-  let shown = "";
+  let shown = "", last = [];
 
   function draw(lines) {
-    const sig = JSON.stringify(lines);
+    last = lines;
+    const P = S.presave || {}, presaving = P.url && !(Date.parse(P.release) <= Date.now());
+    const fallback = (presaving && P.url) || (S.links && S.links.spotify) || "#songs";
+    const sig = JSON.stringify([lines, fallback]);
     if (sig === shown) return;
     shown = sig;
     if (!lines.length) { box.hidden = true; box.innerHTML = ""; return; }
@@ -31,6 +31,7 @@
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem("xh_announce")); } catch {}
   draw(Array.isArray(cached) ? cached : S.announcements || []);
+  addEventListener("xh:next", () => draw(last));
   if (!API) return;
   fetch(API + "?announcements=1").then((r) => r.json()).then((d) => {
     if (!d.ok || !Array.isArray(d.lines)) return; // never set on the dashboard: keep config.js

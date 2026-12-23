@@ -119,6 +119,9 @@
   };
 
   /* ---------- The next song takes over the opening: its name stands in the street, counting down (content/config.js presave) ---------- */
+  let clockTimer;
+  const poster = () => {
+  clearInterval(clockTimer);
   const ps = S.presave || {}, out = Date.parse(ps.release), DAY = 864e5;
   if (ps.song && !(out + 14 * DAY <= Date.now())) {
     const name = esc(ps.song), photo = "images/tour/new-york.jpg"; // Luke Stackpoole, Unsplash
@@ -151,23 +154,22 @@
     $(".stage__name").innerHTML = `<span class="sr">Xander Hudson. Next song: ${name}</span>`;
     const when = $(".next__when", el), clock = $(".next__clock", el), btn = $(".stage__bio .btn");
     if (ps.url) { btn.removeAttribute("data-join"); btn.href = ps.url; btn.target = "_blank"; btn.rel = "noopener"; btn.dataset.track = "presave"; btn.textContent = "Pre-save"; }
-    else btn.textContent = "Tell me when it's out";
+    else { btn.dataset.join = ""; btn.setAttribute("href", "#join"); btn.removeAttribute("target"); delete btn.dataset.track; btn.textContent = "Tell me when it's out"; }
     if (isNaN(out)) when.textContent = "Coming soon";
     else {
       when.textContent = new Date(out).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
       clock.innerHTML = ["days", "hrs", "min", "sec"].map((u) => `<span><b></b>${u}</span>`).join("");
       const nums = clock.querySelectorAll("b");
-      let t;
       const tick = () => {
         const s = Math.floor((out - Date.now()) / 1000);
         clock.hidden = s <= 0;
-        if (s <= 0) { when.textContent = "Out now"; btn.textContent = ps.url ? "Listen" : "Join my mailing list"; clearInterval(t); return; }
+        if (s <= 0) { when.textContent = "Out now"; btn.textContent = ps.url ? "Listen" : "Join my mailing list"; clearInterval(clockTimer); return; }
         [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((n, i) => {
           const v = String(n).padStart(2, "0");
           if (nums[i].textContent !== v) nums[i].textContent = v;
         });
       };
-      t = setInterval(tick, 1000); tick();
+      clockTimer = setInterval(tick, 1000); tick();
     }
     // the letters drift a little behind the person as the mouse moves
     if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
@@ -175,6 +177,9 @@
       pin.addEventListener("pointermove", (e) => { g.style.transform = `translateX(${(0.5 - e.clientX / innerWidth) * 26}px)`; });
     }
   }
+  };
+  poster();
+  addEventListener("xh:next", poster); // Release Engine changed it since this page was drawn
   if (sp) {
     listen.innerHTML = `<div class="listen__player"></div>`;
     show();
@@ -210,6 +215,6 @@
     <a class="tile" href="merch.html">
       ${m.image ? `<img src="${esc(m.image)}" alt="" decoding="async">` : `<span class="tile__blank" aria-hidden="true">${esc(m.number)}</span>`}
       <span class="tile__title">${esc(m.title)}</span>
-    </a>`).join("") + (window.MERCH || []).filter((m) => m.sealed).slice(0, 3).map(() => `
-    <a class="tile tile--sealed" href="merch.html"><img src="images/merch/sealed.webp" alt="" decoding="async"><span class="tile__title">Sealed</span></a>`).join("");
+    </a>`).join("") + (window.MERCH || []).filter((m) => m.sealed).slice(0, 3).map((m) => `
+    <a class="tile tile--sealed" href="merch.html"><img src="images/merch/sealed-${esc(m.id)}.webp" alt="" decoding="async"><span class="tile__title">Sealed</span></a>`).join("");
 })();

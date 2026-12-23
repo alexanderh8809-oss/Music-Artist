@@ -10,6 +10,16 @@
   window.XH = { $, esc };
 
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+  /* ---------- The next song: Release Engine sets it (backend ?next=1). content/config.js presave is the backup.
+     The last one this browser saw shows at once; a change is swapped in through "xh:next". ---------- */
+  const setNext = (n) => { if (!n || typeof n.song !== "string") return false; const was = JSON.stringify(S.presave); S.presave = { song: n.song, url: n.url || "", release: n.release || "" }; return was !== JSON.stringify(S.presave); };
+  try { setNext(JSON.parse(store("xh_next"))); } catch {}
+  if (API && $(".stage, .rack")) fetch(API + "?next=1").then((r) => r.json()).then((d) => {
+    if (!d.next) return;
+    store("xh_next", JSON.stringify(d.next));
+    if (setNext(d.next)) dispatchEvent(new Event("xh:next"));
+  }).catch(() => {});
+
   const page = location.pathname.replace(/^.*\//, "") || "index.html";
   const editing = new URLSearchParams(location.search).has("edit");
 

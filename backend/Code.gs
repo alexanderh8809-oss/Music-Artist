@@ -24,6 +24,9 @@
       to hear when you play their city ("City requests" tab).
    12. Keeps the postcards fans write on the Fans page ("Postcards" tab) and shows them there.
    13. Checks fans in at your shows with a QR code ("Concerts" tab), for the back of their Founding Fan card.
+   14. Emails the mailing list 3 days before a song comes out and again on release day. You set it up
+      in Release Engine (Releases > Fan emails); it checks every hour, and logs to the "Release emails" tab.
+   15. Keeps the next song's name, date and link for the home and Music pages. Release Engine sends them on every save.
    7. Takes fan wall uploads ("Send yours" on the home page): the file
       goes to the "Fan wall uploads" folder in your Drive, a row goes to
       the "Submissions" tab, and you get an email.
@@ -32,13 +35,13 @@
    ============================================================ */
 
 const TZ = "America/New_York";
-const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", INNER = "Inner Circle", SUBMIT = "Submissions", CITIES = "City requests", CARDS = "Postcards", NIGHTS = "Concerts";
+const SUBS = "Subscribers", EVENTS = "Events", INQ = "Inquiries", SHARES = "Shares", UNLOCK = "Unlock", INNER = "Inner Circle", SUBMIT = "Submissions", CITIES = "City requests", CARDS = "Postcards", NIGHTS = "Concerts", MAILS = "Release emails";
 // Fan wall uploads. "Posted" is yours to tick once it's on the wall.
 const SUBMIT_HEAD = ["Time", "Name or @", "What", "Message", "File", "Link", "Page", "Visitor", "Posted"];
 const FOUNDING = 1000; // the first this-many signups are Founding Fans, for life
 // Fan # and Founding never change once written. "Show on wall" is a checkbox: untick it to hide a name.
 // It ticks itself for normal names; names that look rude start unticked, so tick them only if they're fine.
-const SUB_HEAD = ["Time", "Email", "Source", "Page", "Visitor", "How", "Fan #", "Founding", "Wall name", "Show on wall", "Key", "Ref"];
+const SUB_HEAD = ["Time", "Email", "Source", "Page", "Visitor", "How", "Fan #", "Founding", "Wall name", "Show on wall", "Key", "Ref", "Emails off"];
 // One row per new person a fan's share link brought: "listen" (opened it) or "join" (joined the list).
 // "Counts" is a checkbox on joins: it unticks itself when a join looks faked ("Why not" says why). Tick or untick it to overrule.
 const SHARE_HEAD = ["Time", "Fan #", "Visitor", "Kind", "Counts", "Why not", "Friend", "Device"];
@@ -50,6 +53,8 @@ const NIGHT_HEAD = ["Time", "Show", "Fan #", "Name", "Counts"];
 // Postcards fans write on the Fans page. "Show on site" is a checkbox: untick it to take one down.
 // It starts unticked when the words look rude or carry a link, handle or number ("Why not" says why).
 const CARD_HEAD = ["Time", "Name", "Email", "Message", "Show on site", "Why not", "Page", "Visitor"];
+// One row per release email sent (or that failed: "Problem" says why). It's how nobody gets the same one twice.
+const MAIL_HEAD = ["Time", "Email", "Song", "Which", "Problem"];
 const INNER_HEAD = ["Demo title", "Private link"];
 const CIRCLE = 3; // friends who must join through a fan's links
 // Row 2: the demo fans break open by sharing. Preview plays for everyone; the full link stays secret until the goal.
@@ -61,7 +66,7 @@ const EV_HEAD = ["Time", "Visitor", "Session", "Event", "Page", "Source", "Refer
    It makes the tabs and your admin key, and numbers anyone who joined before fan numbers existed. */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD], [UNLOCK, UNLOCK_HEAD], [INNER, INNER_HEAD], [SUBMIT, SUBMIT_HEAD], [CITIES, CITY_HEAD]].forEach(([name, head]) => {
+  [[SUBS, SUB_HEAD], [EVENTS, EV_HEAD], [INQ, INQ_HEAD], [SHARES, SHARE_HEAD], [UNLOCK, UNLOCK_HEAD], [INNER, INNER_HEAD], [SUBMIT, SUBMIT_HEAD], [CITIES, CITY_HEAD], [MAILS, MAIL_HEAD]].forEach(([name, head]) => {
     const sh = ss.getSheetByName(name) || ss.insertSheet(name);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
     sh.setFrozenRows(1);
@@ -80,6 +85,9 @@ function setup() {
   }
   MailApp.getRemainingDailyQuota(); // asks for permission to email you industry messages
   uploadFolder(); // asks for permission to save fan uploads to your Drive
+  if (!ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === "sendReleaseEmails")) {
+    ScriptApp.newTrigger("sendReleaseEmails").timeBased().everyHours(1).create();
+  }
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty("ADMIN_KEY")) props.setProperty("ADMIN_KEY", Utilities.getUuid().replace(/-/g, "").slice(0, 20));
   Logger.log("Your admin key (paste it into the dashboard): " + props.getProperty("ADMIN_KEY"));
@@ -107,6 +115,8 @@ function doPost(e) {
     if (body.type === "tour") return json(saveTour(body));
     if (body.type === "shows") return json(saveShows(body));
     if (body.type === "city") return json(wantCity(ss, body));
+    if (body.type === "next") return json(saveNext(body));
+    if (body.type === "release") return json(saveRelease(body));
     if (body.type === "attend") return json(attend(ss, body));
     if (body.type === "events" && Array.isArray(body.events)) {
       const rows = body.events.slice(0, 50).map(eventRow);
@@ -128,6 +138,7 @@ function addSubscriber(ss, b) {
   const sh = ss.getSheetByName(SUBS);
   const dupe = sh.getRange("B:B").createTextFinder(email).matchEntireCell(true).findNext();
   if (dupe) {
+    sh.getRange(dupe.getRow(), 13).setValue(""); // joining again turns their emails back on
     const fan = Number(sh.getRange(dupe.getRow(), 7).getValue()) || dupe.getRow() - 1;
     return { ok: true, already: true, fan, founding: fan <= FOUNDING, city: addCity(ss, b.city, email, b.visitor), night: addNight(ss, b.night, fan) };
   }
@@ -601,12 +612,122 @@ function cityRequests(ss) {
   return Object.keys(m).map((k) => m[k]).sort((a, b) => b.emails.length - a.emails.length);
 }
 
+/* ---------- The next song, for the home page's poster and the Music page ---------- */
+// Script Property NEXT: every release in Release Engine, [{ song, release, url, listen }], soonest first.
+// Only the current one is ever given out, so songs planned after it stay secret.
+function saveNext(b) {
+  const props = PropertiesService.getScriptProperties(), link = (v) => (/^https:\/\/\S+$/.test(v) ? clip(v, 500) : "");
+  if (!b.key || b.key !== props.getProperty("ADMIN_KEY")) return { ok: false, error: "key" };
+  const list = (Array.isArray(b.songs) ? b.songs : []).map((s) => ({ song: clip(s.song, 120).trim(), release: clip(s.release, 30), url: link(s.url), listen: link(s.listen) }))
+    .filter((s) => s.song && Date.parse(s.release) > Date.now() - 14 * 864e5).sort((x, y) => Date.parse(x.release) - Date.parse(y.release)).slice(0, 8);
+  const raw = JSON.stringify(list);
+  if (Utilities.newBlob(raw).getBytes().length > 9000) return { ok: false, error: "long" };
+  props.setProperty("NEXT", raw);
+  return { ok: true };
+}
+function nextSong(now) { // null = never sent (the site uses content/config.js). A song stays for two weeks after it's out.
+  const raw = PropertiesService.getScriptProperties().getProperty("NEXT");
+  if (!raw) return null;
+  const s = JSON.parse(raw).find((x) => Date.parse(x.release) + 14 * 864e5 > now);
+  return s ? { song: s.song, url: (Date.parse(s.release) <= now && s.listen) || s.url, release: s.release } : { song: "", url: "", release: "" };
+}
+
+/* ---------- Release emails: 3 days before a song, and the day it's out ---------- */
+// Script Property RELEASES: { id: { title, date, link, address, api, soon: { subject, body }, out: { subject, body } } }.
+// Release Engine sends it when you turn the emails on, and again whenever the date, name or link changes.
+// shortcut: a normal Gmail account may email about 100 people a day; leftovers go out over the next days while the email
+// is still true. Past roughly 90 fans, move the sending to an email service.
+const SEND_HOUR = 9, SPARE = 10; // New York time; SPARE keeps some of the day's emails for postcards and messages to you
+const releases = () => JSON.parse(PropertiesService.getScriptProperties().getProperty("RELEASES") || "{}");
+const nyc = (d, f) => Utilities.formatDate(d, TZ, f);
+const daysTo = (date, now) => Math.round((Date.parse(date) - Date.parse(nyc(now, "yyyy-MM-dd"))) / 864e5);
+function dueMail(date, now) { // "soon", "out" or ""
+  const n = daysTo(date, now);
+  return Number(nyc(now, "H")) < SEND_HOUR ? "" : n > 0 && n <= 3 ? "soon" : n <= 0 && n > -3 ? "out" : "";
+}
+function saveRelease(b) {
+  const props = PropertiesService.getScriptProperties(), all = releases(), id = clip(b.id, 40);
+  if (!b.key || b.key !== props.getProperty("ADMIN_KEY")) return { ok: false, error: "key" };
+  if (!id) return { ok: false, error: "id" };
+  if (!b.off && !SpreadsheetApp.getActiveSpreadsheet().getSheetByName(MAILS)) return { ok: false, error: "setup" }; // setup also makes the hourly timer
+  if (b.off) delete all[id];
+  else {
+    const words = (m) => ({ subject: clip(m && m.subject, 150).replace(/\s+/g, " ").trim(), body: clip(m && m.body, 1500).trim() });
+    const r = { title: clip(b.title, 120).trim(), date: clip(b.date, 10), link: clip(b.link, 500), address: clip(b.address, 200).trim(),
+      api: clip(b.api, 300), soon: words(b.soon), out: words(b.out) };
+    if (!r.title || !/^\d{4}-\d\d-\d\d$/.test(r.date) || !/^https:\/\/\S+$/.test(r.link) || !r.address
+      || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(r.api)
+      || !r.soon.subject || !r.soon.body || !r.out.subject || !r.out.body) return { ok: false, error: "fields" };
+    if (b.test) {
+      const to = props.getProperty("NOTIFY_EMAIL") || Session.getEffectiveUser().getEmail();
+      ["soon", "out"].forEach((which) => { const m = letter(r, which, "", to); m.subject = "[Test] " + m.subject; MailApp.sendEmail(m); });
+      return { ok: true, tested: true };
+    }
+    all[id] = r;
+  }
+  Object.keys(all).forEach((k) => { if (daysTo(all[k].date, new Date()) < -30) delete all[k]; });
+  const raw = JSON.stringify(all);
+  if (Utilities.newBlob(raw).getBytes().length > 9000) return { ok: false, error: "long" }; // one Script Property holds 9 KB
+  props.setProperty("RELEASES", raw);
+  return { ok: true };
+}
+const escHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const leaveCode = (email) => to36(mac("leave" + String(email).toLowerCase()));
+function letter(r, which, name, to) {
+  const date = nyc(new Date(r.date + "T17:00:00Z"), "EEEE, MMMM d");
+  const fill = (t) => t.replace(/ ?\{name\}/g, (m) => (name ? m.replace("{name}", () => name) : "")).replace(/\{song\}/g, () => r.title)
+    .replace(/\{date\}/g, () => date).replace(/\{link\}/g, () => r.link);
+  const off = r.api + "?leave=" + encodeURIComponent(to) + "&code=" + leaveCode(to), text = fill(r[which].body);
+  const why = "You're getting this because you joined Xander Hudson's mailing list.";
+  return { to, name: "Xander Hudson", subject: fill(r[which].subject),
+    body: text + "\n\n--\n" + why + "\nStop these emails: " + off + "\n" + r.address,
+    htmlBody: '<div style="font:16px/1.5 sans-serif">' + escHtml(text).replace(/https:\/\/[^\s<]+/g, (u) => '<a href="' + u + '">' + u + "</a>").replace(/\n/g, "<br>")
+      + '</div><p style="font:12px/1.5 sans-serif;color:#777">' + why + ' <a href="' + escHtml(off) + '">Stop these emails</a><br>' + escHtml(r.address) + "</p>" };
+}
+/* Runs every hour (setup makes the timer). Each email is logged as it goes, so a stopped run carries on where it left off. */
+function sendReleaseEmails() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), all = releases(), now = new Date(), start = Date.now();
+  let left = MailApp.getRemainingDailyQuota() - SPARE;
+  Object.keys(all).forEach((id) => {
+    const r = all[id], which = dueMail(r.date, now);
+    if (!which) return;
+    const log = ss.getSheetByName(MAILS), tag = id + " " + which, tries = {};
+    rowsOf(log).filter((x) => x[3] === tag).forEach((x) => { tries[x[1]] = (tries[x[1]] || 0) + (x[4] ? 1 : 3); }); // sent, or failed 3 times: done
+    rowsOf(ss.getSheetByName(SUBS)).forEach((s) => {
+      const email = String(s[1]).toLowerCase();
+      if (!email || s[12] || tries[email] >= 3 || left <= 0 || Date.now() - start > 27e4) return; // Google stops a run at 6 minutes
+      let problem = "";
+      try { MailApp.sendEmail(letter(r, which, rude(s[8]) ? "" : String(s[8] || "").split(" ")[0], email)); } catch (err) { problem = clip(err, 200) || "failed"; }
+      left--;
+      log.appendRow([new Date(), email, plain(r.title), tag, plain(problem)]);
+    });
+  });
+}
+function releaseMail(ss, subs) { // for Release Engine: who will get them, and how many went out
+  if (!ss.getSheetByName(MAILS)) return undefined; // setup hasn't been run since this was added
+  const sent = {};
+  rowsOf(ss.getSheetByName(MAILS)).filter((x) => !x[4]).forEach((x) => { sent[x[3]] = (sent[x[3]] || 0) + 1; });
+  return { fans: subs.filter((s) => s[1] && !s[12]).length, perDay: MailApp.getRemainingDailyQuota() - SPARE, sent, on: Object.keys(releases()) };
+}
+/* The "Stop these emails" link. It asks once, because mail apps open links by themselves to check them. */
+function leave(p) {
+  const email = clip(p.leave, 120).trim().toLowerCase(), good = p.code === leaveCode(email);
+  const hit = good && SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUBS).getRange("B:B").createTextFinder(email).matchEntireCell(true).findNext();
+  if (hit && p.yes) SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUBS).getRange(hit.getRow(), 13).setValue("Yes");
+  const api = ScriptApp.getService().getUrl();
+  return HtmlService.createHtmlOutput('<div style="font:18px/1.5 sans-serif;text-align:center;padding:15vh 20px">' + (!hit ? "This link doesn't work. Reply to the email and Xander will take you off."
+    : p.yes ? "Done. You won't get any more emails."
+    : "Stop getting Xander Hudson's emails?<br><br><a target=\"_top\" href=\"" + escHtml(api + "?leave=" + encodeURIComponent(email) + "&code=" + p.code + "&yes=1") + '">Yes, stop them</a>') + "</div>").setTitle("Xander Hudson");
+}
+
 /* ---------- Reads for the private dashboard ---------- */
 function doGet(e) {
   const p = e.parameter || {};
+  if (p.leave) return leave(p);
   if (p.wall) return json(wall());
   if (p.postcards) return json(postcards());
   if (p.announcements) return json(announcements());
+  if (p.next) return json({ ok: true, next: nextSong(Date.now()) });
   if (p.socials) return json(socials());
   if (p.epkwords) return json(epkWords());
   if (p.tour) return json(tour());
@@ -683,6 +804,7 @@ function stats(days, withMembers) {
     places: count(visits, (r) => place(r[9])),
     devices: count(visits, (r) => r[8]),
     cities: cityRequests(ss),
+    releaseMail: releaseMail(ss, subs),
     clicks: count(of("outbound_click"), (r) => r[7]),
     postcards: count(ev.filter((r) => r[3] === "song_play" || r[3] === "postcard_flip"), (r) => (r[3] === "song_play" ? "Played: " : "Flipped: ") + r[7]),
     journey,

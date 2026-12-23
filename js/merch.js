@@ -8,16 +8,25 @@
   const cards = all.filter((m) => !m.featured), set = !soon && all.find((m) => m.featured);
   const rack = $(".rack"), stage = $(".rack__stage"), spin = $(".rack__spin"), now = $(".rack__now"), song = $(".song");
   // the next song (content/config.js presave): what its card and the rack's sign say until it's out, and after
-  const ps = (window.SITE || {}).presave || {}, out = Date.parse(ps.release), waiting = !(out <= Date.now());
-  const date = isNaN(out) ? "Coming soon" : new Date(out).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
-  if (ps.song) $(".rack__sign").innerHTML = `${esc(ps.song)} <small>${waiting ? esc(date) : "Out now"}</small>`;
+  let ps, out, waiting, date;
+  const readNext = () => {
+    ps = (window.SITE || {}).presave || {}; out = Date.parse(ps.release); waiting = !(out <= Date.now());
+    date = isNaN(out) ? "Coming soon" : new Date(out).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
+    if (ps.song) $(".rack__sign").innerHTML = `${esc(ps.song)} <small>${waiting ? esc(date) : "Out now"}</small>`;
+  };
+  readNext();
+  addEventListener("xh:next", () => { // Release Engine changed it since this page was drawn
+    readNext();
+    const m = cards.find((c) => c.id === openId), buy = $(".mail__buy", song);
+    if (m && !m.sealed && buy) buy.outerHTML = next(m);
+  });
   const flat = matchMedia("(prefers-reduced-motion: reduce)").matches || !CSS.supports("transform-style", "preserve-3d");
 
   // each slot: the postcard in its wire pocket, and a real scanned back for when it's on the far side of the rack
   const backs = ["long", "newyork", "photo"];
   spin.innerHTML = cards.map((m, i) => `<div class="rack__slot" data-i="${i}">
-      ${m.sealed ? `<article class="pcard pcard--sealed"><img class="pcard__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300" draggable="false"><button type="button" aria-label="A sealed song"></button></article>
-      <div class="rack__rear rack__rear--sealed" aria-hidden="true"></div>` : `<article class="pcard">${m.image ? `<img src="${esc(m.image)}" alt="" width="640" height="960" draggable="false">` : `<div class="ph" aria-hidden="true"></div>`}<h3>${esc(m.title)}</h3><button type="button" aria-label="Open ${esc(m.title)}"></button></article>
+      ${m.sealed ? `<article class="pcard pcard--sealed"><img src="images/merch/sealed-${esc(m.id)}.webp" alt="" width="640" height="960" draggable="false"><button type="button" aria-label="A sealed song"></button></article>
+      <div class="rack__rear rack__rear--${backs[i % 3]} rack__rear--sealed" aria-hidden="true"></div>` : `<article class="pcard">${m.image ? `<img src="${esc(m.image)}" alt="" width="640" height="960" draggable="false">` : `<div class="ph" aria-hidden="true"></div>`}<h3>${esc(m.title)}</h3><button type="button" aria-label="Open ${esc(m.title)}"></button></article>
       <div class="rack__rear rack__rear--${backs[i % 3]}" aria-hidden="true"></div>`}<i class="rack__pocket" aria-hidden="true"></i>
     </div>`).join("");
   const slots = [...spin.children], n = slots.length, step = 360 / n;

@@ -35,7 +35,7 @@ Go to **https://xanderhudson.com/admin.html** and paste your admin key. Your bro
 
 **If you change Code.gs later:**
 1. Paste the new code over the old (step 2), and **Save**.
-2. Run **setup** again (step 3). It adds any new columns and tabs, and keeps all your data. If Google asks for permission again, allow it. The October 29, 2026 version asks to **send email as you**, so industry messages reach your inbox.
+2. Run **setup** again (step 3). It adds any new columns and tabs, and keeps all your data. If Google asks for permission again, allow it. The October 29, 2026 version asks to **send email as you**, so industry messages reach your inbox. The December 23, 2026 version (release emails) also asks to **run when you're not present**, for its hourly check.
 3. Deploy → **Manage deployments** → ✏️ edit → Version: **New version** → Deploy. The URL stays the same.
 
 **Privacy:** the site only stores what's needed: emails people type in, a name only if a Founding Fan chooses to sign the register, messages sent from the Industry page, plus anonymous visit info: a random visitor ID kept in their browser, the page, where they came from, time zone and device type. No IP addresses, no third-party trackers.

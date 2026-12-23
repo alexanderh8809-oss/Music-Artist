@@ -42,6 +42,7 @@ window.SITE = {
   // release: year-month-day, then time, e.g. "2027-01-01T00:00:00-05:00" (-05:00 = New York time).
   // While it's "", the poster says "Coming soon". url: your pre-save link (DistroKid, Feature.fm...) turns the button into Pre-save.
   // It says "Out now" for two weeks after the release, then the normal opening comes back. Leave song "" to hide it.
+  // Release Engine changes this by itself (Releases > save); these values are only the backup if it can't be reached.
   presave: {
     song: "Lucia",
     url: "",
