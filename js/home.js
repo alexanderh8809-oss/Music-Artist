@@ -19,7 +19,9 @@
 
   /* ---------- The opening photo is colour graded as the page opens (js/grade.js), whatever photo is in index.html ---------- */
   (async () => {
-    const photo = $(".stage__door img"), graded = photo.cloneNode();
+    const photo = $(".stage__door img");
+    if (!photo) return;
+    const graded = photo.cloneNode();
     graded.src = URL.createObjectURL(await window.gradePhoto(await (await fetch(photo.src)).blob(), 0));
     await graded.decode();
     photo.after(graded);
@@ -116,26 +118,61 @@
     seat(); narrow.addEventListener("change", seat);
   };
 
-  /* ---------- The arrival board: counts down to the next song (content/config.js presave) ---------- */
-  const ps = S.presave || {}, out = Date.parse(ps.release), board = $(".board");
-  if (ps.song && !(out <= Date.now())) {
-    const when = isNaN(out) ? "Date to be announced" : new Date(out).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" });
-    board.innerHTML = `<p class="board__head">Next arrival</p>
-      <p class="board__row"><span>${esc(ps.song)}</span><span class="board__eta">Soon</span></p>
-      <p class="board__row board__row--sub"><span>${when}</span><span class="board__clock" aria-hidden="true"></span></p>
-      ${ps.url ? `<a class="btn btn--hit" href="${esc(ps.url)}" target="_blank" rel="noopener" data-track="presave">Pre-save</a>` : ""}`;
-    board.hidden = false;
-    if (!isNaN(out)) {
-      const pad = (n) => String(n).padStart(2, "0"), eta = $(".board__eta", board), clock = $(".board__clock", board);
+  /* ---------- The next song takes over the opening: its name stands in the street, counting down (content/config.js presave) ---------- */
+  const ps = S.presave || {}, out = Date.parse(ps.release), DAY = 864e5;
+  if (ps.song && !(out + 14 * DAY <= Date.now())) {
+    const name = esc(ps.song), photo = "images/tour/new-york.jpg"; // Luke Stackpoole, Unsplash
+    const el = document.createElement("div");
+    el.className = "next";
+    // One drawing, so the letters and the person crossing in front of them always line up
+    el.innerHTML = `<svg class="next__scene" viewBox="0 0 1280 1600" aria-hidden="true">
+        <defs>
+          <clipPath id="nx-street"><rect x="-400" y="0" width="2080" height="1074"/></clipPath>
+          <clipPath id="nx-person"><polygon id="nx-shape" points="536,1030 539,1017 547,1004 558,994 576,990.6 602,990.6 605.2,979 606.8,979 605.4,991.6 622,995 638,1002 654,1009 668,1021 675,1032 680,1042 692,1052 678,1044 654,1043.6 632,1045 636,1056 642,1070 646,1090 650,1110 653,1130 664,1146 653,1150 653,1170 658,1194 668,1208 679,1230 680,1239 687,1242 690.6,1255 674,1259 654,1260 643.6,1256 659,1244 657,1228 642,1204 632,1190 628,1188 616,1208 596,1244 591,1263 576,1258 560,1248 553,1240 578,1237 585,1230 594,1208 604,1180 603,1150 598,1118 590,1106 594,1094 608,1088 610,1066 612,1050 596,1037 576,1033 550,1031"/></clipPath>
+          <linearGradient id="nx-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1613"/><stop offset=".5" stop-color="#6b4a35"/><stop offset=".68" stop-color="#c9a184"/><stop offset=".8" stop-color="#8d8078"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient>
+          <linearGradient id="nx-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".2" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+          <linearGradient id="nx-end" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0c" stop-opacity="0"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient>
+          <mask id="nx-wet"><rect x="0" y="1200" width="1280" height="330" fill="url(#nx-fade)"/></mask>
+        </defs>
+        <image href="${photo}" width="1280" height="1600"/>
+        <rect width="1280" height="1600" fill="url(#nx-dusk)" style="mix-blend-mode:multiply"/>
+        <g mask="url(#nx-wet)"><text class="next__wet" transform="matrix(1 0 0 -1 0 2270)" x="614" y="1070">${name}</text></g>
+        <g clip-path="url(#nx-street)"><g class="next__drift"><text class="next__song" x="614" y="1070">${name}</text></g></g>
+        <image href="${photo}" width="1280" height="1600" clip-path="url(#nx-person)"/>
+        <use href="#nx-shape" fill="#b98d6c" style="mix-blend-mode:multiply"/>
+        <rect y="1250" width="1280" height="352" fill="url(#nx-end)"/>
+      </svg>
+      <div class="next__foot">
+        <div><p class="next__when"></p><p class="next__by">The new song by Xander Hudson</p></div>
+        <p class="next__clock" hidden></p>
+      </div>`;
+    $(".stage__door").replaceChildren(el);
+    pin.classList.add("has-next");
+    $(".stage__name").innerHTML = `<span class="sr">Xander Hudson. Next song: ${name}</span>`;
+    const when = $(".next__when", el), clock = $(".next__clock", el), btn = $(".stage__bio .btn");
+    if (ps.url) { btn.removeAttribute("data-join"); btn.href = ps.url; btn.target = "_blank"; btn.rel = "noopener"; btn.dataset.track = "presave"; btn.textContent = "Pre-save"; }
+    else btn.textContent = "Tell me when it's out";
+    if (isNaN(out)) when.textContent = "Coming soon";
+    else {
+      when.textContent = new Date(out).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
+      clock.innerHTML = ["days", "hrs", "min", "sec"].map((u) => `<span><b></b>${u}</span>`).join("");
+      const nums = clock.querySelectorAll("b");
+      let t;
       const tick = () => {
         const s = Math.floor((out - Date.now()) / 1000);
-        if (s <= 0) { board.hidden = true; clearInterval(t); return; }
-        const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
-        const text = d ? `${d} day${d > 1 ? "s" : ""}` : h ? `${h} hr` : `${m} min`;
-        if (eta.textContent !== text) eta.textContent = text;
-        clock.textContent = `${pad(h)}h ${pad(m)}m ${pad(s % 60)}s`;
+        clock.hidden = s <= 0;
+        if (s <= 0) { when.textContent = "Out now"; btn.textContent = ps.url ? "Listen" : "Join my mailing list"; clearInterval(t); return; }
+        [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((n, i) => {
+          const v = String(n).padStart(2, "0");
+          if (nums[i].textContent !== v) nums[i].textContent = v;
+        });
       };
-      const t = setInterval(tick, 1000); tick();
+      t = setInterval(tick, 1000); tick();
+    }
+    // the letters drift a little behind the person as the mouse moves
+    if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+      const g = $(".next__drift", el);
+      pin.addEventListener("pointermove", (e) => { g.style.transform = `translateX(${(0.5 - e.clientX / innerWidth) * 26}px)`; });
     }
   }
   if (sp) {

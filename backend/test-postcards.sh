@@ -40,7 +40,8 @@ grep -q 'class="stamps"' fans.html && ! sed -n '/class="write"/,/class="fans-pag
 grep -q 'await mailing()' js/message.js && grep -q 'unmail()' js/message.js || no "sending a postcard no longer plays, or a failed one doesn't come back"
 grep -q 'DanTD' js/message.js || no "the letter box photo lost its credit (CC BY-SA needs it)"
 grep -q 'swing(' js/message.js && grep -q 'card__light' fans.html || no "the letter box is a still picture again"
-grep -q 'class="board"' index.html || no "the arrival board is gone"
+grep -q 'class="next__song"' js/home.js && grep -q 'textContent = "Coming soon"' js/home.js || no "the next song's poster is gone, or shows a date nobody set"
+grep -q 'class="board"' index.html && no "the arrival board Xander found bland is back"
 grep -q 'places=1' js/globe.js && no "the globe counts site visitors again"
 grep -q 'class="globe__open"' merch.html && ! grep -q 'openBtn.hidden' js/globe.js || no "the listening button is gone from the Music page"
 # Xander, 2026-12-22: postcards live at the top of Fans, contact is a strip on About, and Contact is out of the menu

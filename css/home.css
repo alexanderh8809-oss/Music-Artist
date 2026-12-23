@@ -134,12 +134,33 @@
 .phone__text strong { font-size: 15px; }
 .phone__text em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- The arrival board: hangs at the top of the opening, lit like a subway sign (js/home.js) ---------- */
-.board { z-index: 4; top: 120px; right: var(--gutter); width: min(400px, 36vw); padding: 12px 18px 14px; background: #050505; border: 1px solid #2a2a2a; }
-.board p { margin: 0; max-width: none; }
-.board__head { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); }
-.board__row { display: flex; justify-content: space-between; gap: 16px; font-family: Doto, monospace; font-weight: 900; font-size: 32px; line-height: 1.25; text-transform: uppercase;
-  color: #ff9a2e; text-shadow: 0 0 6px rgba(255, 154, 46, .6); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.board__row--sub { font-size: 17px; }
-.board .btn { width: 100%; margin-top: 12px; }
-@media (max-width: 760px) { .board { top: 112px; left: var(--gutter); width: auto; } }
+/* ---------- The next song takes over the opening (js/home.js) ---------- */
+.next { position: absolute; inset: 0; overflow: hidden; }
+.next__scene { --w: max(105vw, 80svh); position: absolute; width: var(--w); height: auto; aspect-ratio: 4 / 5; left: calc(50% - var(--w) * .48); top: calc(50% - var(--w) * .74);
+  transform-origin: 48% 66%; animation: next-push 16s cubic-bezier(.22,.61,.36,1) both; }
+.next__scene text { font-family: var(--f-head); font-size: 460px; text-anchor: middle; text-transform: uppercase; }
+.next__song { fill: var(--bone); animation: next-arrive 1.5s .35s cubic-bezier(.22,.61,.36,1) both; }
+.next__wet { fill: var(--peach); opacity: .3; filter: blur(7px); }
+.next__drift { transition: transform .9s cubic-bezier(.22,.61,.36,1); }
+.next__foot { position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); bottom: calc(9vh + 72px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.next p { margin: 0; max-width: none; }
+.next__when { font-family: var(--f-head); font-size: clamp(44px, 5.4vw, 84px); line-height: 1; text-transform: uppercase; color: var(--bone); }
+.next__by { margin-top: 8px !important; font-size: 17px; color: var(--bone); }
+.next__clock { display: flex; gap: 22px; }
+.next__clock[hidden] { display: none; }
+.next__clock span { display: grid; justify-items: center; font-size: 14px; color: var(--bone); }
+.next__clock b { width: 2.1ch; text-align: center; font-family: var(--f-head); font-weight: 400; font-size: clamp(34px, 3.6vw, 56px); line-height: 1.1; }
+.has-next .stage__door::after { background: linear-gradient(180deg, rgba(11,11,12,.6) 0%, transparent 20%, transparent 62%, rgba(11,11,12,.9) 100%); }
+.has-next .next__foot { z-index: 3; }
+.has-next .stage__name { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-aspect-ratio: 17/10) { .next__scene text { font-size: 380px; } } /* short, wide windows: clear of the menu */
+@keyframes next-push { from { transform: scale(1.09); } }
+@keyframes next-arrive { from { transform: translateY(480px); } }
+@media (max-width: 760px) {
+  .next__scene { top: -19svh; }
+  .next__scene text { font-size: 330px; }
+  .next__foot { bottom: calc(6vh + 118px); flex-direction: column; align-items: stretch; gap: 14px; }
+  .next__clock { justify-content: space-between; }
+  .next__clock b { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .next__scene, .next__song { animation: none; } .next__drift { transition: none; } }

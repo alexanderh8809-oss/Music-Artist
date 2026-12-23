@@ -38,10 +38,10 @@ window.SITE = {
     { video: "https://www.tiktok.com/@xanderhudsonnyc/video/7591370688758402334", poster: "images/tiktok-until-i-found-you.jpg", title: "Until I Found You", views: "1.5M" }
   ],
 
-  // The arrival board in the opening of the home page: counts down to your next song.
+  // The next song: a full-screen poster in the opening of the home page, counting down to it.
   // release: year-month-day, then time, e.g. "2027-01-01T00:00:00-05:00" (-05:00 = New York time).
-  // While it's "", the board says "Soon". url: your pre-save link (DistroKid, Feature.fm...) adds a button.
-  // It takes itself down once the song is out. Leave song "" to hide it.
+  // While it's "", the poster says "Coming soon". url: your pre-save link (DistroKid, Feature.fm...) turns the button into Pre-save.
+  // It says "Out now" for two weeks after the release, then the normal opening comes back. Leave song "" to hide it.
   presave: {
     song: "Lucia",
     url: "",
