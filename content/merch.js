@@ -29,7 +29,7 @@ window.MUSIC_SOON = true;
 window.MERCH = [
   // Lucia: the photo is a stand-in from his branding folder. After release, put its Spotify link in spotify.
   { id: "lucia", title: "Lucia", number: "01", price: 5, audio: "", spotify: "", video: "", place: "", date: "", image: "images/merch/lucia.webp", buy: "", regions: ["all"],
-    story: "This one is about Mom." },
+    story: "This one is about ..." },
   { id: "elevator-girl", sealed: true, title: "Elevator Girl",      number: "02", price: 5,  audio: "", spotify: "https://open.spotify.com/track/1JSTJqkT5qHq8MDJnJbRE1", video: "", place: "", date: "", image: "images/merch/elevator-girl.webp", buy: "", regions: ["all"],
     story: "Eleven floors and I never said hi. I wrote this before the doors closed, so next time I'd have something to say." },
   { id: "macbook", sealed: true, title: "Macbook",            number: "03", price: 5,  audio: "", spotify: "https://open.spotify.com/track/3AJwUDP919kvQ9QcozQPxg", video: "", place: "", date: "", image: "images/merch/macbook.webp", buy: "", regions: ["all"],
