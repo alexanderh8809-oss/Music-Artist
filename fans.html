@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <script src="js/gate.js?v=1219g"></script>
+  <script>try { if (localStorage.getItem("xh_joined") === "1") document.documentElement.classList.add("is-joined"); } catch {} // before the page draws, so fans.html#share has somewhere to land</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fans · Xander Hudson</title>
   <meta name="description" content="Write Xander Hudson a postcard, read the ones other fans sent, and become a Founding Fan.">
@@ -22,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=1220nights">
-  <link rel="stylesheet" href="css/message.css?v=1222a">
-  <link rel="stylesheet" href="css/fans.css?v=1222a">
+  <link rel="stylesheet" href="css/message.css?v=1222wall">
+  <link rel="stylesheet" href="css/fans.css?v=1222wall">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -41,19 +42,30 @@
   </header>
 
   <main>
-    <!-- Write Xander a postcard, then everyone's postcards (js/message.js). First on this page since 2026-12-22. -->
-    <div class="write">
-      <header class="write__head">
-        <h1>Write me a postcard</h1>
-        <p class="write__lead">It goes up on this page with your first name, where everyone can read it.</p>
-      </header>
+    <!-- The postcard wall: fans' cards (the Sheet's "Postcards" tab) hang between his photos and old New York cards. js/message.js hangs them. -->
+    <section class="hang" aria-labelledby="hang-title">
+      <div class="hang__wall"></div>
+      <div class="hang__front">
+        <div class="hang__big"><div class="pc pc--long">
+          <div class="pc__text"><h1 id="hang-title">Write me a postcard.</h1><p>It goes up on this wall with your first name, where everyone can read it.</p></div>
+          <p class="pc__to"><span>Xander Hudson</span><span>New York, NY</span></p>
+          <button class="hang__read" type="button" hidden>Read the others</button>
+        </div></div>
+        <div class="hang__do">
+          <button class="stamps" type="button" data-write><span class="stamps__label">Write a postcard</span><img class="stamps__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421"></button>
+        </div>
+      </div>
+    </section>
 
+    <!-- Writing one: opens over the wall -->
+    <dialog class="write" aria-label="Write me a postcard">
+      <button class="shut" type="button" aria-label="Close">&times;</button>
       <div class="write__desk">
         <!-- The postcard: his photo on the front; it turns over and writes itself as the fan types (js/message.js) -->
         <div class="card" aria-hidden="true">
           <div class="card__scene"><div class="card__cam"><img src="images/postcard/letterbox.webp" alt="" width="1480" height="940" fetchpriority="low"><i class="card__light"></i></div></div>
           <div class="card__in">
-          <img class="card__face card__front" src="images/fans/keys.jpg" alt="" width="1600" height="1200" fetchpriority="high">
+          <img class="card__face card__front" src="images/fans/keys.jpg" alt="" width="1600" height="1200" loading="lazy">
           <div class="card__face card__back pc pc--long">
             <p class="pc__text"></p>
             <p class="pc__to"><span>Xander Hudson</span><span>New York, NY</span><span class="pc__from"></span></p>
@@ -80,24 +92,26 @@
           <div class="write__done" tabindex="-1" hidden></div>
         </div>
       </div>
+    </dialog>
 
-      <!-- Everyone's postcards, newest first (the Sheet's "Postcards" tab). Hidden until there is one. -->
-      <section class="mail" aria-labelledby="mail-title" hidden>
-        <h2 id="mail-title">Postcards to Xander</h2>
-        <ul class="mail__list"></ul>
-        <button class="btn mail__all" type="button" hidden>See all</button>
-      </section>
-    </div>
+    <!-- Reading them, one at a time -->
+    <dialog class="read" aria-label="Postcards to Xander">
+      <button class="shut" type="button" aria-label="Close">&times;</button>
+      <div class="read__card" aria-live="polite"></div>
+      <div class="read__row"><button type="button" data-step="-1">Newer</button><span></span><button type="button" data-step="1">Older</button></div>
+    </dialog>
 
     <div class="fans-page">
     <!-- No boxes on this page: photos run edge to edge and the words sit straight on them. -->
 
     <!-- Opening: him on stage, the sign-up. Fans who joined see their number here (js/fans.js). -->
     <section class="open" id="pass" aria-labelledby="pass-title">
+      <!-- the fans' names, faint and moving (js/backwall.js) -->
+      <div class="backwall" id="names" aria-hidden="true"><canvas></canvas></div>
       <img class="open__photo" src="images/fans/stage.jpg" alt="Xander singing on stage at night, city lights behind him" width="1206" height="1496" loading="lazy">
       <div class="open__words">
         <h2 id="pass-title">Founding Fans</h2>
-        <p class="open__lead">The first 1,000 people on my list. Your number is yours for life, and so is the early access.</p>
+        <p class="open__lead">The first 1,000 people on my list. You hear new songs before they come out, get tickets before they go on sale, and keep your number for life.</p>
         <div class="pass__join">
           <form class="field" novalidate>
             <label class="visually-hidden" for="fan-name">Your name</label>
@@ -112,13 +126,7 @@
       </div>
     </section>
 
-    <!-- The fans' names, moving (js/backwall.js), and what Founding Fans get. Edit the sentence to match what you'll really do for them. -->
-    <section class="names" id="names" aria-label="What Founding Fans get">
-      <div class="backwall" aria-hidden="true"><canvas></canvas></div>
-      <p>You hear new songs before they come out. You get first pick of every postcard drop, tickets before they go on sale, and your name up here with everyone else's.</p>
-    </section>
-
-    <!-- The Inner Circle: 3 friends who join the list through your links. The circle on the right is a guitar's soundhole: each link sent lights a string, each friend who joins fills the ring, the demo's title
+    <!-- Only shown to fans who joined (.is-joined). The Inner Circle: 3 friends who join the list through your links. The circle on the right is a guitar's soundhole: each link sent lights a string, each friend who joins fills the ring, the demo's title
          uncovers, and at 3 the private demo opens. Set the demo in the Google Sheet's "Inner Circle" tab (row 2). -->
     <section class="share" id="share" aria-labelledby="share-title">
       <img class="share__photo" src="images/fans/studio.jpg" alt="Xander at a studio mixing desk" width="1800" height="1440" loading="lazy">
@@ -165,7 +173,7 @@
 
   <script src="content/config.js?v=1219w"></script>
   <script src="js/site.js?v=1222a"></script>
-  <script src="js/message.js?v=1222a"></script>
+  <script src="js/message.js?v=1222wall"></script>
   <script src="js/backwall.js?v=1219a"></script>
   <script src="js/fans.js?v=1219z"></script>
 </body>

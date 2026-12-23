@@ -7,7 +7,7 @@ A fast, mobile-first artist site. Plain HTML/CSS/JS, no build step.
 - **journey.html**: life in music, stage by stage (locked: set `journeyLocked` to false in `content/config.js` to open it)
 - **merch.html**: postcards and prices
 - **fans.html**: Founding Fans: the first 1,000 on the mailing list, share links, the demo fans break open, and the wall of names
-- **fans.html** (top): fans write Xander a public postcard (the Sheet's "Postcards" tab; untick "Show on site" to take one down). message.html, the old Contact page, forwards here. Contact for business is a strip on about.html that opens the EPK's private form
+- **fans.html** (top): the postcard wall (pictures and their sources in images/wall/). Fans write Xander a public postcard (the Sheet's "Postcards" tab; untick "Show on site" to take one down). message.html, the old Contact page, forwards here. Contact for business is a strip on about.html that opens the EPK's private form
 - **contact.html**: Industry, a contact form for labels, booking, management, publishing, brands and press
 
 **The password gate:** while the site isn't ready, every fan page asks for a password once per browser (`js/gate.js`, the page is `soon.html`). To open the site to everyone, set `LOCK` to `""` in `js/gate.js`. A new fan page needs the same `js/gate.js` line first in its `<head>`. Test: `sh backend/test-gate.sh`.

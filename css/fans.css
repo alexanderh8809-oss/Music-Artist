@@ -11,7 +11,7 @@
 /* ---------- Opening: him on stage, the sign-up ---------- */
 .open { position: relative; isolation: isolate; scroll-margin-top: var(--header-h); }
 .open__photo { width: 100%; height: min(118vw, 46svh); min-height: 290px; object-fit: cover; object-position: 50% 32%; -webkit-mask: linear-gradient(#000 50%, transparent 98%); mask: linear-gradient(#000 50%, transparent 98%); }
-.open__words { position: relative; margin-top: -36vw; padding: 0 var(--gutter) 24px; }
+.open__words { position: relative; text-shadow: 0 0 14px var(--ink); margin-top: -36vw; padding: 0 var(--gutter) 24px; }
 .open h2 { font-size: clamp(68px, 20vw, 168px); line-height: .9; }
 .open__lead { margin-top: 14px !important; max-width: 34ch; font-size: 19px; line-height: 1.45; }
 .pass__join { max-width: 440px; margin-top: 16px; }
@@ -19,20 +19,19 @@
 .pass__join input { min-height: 54px; padding: 0; border: 0; border-bottom: 1px solid rgba(242,236,226,.5); border-radius: 0; background: none; color: var(--bone); font-size: 18px; }
 .pass__join input::placeholder { color: var(--bone); opacity: .72; }
 .pass__join .field input:focus { border-color: var(--bone); box-shadow: 0 1px 0 var(--bone); }
-.pass__join .btn { margin-top: 16px; }
+.pass__join .btn { margin-top: 16px; text-shadow: none; }
 .pass__join .form-msg, .pass__join .form-msg b, .pass__join .form-msg a { color: var(--bone); }
 .pass__join .form-msg:empty { display: none; }
 .pass__join .form-msg.err { color: #ff9b7c; }
 .pass__join .sign label, .pass__join .sign__skip { color: var(--bone-dim); }
 .pass__count { margin-top: 16px !important; color: var(--bone-dim); font-size: 16px; }
 
-/* ---------- The fans' names, moving, and what they get ---------- */
-.names { position: relative; padding: 440px var(--gutter) 90px; }
-.backwall { position: absolute; inset: 0; pointer-events: none; -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+/* the fans' names, faint behind the words */
+.backwall { position: absolute; z-index: -2; inset: 45% 0 0; pointer-events: none; opacity: .4; -webkit-mask: linear-gradient(transparent, #000 30%, #000 86%, transparent); mask: linear-gradient(transparent, #000 30%, #000 86%, transparent); }
 .backwall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.names p { position: relative; max-width: 21em; font-size: clamp(24px, 6.2vw, 40px); line-height: 1.28; letter-spacing: -.01em; text-wrap: pretty; text-shadow: 0 0 18px var(--ink), 0 0 6px var(--ink); }
 
 /* ---------- The Inner Circle: the studio, the record ---------- */
+html:not(.is-joined) .share { display: none; } /* one thing at a time: it opens once they have joined */
 .share { position: relative; scroll-margin-top: var(--header-h); }
 .share__photo { width: 100%; height: 100vw; object-fit: cover; object-position: 88% 30%; -webkit-mask: linear-gradient(transparent, #000 16%, #000 50%, transparent 98%); mask: linear-gradient(transparent, #000 16%, #000 50%, transparent 98%); }
 .share__row { position: relative; margin-top: -26vw; padding: 0 var(--gutter) 90px; display: grid; grid-template-columns: 1fr 128px; gap: 26px 14px; align-items: end; }
@@ -101,8 +100,7 @@
   .open__words { margin: 0; padding-bottom: 7vh; }
   .open h2 { max-width: 5em; font-size: clamp(120px, 13vw, 210px); }
 
-  .names { min-height: 100vh; padding-block: 0; display: grid; align-items: center; }
-  .names p { max-width: 13.5em; }
+  .backwall { inset: 0 45% 0 0; opacity: .75; }
 
   .share__photo { height: 96vh; object-position: 100% 22%; }
   .share__row { margin-top: -44vh; grid-template-columns: minmax(0, 560px) 340px; justify-content: space-between; gap: 34px 60px; padding-bottom: 130px; }

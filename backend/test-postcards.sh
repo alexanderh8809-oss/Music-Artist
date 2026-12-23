@@ -33,7 +33,7 @@ cd .. ; fail=0; no() { echo "FAIL: $1"; fail=1; }
 [ "$out" = PASS ] || fail=1
 grep -q 'everyone can read it' fans.html || no "the form no longer says postcards are public"
 [ "$(grep -n 'id="most-played"' index.html | cut -d: -f1)" -lt "$(grep -n 'id="songs"' index.html | cut -d: -f1)" ] || no "TikToks are not right under the opening"
-grep -q 'f-scrap: "Nanum Pen Script"' css/message.css && grep -q 'let size = 4.2;' js/message.js || no "the postcard writing is big or wobbly again"
+grep -q 'f-scrap: "Nanum Pen Script"' css/message.css && grep -q 'fit(el, size = 4.2' js/message.js || no "the postcard writing is big or wobbly again"
 [ "$(grep -o 'MAX = [0-9]*' js/message.js)" = "$(grep -o 'CARD_MAX = [0-9]*' backend/Code.gs | sed 's/CARD_//')" ] && grep -q 'maxlength="500"' fans.html || no "the postcard length limits don't match"
 for f in back-long back-newyork back-photo stamp postmark letterbox letterbox-flap; do [ -s images/postcard/$f.webp ] && grep -q "$f.webp" css/message.css js/message.js fans.html || no "the real scan $f is missing from the postcards"; done
 grep -q 'class="stamps"' fans.html && ! sed -n '/class="write"/,/class="fans-page"/p' fans.html | grep -q 'btn--hit" type="submit"'  || no "the send button is a plain square again"
@@ -44,9 +44,16 @@ grep -q 'class="board"' index.html || no "the arrival board is gone"
 grep -q 'places=1' js/globe.js && no "the globe counts site visitors again"
 grep -q 'class="globe__open"' merch.html && ! grep -q 'openBtn.hidden' js/globe.js || no "the listening button is gone from the Music page"
 # Xander, 2026-12-22: postcards live at the top of Fans, contact is a strip on About, and Contact is out of the menu
-[ "$(grep -n 'class="write"' fans.html | cut -d: -f1)" -lt "$(grep -n 'id="pass"' fans.html | cut -d: -f1)" ] || no "writing a postcard is not first on the Fans page"
+[ "$(grep -n 'class="hang"' fans.html | cut -d: -f1)" -lt "$(grep -n 'id="pass"' fans.html | cut -d: -f1)" ] || no "writing a postcard is not first on the Fans page"
 grep -q 'class="floor" href="message.html"' *.html && no "Contact is back in the menu"
 grep -q 'location.replace("fans.html"' message.html || no "old Contact links don't reach the postcards"
 grep -q 'id="contact"' about.html && grep -q 'about.html#contact' js/site.js && grep -q 'id="write"' contact.html && grep -q 'contact.html#write' about.html || no "the contact strip on About doesn't lead anywhere"
+# Xander, 2026-12-22 (later): a wall of tiny hanging postcards is the background, one card in front, only real pictures on it
+for p in $(grep 'const PICS' js/message.js | grep -oE '"[a-z0-9-]+"' | tr -d '"'); do [ -s "images/wall/$p.webp" ] || no "the wall's picture $p is missing"; done
+for f in plaster.webp clip.webp README.txt; do [ -s "images/wall/$f" ] || no "the wall lost $f"; done
+[ "$(grep -c 'data-write' fans.html)" = 1 ] || no "the wall needs exactly one main button"
+grep -q 'html:not(.is-joined) .share { display: none; }' css/fans.css || no "the Inner Circle shows before fans join: too much on the page"
+grep -q 'sheet.append(fly)' js/message.js || no "the stamp flies behind the writing window"
+grep -q 'classList.add("is-joined")' fans.html || no "Invite a friend no longer lands on the Inner Circle"
 [ $fail = 0 ] && echo "PASS: page rules hold"
 exit $fail

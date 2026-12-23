@@ -1,14 +1,14 @@
-/* Top of the Fans page: a postcard to Xander. What you type is written onto the card as you go; sending it
-   postmarks the card, mails it off, and it lands in the public list below (backend/Code.gs, "Postcards" tab).
+/* Top of the Fans page: the wall of postcards, and writing one. What you type is written onto the card as you go; sending it
+   postmarks the card, mails it off, and it goes up on the wall (backend/Code.gs, "Postcards" tab).
    Business messages go through the EPK's form instead. */
 (function () {
   const S = window.SITE || {};
   const { $, esc, send, api } = window.XH;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const card = $(".card"), text = $(".pc__text"), from = $(".pc__from"), mark = $(".pc__mark");
+  const card = $(".card"), text = $(".pc__text", card), from = $(".pc__from", card), mark = $(".pc__mark", card);
   const form = $(".reach__form"), f = form.elements, msg = $(".form-msg", form), btn = $("[type=submit]", form), label = $(".stamps__label", btn);
   const inner = $(".card__in"), back = $(".card__back"), scenes = card.querySelectorAll(".card__scene"), cams = card.querySelectorAll(".card__cam"), flap = $(".card__flap"), light = $(".card__light"), stamp = $(".pc__stamp", card);
-  const left = $(".write__left"), done = $(".write__done"), mail = $(".mail"), list = $(".mail__list"), all = $(".mail__all");
+  const left = $(".write__left"), done = $(".write__done"), sheet = $("dialog.write"), wall = $(".hang__wall");
   const MAX = 500;
 
   /* ---------- The handwriting ---------- */
@@ -32,9 +32,8 @@
     inked = want;
     fit(text);
   }
-  function fit(el) { // smaller writing as the card fills up
-    let size = 4.2;
-    do el.style.fontSize = `${size}cqw`; while (el.scrollHeight > el.clientHeight && (size -= 0.1) > 2.4);
+  function fit(el, size = 4.2, step = 0.1) { // smaller writing as the card fills up
+    do el.style.fontSize = `${size}cqw`; while (el.scrollHeight > el.clientHeight && (size -= step) > 2.4);
   }
   const turn = (over) => card.classList.toggle("is-over", over);
   function draw() {
@@ -74,7 +73,7 @@
     if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ block: "nearest" });
     // 1. the stamp tears off the button and flies onto the card
     const a = $(".stamps__stamp", btn).getBoundingClientRect(), fly = stamp.cloneNode();
-    fly.className = "flying"; fly.style.width = `${a.width}px`; document.body.append(fly);
+    fly.className = "flying"; fly.style.width = `${a.width}px`; sheet.append(fly); // inside the window, or it flies behind it
     const b = stamp.getBoundingClientRect(), k = b.width / a.width;
     btn.classList.add("is-torn");
     await fly.animate([
@@ -117,9 +116,9 @@
     btn.classList.remove("is-torn"); rest();
     stamp.classList.remove("is-on"); mark.classList.remove("is-on");
   }
-  function finish(title, line) {
+  function finish(title, line, up) {
     form.hidden = true; done.hidden = false;
-    done.innerHTML = `<h2>${title}</h2><p>${line}</p><button class="write__again" type="button">Write another</button>`;
+    done.innerHTML = `<h2>${title}</h2><p>${line}</p>${up ? `<button class="write__see btn btn--hit" type="button">See it on the wall</button>` : ""}<button class="write__again" type="button">Write another</button>`;
     done.focus({ preventScroll: true });
     $(".write__again", done).addEventListener("click", () => { done.hidden = true; form.hidden = false; f.message.focus(); });
   }
@@ -164,39 +163,96 @@
       sent = true; msg.textContent = "";
       const first = esc(d.name.split(" ")[0]);
       await drop();
-      finish("It's in the mail", res.shown ? `Thanks, ${first}. Your postcard is up below.` : `Thanks, ${first}. I'll read it first, then it goes up.`);
+      finish("It's in the mail", res.shown ? `Thanks, ${first}. Your postcard is up.` : `Thanks, ${first}. I'll read it first, then it goes up.`, res.shown);
       done.insertAdjacentHTML("beforeend", `<p class="write__credit">Letter box at Grand Central, photo by <a href="https://commons.wikimedia.org/wiki/File:Letter_Box_at_Grand_Central_Terminal.jpg">DanTD</a>, retouched, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>`);
       blank();
       if (res.shown) {
-        list.insertAdjacentHTML("afterbegin", item({ name: d.name.split(" ")[0], text: d.message, date: new Date() }));
-        show();
-        mail.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-        if (!reduced) list.firstElementChild.animate([{ opacity: 0, transform: "translateY(-70px) scale(1.06)" }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: "none" }], { duration: 750, delay: 450, easing: "cubic-bezier(.34,1.45,.64,1)", fill: "backwards" });
+        cards.unshift({ name: d.name.split(" ")[0], text: d.message, date: new Date() });
+        lay();
+        $(".write__see", done).addEventListener("click", () => {
+          sheet.close();
+          const it = $("[data-i='0']", wall);
+          $(".hang").scrollIntoView();
+          if (!reduced) it.animate([{ opacity: 0, transform: "translateY(-60px) rotate(-9deg) scale(1.8)" }, { opacity: 1, transform: "rotate(9deg) scale(1.15)", offset: 0.45 }, { transform: "rotate(-5deg)", offset: 0.7 }, { transform: getComputedStyle(it).transform }], { duration: 1300, easing: "ease-out" });
+          it.focus({ preventScroll: true });
+        });
       }
     } catch { if (!sent) byEmail(d); } finally { if (!sent) unmail(); btn.disabled = false; }
   });
 
-  /* ---------- Everyone's postcards ---------- */
+  /* ---------- The wall ---------- */
+  // real pictures between the fans' cards: his photos and old public-domain postcards (images/wall/README.txt). [name, height / width]
+  const PICS = [["old-01", 0.63], ["ny-00", 0.64], ["old-02", 0.63], ["me-keys", 0.77], ["ny-02", 0.65], ["old-03", 1.58], ["ny-04", 1.6], ["london", 1.25], ["old-08", 0.64], ["ny-06", 1.55], ["old-09", 0.63], ["me-stage", 1.07], ["ny-07", 0.63], ["old-10", 0.62], ["ny-09", 0.65], ["los-angeles", 0.68], ["old-12", 1.58], ["ny-12", 0.66], ["old-13", 0.62], ["me-studio", 0.81], ["ny-13", 1.58], ["old-15", 0.63], ["ny-14", 0.64], ["mexico-city", 1.46], ["old-19", 1.6], ["ny-18", 0.64], ["old-23", 1.56], ["me-violins", 0.57], ["ny-25", 0.75], ["old-25", 0.63], ["ny-26", 1.3], ["new-york", 1.24], ["old-28", 0.78], ["ny-27", 0.77], ["old-35", 1.56], ["me-school", 0.56], ["ny-30", 1.59], ["old-38", 1.58], ["ny-32", 0.63], ["paris", 1.46], ["old-43", 1.6], ["ny-34", 1.56], ["old-45", 0.64], ["me-guitar", 0.59], ["ny-36", 0.64], ["old-46", 0.65], ["ny-41", 0.63], ["seoul", 1.46], ["old-48", 0.63], ["ny-42", 0.64], ["old-49", 0.5], ["me-night", 0.59], ["ny-48", 0.64], ["old-50", 0.5], ["ny-50", 0.64], ["tokyo", 0.69], ["old-55", 1.59], ["ny-52", 0.67], ["old-63", 0.6], ["old-64", 0.62], ["old-65", 0.63], ["old-67", 0.64]];
+  const cards = []; // the fans', newest first
   // three real cards; a long message gets the one with the most room to write
-  const item = (c, i = 0) => `<li><div class="pc pc--${c.text.length > 150 || c.text.split("\n").length > 4 ? "long" : ["newyork", "photo", "long"][i % 3]}">
+  const back3 = (c, i) => `<div class="pc pc--${c.text.length > 150 || c.text.split("\n").length > 4 ? "long" : ["newyork", "photo", "long"][i % 3]}">
     <p class="pc__text">${esc(c.text)}</p>
     <p class="pc__to"><span>Xander Hudson</span><span>New York, NY</span><span>from ${esc(c.name)}, <time>${new Date(c.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></span></p>
-    <img class="pc__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421"><img class="pc__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300"></div></li>`;
-  const fitAll = () => document.querySelectorAll(".pc__text").forEach(fit);
-  document.fonts.ready.then(fitAll);
-  function show() { mail.hidden = false; all.hidden = list.children.length <= 6 || list.classList.contains("is-all"); fitAll(); }
-  all.addEventListener("click", () => { list.classList.add("is-all"); show(); });
-  let moved = false; // the fan has started scrolling or typing themselves
-  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((e) => addEventListener(e, () => { moved = true; }, { once: true, passive: true }));
+    <img class="pc__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421"><img class="pc__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300"></div>`;
+  const CLIP = `<img class="hung__clip" src="images/wall/clip.webp" alt="" width="80" height="108">`;
+  // the same "random" numbers every time, so the wall doesn't reshuffle between visits
+  const rnd = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+  function lay() {
+    const W = wall.clientWidth, H = wall.clientHeight, at = wall.getBoundingClientRect();
+    const box = (el, pad) => { const r = el.getBoundingClientRect(); return { l: r.left - at.left - pad, t: r.top - at.top - pad, r: r.right - at.left + pad, b: r.bottom - at.top + pad }; };
+    const big = box($(".hang__big"), -8);
+    const long = Math.max(60, Math.min(96, W / 15)), rows = Math.max(3, Math.round(H / (long * 1.3))), pitch = H / rows;
+    let html = "", n = 0;
+    const wide = [];
+    for (let row = 0; row < rows; row++) {
+      const y0 = row * pitch + 16 + rnd(row + 90) * 6, tilt = (rnd(row + 40) - 0.5) * 0.02; // the wires run a little crooked
+      html += `<i class="wire" style="top:${y0}px;transform:rotate(${tilt}rad)"></i>`;
+      for (let x = -rnd(row + 7) * long * 0.5; x < W; n++) {
+        const [name, ratio] = PICS[n % PICS.length], size = long * (0.84 + rnd(n) * 0.2);
+        const w = ratio > 1 ? size / ratio : size, h = w * ratio, y = y0 + (x + w / 2) * tilt + 2;
+        const under = x > big.l && x + w < big.r && y > big.t && y + h < big.b;
+        if (!under) {
+          const spot = `style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--r:${((rnd(n + 300) - 0.5) * 7).toFixed(1)}deg"`;
+          const covered = x + w > big.l && x < big.r && y + h > big.t && y < big.b + long;
+          if (ratio < 0.7 && !covered && x > 0 && x + w < W && y + h < H) wide.push(html.length), html += `\0${wide.length - 1}|${spot}|`;
+          else html += `<div class="hung" ${spot}>`;
+          html += `<img src="images/wall/${name}.webp" alt="" decoding="async">${CLIP}</div>`;
+        }
+        x += w + 3 + rnd(n + 600) * long * 0.12;
+      }
+    }
+    // the fans' cards take the places of wide pictures, spread over the whole wall, up to three in four of them
+    const order = wide.map((_, i) => i).sort((a, b) => rnd(a + 900) - rnd(b + 900)).slice(0, Math.ceil(wide.length * 0.75));
+    wall.innerHTML = html.replace(/\0(\d+)\|(style="[^"]*")\|(<img[^>]*>)(<img[^>]*>)<\/div>/g, (_, k, spot, pic, clip) => {
+      const i = order.indexOf(Number(k)), c = i >= 0 && cards[i];
+      return c ? `<button type="button" class="hung" data-i="${i}" ${spot} aria-label="Postcard from ${esc(c.name)}">${back3(c, i)}${clip}</button>` : `<div class="hung" ${spot}>${pic}${clip}</div>`;
+    });
+    wall.querySelectorAll(".pc__text").forEach((el) => fit(el, 9, 0.6));
+    $(".hang__read").hidden = !cards.length;
+  }
+  let width = 0;
+  new ResizeObserver(() => { if (wall.clientWidth !== width) { width = wall.clientWidth; lay(); } }).observe(wall); // width only: a phone's address bar changes the height all the time
+
+  /* ---------- The two windows ---------- */
+  const read = $("dialog.read");
+  let reading = 0;
+  function show(i) {
+    reading = Math.max(0, Math.min(cards.length - 1, i));
+    $(".read__card", read).innerHTML = back3(cards[reading], reading);
+    if (!read.open) read.showModal();
+    fit($(".pc__text", read));
+    $(".read__row span", read).textContent = `${reading + 1} of ${cards.length}`;
+    read.querySelectorAll("[data-step]").forEach((b) => { b.disabled = !cards[reading + Number(b.dataset.step)]; });
+  }
+  wall.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) show(Number(b.dataset.i)); });
+  $(".hang__read").addEventListener("click", () => show(0));
+  read.addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) show(reading + Number(b.dataset.step)); });
+  read.addEventListener("keydown", (e) => { const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s) show(reading + s); });
+  $("[data-write]").addEventListener("click", () => { sheet.showModal(); fit(text); });
+  [sheet, read].forEach((d) => d.addEventListener("click", (e) => { if (e.target === d && d === read || e.target.closest(".shut")) d.close(); }));
+
+  document.fonts.ready.then(() => { if (width) lay(); });
+  // links to a spot further down (fans.html#share, #pass): the browser's own smooth scroll gets lost while the wall is being hung
+  const spot = /^#(pass|names|share)$/.test(location.hash) && $(location.hash);
+  if (spot) addEventListener("load", () => setTimeout(() => { if (scrollY < innerHeight / 2) spot.scrollIntoView({ behavior: "instant" }); }, 60));
   if (api) fetch(`${api}?postcards=1`).then((r) => r.json()).then((r) => {
     if (!r.ok || !r.cards || !r.cards.length) return;
-    // the cards arrive above the rest of the page: a link to a spot down there (fans.html#share) still lands on it, and anyone reading there stays put
-    const below = $(".fans-page"), was = below.getBoundingClientRect().top;
-    list.insertAdjacentHTML("beforeend", r.cards.map(item).join(""));
-    show();
-    const spot = !moved && /^#\w+$/.test(location.hash) && $(location.hash, below);
-    if (spot) spot.scrollIntoView({ behavior: "instant" });
-    else if (was < innerHeight / 2) scrollBy({ top: below.getBoundingClientRect().top - was, behavior: "instant" });
-    document.fonts.ready.then(fitAll);
+    cards.push(...r.cards);
+    lay();
   }).catch(() => {});
 })();
