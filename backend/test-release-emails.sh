@@ -52,4 +52,15 @@ at("2027-01-29T00:00:01-05:00"); check("out: the link plays it", next().url.incl
 at("2027-02-13T00:00:00-05:00"); check("two weeks later, the next one", next().song === "Secret" && next().url === "");
 check("no bad links", post({ type: "next", key: "k", songs: [{ song: "X", release: "2027-04-02T00:00:00-04:00", url: "javascript:alert(1)" }] }).ok && next().url === "");
 check("nothing planned hides it", post({ type: "next", key: "k", songs: [] }).ok && next().song === "");
+// Songs that are out stay on the Music page; Tour is in the menu while a show is coming
+const site = () => JSON.parse(doGet({ parameter: { next: "1" } })), rel = (song, release, x) => ({ song, release: release + "T00:00:00-05:00", ...x });
+at("2027-12-01T12:00:00-05:00");
+post({ type: "next", key: "k", songs: [rel("Two", "2027-06-01", { listen: "https://open.spotify.com/track/2" }), rel("Lucia", "2027-01-29"), rel("Postcards", "2027-12-20", { kind: "EP" }), rel("Secret", "2028-02-01")] });
+check("songs that are out, newest first", site().out.map((s) => s.song).join() === "Two,Lucia" && site().out[0].url.includes("spotify"));
+check("an EP says so, and later ones stay secret", site().next.song === "Postcards" && site().next.kind === "EP" && !JSON.stringify(site()).includes("Secret"));
+post({ type: "next", key: "k", songs: Array.from({ length: 30 }, (_, i) => rel("S" + i, "20" + (10 + i % 17) + "-01-0" + (1 + i % 9))).concat(rel("New", "2027-12-05")) });
+check("an old catalogue never pushes out the next song", site().next.song === "New" && site().out.length === 16);
+check("no Tour without a show", site().tour === false);
+post({ type: "shows", key: "k", shows: [{ date: "2027-12-01", city: "New York", venue: "V" }] }); check("Tour with one", site().tour === true);
+at("2027-12-02T12:00:00-05:00"); check("gone the day after", site().tour === false);
 bad.length ? "FAIL: " + bad.join(", ") : "PASS"'

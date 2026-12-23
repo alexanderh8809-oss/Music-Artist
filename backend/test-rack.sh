@@ -14,10 +14,15 @@ grep -q 'class="stack"' js/merch.js && grep -q 'is-back' css/merch.css || no "th
 grep -q 'c.play()' js/merch.js && grep -q 'tune__sleeve' css/merch.css || no "the song doesn't play in its airmail sleeve"
 [ "$(grep -c 'land();' js/merch.js)" -ge 3 ] || no "the card the rack lands on no longer comes out by itself"
 grep -q 'due && e.type === "pointercancel"' js/merch.js || no "scrolling the page over a spinning rack loses the card"
-# Xander, 2026-12-23: only the song being released is open; the rest are wrapped, and nothing gives them away
-for s in "$(sed -n 's/^    song: "\(.*\)",/\1/p' content/config.js)"; do grep "title: \"$s\"" content/merch.js | grep -qv 'sealed: true' || no "$s, the next song, has no open card"; done
-[ -s images/merch/sealed.webp ] && grep -q 'if (m.sealed) return sealed(i);' js/merch.js || no "sealed cards come out of their sleeves"
-grep -q '!m.featured && !m.sealed' js/home.js || no "the home page names songs that are still sealed"
+# Xander, 2026-12-23: just the one song for now; Release Engine brings the next ones, and the rack comes back at three
+ps=$(sed -n 's/^    song: "\(.*\)",/\1/p' content/config.js)
+grep "title: \"$ps\"" content/merch.js | grep -qv 'sealed: true' || no "$ps, the next song, has no postcard"
+grep -q 'sealed-\|pcard--blank' js/merch.js js/home.js && no "stand-ins for songs that are not out are back"
+osascript -l JavaScript -e "var window = this; $(cat content/config.js content/merch.js)
+const S = window.SITE; S.presave = { song: '$ps', kind: '', url: '', release: '2027-01-29T00:00:00-05:00' }; S.out = [{ song: 'Macbook', kind: '', url: 'https://x.test', release: '2026-01-01' }, { song: ' lucia ', release: '2026-01-01' }]; window.XH = {};
+$(sed -n '/window.XH.songs = /,/^  };/p' js/site.js)
+const l = window.XH.songs(); (l.length === 2 && l[0].image && l[0].waiting && l[0].number === '02' && !l[1].waiting && !l[1].image && !l[1].story && !l[1].spotify) ? 'ok' : JSON.stringify(l)" | grep -qx ok || no "the site names the wrong songs, or uses a draft photo, story or link"
+grep -q 'RACK = 3' js/merch.js || no "the rack no longer comes back at three songs"
 grep -q 'home.hidden = !shows.length' js/cards.js || no "the home page shows an empty list of shows"
 [ $fail = 0 ] && echo "PASS: the rack holds"
 exit $fail

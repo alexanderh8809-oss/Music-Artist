@@ -146,7 +146,7 @@
         <rect y="1250" width="1280" height="352" fill="url(#nx-end)"/>
       </svg>
       <div class="next__foot">
-        <div><p class="next__when"></p><p class="next__by">The new song by Xander Hudson</p></div>
+        <div><p class="next__when"></p><p class="next__by">The new ${/^(EP|Album)$/.test(ps.kind) ? esc(ps.kind) : "song"} by Xander Hudson</p></div>
         <p class="next__clock" hidden></p>
       </div>`;
     $(".stage__door").replaceChildren(el);
@@ -204,17 +204,16 @@
     document.body.appendChild(js);
   }
 
-  /* ---------- Song postcards ---------- */
-  const songs = (window.MERCH || []).filter((m) => !m.featured && !m.sealed);
-  const grid = $(".music__grid");
-  // no covers yet: a plain track list instead of blank squares
-  if (!songs.some((m) => m.image)) {
-    grid.className = "tracks";
-    grid.innerHTML = songs.map((m) => `<a href="merch.html"><span>${esc(m.number)}</span><b>${esc(m.title)}</b>${window.MUSIC_SOON ? "<i>Coming soon</i>" : ""}</a>`).join("");
-  } else grid.innerHTML = songs.map((m) => `
+  /* ---------- Songs: from the second one on. With one, the poster at the top already says it. ---------- */
+  const tiles = () => {
+    const songs = window.XH.songs();
+    $("#songs").hidden = songs.length < 2;
+    $(".music__grid").innerHTML = songs.slice(0, 4).map((m) => `
     <a class="tile" href="merch.html">
       ${m.image ? `<img src="${esc(m.image)}" alt="" decoding="async">` : `<span class="tile__blank" aria-hidden="true">${esc(m.number)}</span>`}
       <span class="tile__title">${esc(m.title)}</span>
-    </a>`).join("") + (window.MERCH || []).filter((m) => m.sealed).slice(0, 3).map(() => `
-    <a class="tile tile--sealed" href="merch.html"><img src="images/merch/sealed.webp" alt="" decoding="async"><span class="tile__title">Sealed</span></a>`).join("");
+    </a>`).join("");
+  };
+  tiles();
+  addEventListener("xh:next", tiles);
 })();

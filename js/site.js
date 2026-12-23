@@ -10,14 +10,40 @@
   window.XH = { $, esc };
 
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
-  /* ---------- The next song: Release Engine sets it (backend ?next=1). content/config.js presave is the backup.
-     The last one this browser saw shows at once; a change is swapped in through "xh:next". ---------- */
-  const setNext = (n) => { if (!n || typeof n.song !== "string") return false; const was = JSON.stringify(S.presave); S.presave = { song: n.song, url: n.url || "", release: n.release || "" }; return was !== JSON.stringify(S.presave); };
-  try { setNext(JSON.parse(store("xh_next"))); } catch {}
-  if (API && $(".stage, .rack")) fetch(API + "?next=1").then((r) => r.json()).then((d) => {
-    if (!d.next) return;
-    store("xh_next", JSON.stringify(d.next));
-    if (setNext(d.next)) dispatchEvent(new Event("xh:next"));
+  /* ---------- What Release Engine and the Shows list say (backend ?next=1): the next song, the ones that are out, and whether
+     a show is coming. content/config.js presave is the backup. What this browser saw last shows at once; a change is swapped in through "xh:next". ---------- */
+  const song = (n) => ({ song: n.song || "", kind: n.kind || "", url: n.url || "", release: n.release || "" });
+  S.presave = song(S.presave || {}); S.out = []; S.tour = false;
+  const setNext = (d) => {
+    if (!d) return false;
+    const now = () => JSON.stringify([S.presave, S.out, S.tour]), was = now();
+    if (d.next && typeof d.next.song === "string") S.presave = song(d.next);
+    S.out = (Array.isArray(d.out) ? d.out : []).map(song); S.tour = d.tour === true;
+    return was !== now();
+  };
+  // Tour is in the menu only while a show is coming
+  const tourLink = () => {
+    const nav = $(".site-nav"), has = nav && $('[href="tour.html"]', nav), music = nav && $('[href="merch.html"]', nav);
+    if (has && !S.tour) has.remove();
+    if (!has && S.tour && music) music.insertAdjacentHTML("afterend", `<a class="floor" href="tour.html"${/tour\.html$/.test(location.pathname) ? ' aria-current="page"' : ""}><i>T</i>Tour</a>`);
+  };
+  /* Every song the site may name: the next one, then those that are out, newest first. Photo and story come from content/merch.js,
+     but never from a song still marked sealed there: those are drafts. */
+  window.XH.songs = () => {
+    const key = (t) => String(t).trim().toLowerCase();
+    const list = [...(S.presave.song ? [S.presave] : []), ...S.out.filter((o) => key(o.song) !== key(S.presave.song))];
+    return list.map((s, i) => {
+      const m = (window.MERCH || []).find((x) => !x.sealed && !x.featured && key(x.title) === key(s.song)) || {};
+      return { price: 5, ...m, id: m.id || key(s.song).replace(/[^a-z0-9]+/g, "-"), title: s.song, kind: s.kind, number: String(list.length - i).padStart(2, "0"),
+        url: s.url, release: s.release, waiting: !(Date.parse(s.release) <= Date.now()), spotify: m.spotify || (/open\.spotify\.com\/.*(track|album)\//.test(s.url) ? s.url : "") };
+    });
+  };
+  try { setNext(JSON.parse(store("xh_site"))); } catch {}
+  tourLink();
+  if (API && $(".site-nav")) fetch(API + "?next=1").then((r) => r.json()).then((d) => {
+    if (!d.ok || !("next" in d)) return;
+    store("xh_site", JSON.stringify({ next: d.next, out: d.out, tour: d.tour }));
+    if (setNext(d)) { tourLink(); dispatchEvent(new Event("xh:next")); }
   }).catch(() => {});
 
   const page = location.pathname.replace(/^.*\//, "") || "index.html";

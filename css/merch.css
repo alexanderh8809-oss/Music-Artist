@@ -41,12 +41,6 @@
 .rack__rear--long::before { background-image: url(../images/postcard/back-long.webp); }
 .rack__rear--newyork::before { background-image: url(../images/postcard/back-newyork.webp); }
 .rack__rear--photo::before { background-image: url(../images/postcard/back-photo.webp); }
-/* not out yet: still wrapped, in a real sheet of paper, a little out of the light so the open card is the lit one */
-.pcard--sealed, .rack__rear--sealed { padding: 0; background: url(../images/merch/sealed.webp) center / 100% 100%; filter: brightness(.7); }
-.rack__rear--sealed::before { content: none; }
-.pcard .pcard__mark { position: absolute; right: 7%; top: 5%; width: 44%; height: auto; filter: none; mix-blend-mode: multiply; }
-.rack__slot:nth-child(even) .pcard__mark { transform: rotate(-24deg); }
-.rack__slot:nth-child(3n) .pcard__mark { transform: rotate(17deg); }
 /* cards turning away from you fall into shadow */
 .pcard::after, .rack__rear::after { content: ""; position: absolute; inset: 0; background: #0b0c0e; opacity: var(--shade); pointer-events: none; }
 .rack__slot.is-front .pcard { cursor: pointer; }
@@ -173,3 +167,30 @@
 .mail__buy span { font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; }
 @media (max-width: 719px) { .song { padding: 8px var(--gutter) 0; scroll-margin-top: 80px; } .song__more { margin-bottom: 40px; } }
 @media (prefers-reduced-motion: reduce) { .out__turn, .tune.is-in, .tune.is-in .tune__disc { transition: none; } .tune.is-playing .tune__disc { animation: none; } }
+
+/* ---------- One or two songs: the postcard on its own, big (js/merch.js) ---------- */
+.is-solo :is(.sleeve-wrap, .shop-note) { display: none; }
+.solo { max-width: 1160px; margin: 0 auto; padding: 28px var(--gutter) 40px; --w: min(100vw - 2 * var(--gutter), 460px); }
+.solo__song { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+/* the box is the card lying down, to read; the picture side stands up taller than it, so it needs room above and below */
+.solo .stack { width: var(--w); margin: calc(var(--w) * .305) auto; }
+.solo .out { cursor: pointer; }
+.solo .out__turn { transform: rotateZ(-90deg) rotateY(180deg) scale(1.3); }
+.solo .out.is-back .out__turn { transform: none; }
+.out__front--blank { background: url(../images/postcard/back-newyork.webp) center / 100% 100%; }
+.solo__words h1 { font-size: clamp(64px, 17vw, 168px); line-height: .9; margin: 0 0 14px; }
+.solo__kind { margin: -4px 0 14px; color: var(--bone-dim); font-size: 18px; }
+.solo__play { display: block; width: 100%; border: 0; margin-bottom: 16px; border-radius: 12px; }
+.solo__hint, .solo__more { color: var(--bone-dim); font-size: 15px; }
+.solo__hint { margin: 18px 0 0; }
+.solo__more { margin: 32px 0 0; text-align: center; }
+@media (min-width: 860px) {
+  .solo:not(.solo--two) .solo__song { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .solo { --w: min(44vw, 560px); padding-top: 44px; }
+  .solo .stack { margin: calc(var(--w) * .113) auto; }
+  .solo .out__turn { transform: rotateZ(-90deg) rotateY(180deg) scale(.9); }
+  .solo--two { --w: min(40vw, 480px); display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+  .solo--two .solo__song { align-content: start; }
+  .solo--two .solo__words h1 { font-size: clamp(48px, 7vw, 88px); }
+  .solo--two .solo__more { grid-column: 1 / -1; }
+}

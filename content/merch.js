@@ -11,8 +11,9 @@
    regions: which continents it ships to (see content/tour.js ids),
             or ["all"].
 
-   sealed:  true = still in its paper sleeve: no title, photo or story shows anywhere.
-            Delete "sealed: true, " when that song is the next one out, and put its real story in.
+   Which songs show comes from Release Engine (js/site.js, XH.songs). This list only gives them a photo and a story, by title.
+   sealed:  true = the photo, story and Spotify link here are drafts, so the site never uses them.
+            Put the real ones in, then delete "sealed: true, ".
 
    The song, shown when someone opens the postcard on the Music page:
    story:   the back story, handwritten on the back of the card (about 120 letters fit)

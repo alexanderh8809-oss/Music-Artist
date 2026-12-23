@@ -613,13 +613,16 @@ function cityRequests(ss) {
 }
 
 /* ---------- The next song, for the home page's poster and the Music page ---------- */
-// Script Property NEXT: every release in Release Engine, [{ song, release, url, listen }], soonest first.
-// Only the current one is ever given out, so songs planned after it stay secret.
+// Script Property NEXT: every release in Release Engine, [{ song, kind, release, url, listen }], soonest first.
+// Given out: the current one, and those already out (the Music page). Songs planned after the current one stay secret.
 function saveNext(b) {
   const props = PropertiesService.getScriptProperties(), link = (v) => (/^https:\/\/\S+$/.test(v) ? clip(v, 500) : "");
   if (!b.key || b.key !== props.getProperty("ADMIN_KEY")) return { ok: false, error: "key" };
-  const list = (Array.isArray(b.songs) ? b.songs : []).map((s) => ({ song: clip(s.song, 120).trim(), release: clip(s.release, 30), url: link(s.url), listen: link(s.listen) }))
-    .filter((s) => s.song && Date.parse(s.release) > Date.now() - 14 * 864e5).sort((x, y) => Date.parse(x.release) - Date.parse(y.release)).slice(0, 8);
+  const list = (Array.isArray(b.songs) ? b.songs : []).map((s) => ({ song: clip(s.song, 120).trim(), kind: clip(s.kind, 10), release: clip(s.release, 30), url: link(s.url), listen: link(s.listen) }))
+    .filter((s) => s.song && Date.parse(s.release)).sort((x, y) => Date.parse(x.release) - Date.parse(y.release));
+  const isOut = list.filter((s) => Date.parse(s.release) <= Date.now()).length;
+  list.splice(isOut + 8); // the next 8, and the newest 16 that are out
+  list.splice(0, Math.max(0, isOut - 16));
   const raw = JSON.stringify(list);
   if (Utilities.newBlob(raw).getBytes().length > 9000) return { ok: false, error: "long" };
   props.setProperty("NEXT", raw);
@@ -629,7 +632,15 @@ function nextSong(now) { // null = never sent (the site uses content/config.js).
   const raw = PropertiesService.getScriptProperties().getProperty("NEXT");
   if (!raw) return null;
   const s = JSON.parse(raw).find((x) => Date.parse(x.release) + 14 * 864e5 > now);
-  return s ? { song: s.song, url: (Date.parse(s.release) <= now && s.listen) || s.url, release: s.release } : { song: "", url: "", release: "" };
+  return s ? { song: s.song, kind: s.kind || "", url: (Date.parse(s.release) <= now && s.listen) || s.url, release: s.release } : { song: "", kind: "", url: "", release: "" };
+}
+function outSongs(now) { // newest first
+  return JSON.parse(PropertiesService.getScriptProperties().getProperty("NEXT") || "[]").filter((x) => Date.parse(x.release) <= now).reverse()
+    .map((s) => ({ song: s.song, kind: s.kind || "", url: s.listen || s.url, release: s.release }));
+}
+function onTour(now) { // the site's menu shows Tour while there's a show to come
+  const today = Utilities.formatDate(new Date(now), TZ, "yyyy-MM-dd");
+  return (shows().shows || []).some((s) => s.date >= today);
 }
 
 /* ---------- Release emails: 3 days before a song, and the day it's out ---------- */
@@ -727,7 +738,7 @@ function doGet(e) {
   if (p.wall) return json(wall());
   if (p.postcards) return json(postcards());
   if (p.announcements) return json(announcements());
-  if (p.next) return json({ ok: true, next: nextSong(Date.now()) });
+  if (p.next) return json({ ok: true, next: nextSong(Date.now()), out: outSongs(Date.now()), tour: onTour(Date.now()) });
   if (p.socials) return json(socials());
   if (p.epkwords) return json(epkWords());
   if (p.tour) return json(tour());

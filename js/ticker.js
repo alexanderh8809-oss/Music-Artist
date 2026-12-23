@@ -12,7 +12,7 @@
   function draw(lines) {
     last = lines;
     const P = S.presave || {}, presaving = P.url && !(Date.parse(P.release) <= Date.now());
-    const fallback = (presaving && P.url) || (S.links && S.links.spotify) || "#songs";
+    const fallback = (presaving && P.url) || (S.links && S.links.spotify) || "merch.html";
     const sig = JSON.stringify([lines, fallback]);
     if (sig === shown) return;
     shown = sig;
