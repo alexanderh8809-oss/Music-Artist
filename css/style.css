@@ -83,23 +83,15 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .floor i { display: none; } /* the old elevator numbers, kept in the markup */
 .floor[aria-current="page"] { color: var(--bone); }
 @media (hover: hover) and (pointer: fine) { .floor:hover { color: var(--bone); } }
-.floors-btn { display: none; }
-@media (max-width: 720px) {
-  /* phones: the floors fold into one button, lit with the floor you're on (js/site.js) */
-  .floors-btn {
-    display: inline-flex; align-items: center; gap: 10px; margin-left: auto; padding: 8px 0; border: 0; background: none; color: var(--bone);
-    font-family: var(--f-label); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 14px;
-  }
-  .floors-btn i { display: none; }
-  .site-nav {
-    display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0;
-    padding: 4px var(--gutter) 14px; background: var(--ink); border-bottom: 1px solid rgba(242,236,226,.12);
-  }
-  .site-header.is-open .site-nav { display: flex; }
-  .floor { gap: 16px; padding: 12px 0; font-size: 17px; }
-  .floor + .floor { border-top: 1px solid rgba(242,236,226,.1); }
-  .site-nav .hide-sm { display: none; }
+@media (max-width: 720px) { /* phones: the same row, smaller; no menu to open */
+  .site-header { gap: 8px; }
+  .wordmark { font-size: 22px; }
+  .site-nav { gap: 0; }
+  .floor { min-height: 44px; padding: 0 6px; font-size: 13px; letter-spacing: .06em; }
+  .site-header .site-nav .btn { margin-left: 6px; padding: 0 10px; min-height: 40px; font-size: 13px; letter-spacing: .08em; }
+  .is-joined .site-header .site-nav .btn { display: none; } /* "Invite a friend" is too long here; it's on the Fans page */
 }
+@media (max-width: 359px) { .site-header .site-nav .btn { display: none; } }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -310,16 +302,6 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
-/* the same follow icons, small, at the top (js/site.js) */
-.follow--head { display: flex; gap: 4px; padding: 0; margin-right: 8px; border: 0; }
-.follow--head .follow__btn { width: 32px; height: 32px; border: 0; color: var(--bone-dim); }
-.follow--head .follow__btn svg { width: 17px; height: 17px; }
-.follow--head .follow__btn:focus-visible { background: none; color: var(--bone); }
-@media (hover: hover) and (pointer: fine) { .follow--head .follow__btn:hover { background: none; color: var(--bone); } }
-@media (max-width: 720px) {
-  .follow--head { order: 9; margin: 0; padding-top: 12px; border-top: 1px solid rgba(242,236,226,.1); gap: 10px; }
-  .follow--head .follow__btn { width: 40px; height: 40px; }
-}
 .welcome__share, .pop .welcome__share { margin-top: 12px; font-size: 15px; line-height: 1.5; color: #4a4339; }
 .welcome__share .btn { margin-top: 8px; display: inline-block; }
 

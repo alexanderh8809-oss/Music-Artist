@@ -21,11 +21,12 @@
   font-size: clamp(64px, 13vw, 190px); line-height: .86; color: var(--bone); }
 .stage__bio { left: var(--gutter); bottom: 9vh; width: min(92vw, 460px); display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
 .stage__bio .btn { white-space: nowrap; }
+.stage__who { padding: 10px 0; color: var(--bone); font-size: 17px; text-underline-offset: 5px; }
 .stage__cue { right: var(--gutter); bottom: 9vh; z-index: 3; text-decoration: none; font-weight: 600; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgba(242,236,226,.7); }
 @media (max-width: 760px) {
   .stage__door img { object-position: 100% 35%; } /* keeps his face in the frame */
-  .stage__name { bottom: calc(6vh + 74px); }
-  .stage__bio { bottom: 6vh; right: var(--gutter); width: auto; }
+  .stage__name { bottom: calc(6vh + 122px); } /* room for Join and "Who's Xander?" under it */
+  .stage__bio { gap: 4px; bottom: 6vh; right: var(--gutter); width: auto; }
   .stage__bio .btn { width: 100%; }
   .stage__cue { display: none; }
 }
