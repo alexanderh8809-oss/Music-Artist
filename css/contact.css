@@ -85,6 +85,8 @@
   .epk-page .office { padding: 0; position: sticky; top: calc(var(--header-h) + 24px); }
   .epk-page .slip { max-width: none; }
 }
+/* EPK hidden (epkHidden in content/config.js): the message slip sits alone in the middle */
+@media (min-width: 960px) { .epk-page:has(> .epk[hidden]) { grid-template-columns: minmax(320px, 620px); } }
 .epk__art { width: 100%; height: auto; }
 .epk__hit {
   position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%);

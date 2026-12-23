@@ -91,7 +91,7 @@
 
   <main class="office" id="office"></main>
 
-  <script src="content/config.js?v=1219w"></script>
+  <script src="content/config.js?v=1222epk"></script>
   <script src="content/epk.js?v=1218w"></script>
   <script src="content/tour.js?v=1218z"></script>
   <script src="content/tourpage.js?v=1218z"></script>
@@ -210,7 +210,7 @@
           <p>Change any words on the EPK here. Longer text shrinks to fit its box. Empty a box to put the original words back.</p>
           <form id="wordsform">
             <div class="words">${WORDS.map(([k, l, max, rows]) => `<label${rows ? ' class="wide"' : ""}>${l}${rows ? `<textarea name="${k}" rows="${rows}" maxlength="${max}"></textarea>` : `<input name="${k}" maxlength="${max}">`}</label>`).join("")}</div>
-            <div class="bar-actions"><button class="btn btn--hit btn--sm" type="submit">Save words</button><a class="btn btn--sm" href="contact.html" target="_blank">See the EPK</a><span id="wordsmsg" class="empty" role="status"></span></div>
+            <div class="bar-actions"><button class="btn btn--hit btn--sm" type="submit">Save words</button><a class="btn btn--sm" href="contact.html?epk" target="_blank">See the EPK</a><span id="wordsmsg" class="empty" role="status"></span></div>
           </form>
         </section>
 
