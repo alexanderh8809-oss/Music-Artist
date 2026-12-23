@@ -1,42 +1,59 @@
 /* ============================================================
    Floor 1, Music: a postcard spinner rack, like the one by a bodega
    register, on the left. Cards sit on a ring in CSS 3D; the ring turns.
-   Tapping the front card opens it on the right: an envelope, the song inside.
+   Tapping the front card takes it out, onto a stack on the right.
    ============================================================ */
-.shop-head { padding: 56px var(--gutter) 8px; }
-.shop-head h1 { font-size: clamp(56px, 15vw, 120px); margin: 0 0 12px; line-height: .9; }
+.shop-head { padding: 28px var(--gutter) 0; }
+.shop-head h1 { font-size: clamp(56px, 15vw, 120px); margin: 0 0 8px; line-height: .9; }
 .shop-head p { color: var(--bone-dim); max-width: 44ch; margin: 0; }
 
-.music { display: grid; gap: 8px; max-width: 1240px; margin: 0 auto; }
+.music { max-width: 1240px; margin: 0 auto; overflow-x: clip; } /* the song waits past the right edge */
+.rack { --w: min(54vw, 230px, 27vh); position: relative; padding: 24px 0 10px; overflow-x: clip; }
 @media (min-width: 720px) {
-  .music { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; padding-right: var(--gutter); align-items: start; }
-  .music .rack { --w: min(30vw, 340px); }
-  .song { position: sticky; top: 96px; padding-top: 40px; }
+  .music { display: grid; grid-template: auto 1fr / minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 40px; padding-right: var(--gutter); }
+  .shop-head { grid-column: 2; padding: 56px 0 0; }
+  .music .rack { --w: min(21vw, 250px, 29vh); grid-area: 1 / 1 / 3 / 2; overflow-x: visible; }
+  .song { grid-column: 2; padding-top: 32px; }
 }
-.rack { --w: min(68vw, 340px); position: relative; padding: 40px 0 10px; overflow: hidden; }
 .rack__sign {
-  position: relative; z-index: 2; width: fit-content; margin: 0 auto 26px; padding: 10px 22px 8px; text-align: center;
+  position: relative; z-index: 2; width: fit-content; margin: 0 auto; padding: 10px 22px 8px; text-align: center;
   background: #a3302a; color: var(--bone); font-family: var(--f-head); font-size: 28px; line-height: 1;
   box-shadow: inset 0 0 0 3px #a3302a, inset 0 0 0 5px rgba(242,236,226,.75), 0 8px 20px rgba(0,0,0,.4);
 }
 .rack__sign small { display: block; margin-top: 6px; font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; font-size: 12px; }
 
 .rack__stage {
-  position: relative; height: calc(var(--w) / 1.5 + 140px); perspective: 1100px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline-offset: -4px;
+  position: relative; height: calc(var(--w) * 1.5 + 156px); perspective: 1100px; perspective-origin: 50% -28%; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline-offset: -4px;
 }
 .rack__stage.is-dragging { cursor: grabbing; }
-.rack__spin { position: absolute; left: 50%; top: 96px; width: var(--w); height: calc(var(--w) / 1.5); margin-left: calc(var(--w) / -2); transform-style: preserve-3d; will-change: transform; }
-.rack__spin.is-easing { transition: transform .7s var(--ease); }
+.rack__spin { position: absolute; left: 50%; top: 92px; width: var(--w); height: calc(var(--w) * 1.5); margin-left: calc(var(--w) / -2); transform-style: preserve-3d; will-change: transform; }
+.rack__spin.is-easing, .is-easing .rack__pole { transition: transform .7s var(--ease); }
 .rack__slot { position: absolute; inset: 0; transform-style: preserve-3d; --shade: 0; }
-.rack__slot .pcard { --u: 3px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-/* the plain back of the card, seen on the far side of the rack */
-.rack__rear { --bg: #d8cfbd; position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.rack__rear::before { content: ""; position: absolute; left: 50%; top: 14%; bottom: 14%; width: 1px; background: rgba(42,35,29,.35); }
+.pcard, .rack__rear { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pcard { padding: 3.5%; background: #f4efe4; }
+.pcard img, .pcard .ph { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pcard img { filter: sepia(.12) contrast(.96); }
+.pcard h3 { position: absolute; left: 9%; right: 9%; top: 6%; font-size: calc(var(--w) * .15); color: var(--bone); text-shadow: 0 1px 12px rgba(0,0,0,.55); }
+.pcard button { position: absolute; inset: 0; border: 0; background: none; cursor: inherit; }
+/* the back of an upright card is a sideways scan (images/postcard/README.txt) */
+.rack__rear { transform: rotateY(180deg); }
+.rack__rear::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1.5); height: var(--w); transform: translate(-50%, -50%) rotate(90deg); background: center / 100% 100% no-repeat; }
+.rack__rear--long::before { background-image: url(../images/postcard/back-long.webp); }
+.rack__rear--newyork::before { background-image: url(../images/postcard/back-newyork.webp); }
+.rack__rear--photo::before { background-image: url(../images/postcard/back-photo.webp); }
 /* cards turning away from you fall into shadow */
-.rack__slot .pcard::after, .rack__rear::after { content: ""; position: absolute; inset: 0; z-index: 5; background: #0b0c0e; opacity: var(--shade); pointer-events: none; }
+.pcard::after, .rack__rear::after { content: ""; position: absolute; inset: 0; background: #0b0c0e; opacity: var(--shade); pointer-events: none; }
 .rack__slot.is-front .pcard { cursor: pointer; }
 .rack__slot:not(.is-front) { pointer-events: none; } /* only the card facing you takes taps */
-.rack__pole { position: absolute; left: 50%; top: -40px; bottom: 0; width: 6px; margin-left: -3px; z-index: -1; background: linear-gradient(90deg, #3a3c42, #8d8f96 40%, #2a2c31); }
+
+/* the wire: a pocket holding each card, a ring above and below, the pole and its foot */
+.rack__spin > i, .rack__pocket { position: absolute; pointer-events: none; --wire: #8d8f96; }
+.rack__pocket { inset: 66% -3px -5px; transform: translateZ(7px); border: 3px solid var(--wire); border-top-width: 2px; border-radius: 0 0 7px 7px; background: linear-gradient(var(--wire), var(--wire)) center / 100% 2px no-repeat; filter: drop-shadow(0 3px 2px rgba(0,0,0,.45)); }
+.rack__ring { left: 50%; top: -14px; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); transform: rotateX(90deg); border: 4px solid var(--wire); border-radius: 50%;
+  background: linear-gradient(var(--wire), var(--wire)) center / 100% 3px no-repeat, linear-gradient(var(--wire), var(--wire)) center / 3px 100% no-repeat; }
+.rack__ring--low { top: calc(100% + 8px); }
+.rack__pole { left: 50%; top: -84px; bottom: -46px; width: 12px; margin-left: -6px; background: linear-gradient(90deg, #3a3c42, #b3b5bb 40%, #2a2c31); }
+.rack__foot { left: 50%; top: calc(100% + 46px); width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2); transform: rotateX(90deg); border-radius: 50%; background: radial-gradient(#6b6d74, #34363c 70%); }
 
 .rack__controls { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 8px; }
 .rack__btn { width: 52px; height: 52px; border: 1px solid rgba(184,146,90,.6); background: var(--ink-2); font-size: 20px; }
@@ -68,16 +85,16 @@
 /* reduced motion or no 3D: a plain row of cards you scroll */
 .rack.is-flat .rack__stage { height: auto; perspective: none; cursor: auto; }
 .rack.is-flat .rack__spin { position: static; width: auto; height: auto; margin: 0; transform: none !important; display: grid; grid-auto-flow: column; grid-auto-columns: var(--w); gap: 20px; overflow-x: auto; padding: 10px var(--gutter) 20px; scroll-snap-type: x mandatory; }
-.rack.is-flat .rack__slot { position: relative; transform: none !important; scroll-snap-align: start; }
-.rack.is-flat .rack__rear, .rack.is-flat .rack__pole, .rack.is-flat .rack__controls, .rack.is-flat .rack__hint { display: none; }
+.rack.is-flat .rack__slot { position: relative; height: calc(var(--w) * 1.5); transform: none !important; scroll-snap-align: start; }
+.rack.is-flat .rack__rear, .rack.is-flat .rack__pocket, .rack.is-flat .rack__spin > i, .rack.is-flat .rack__controls, .rack.is-flat .rack__hint { display: none; }
 
 /* ---------- The listener globe (js/globe.js) ----------
    Behind the page: a faint dome at the bottom of the screen. Open: the whole globe, up front. */
 .postcards-page main, .postcards-page .site-footer { position: relative; z-index: 1; }
 .globe { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.globe canvas { position: absolute; inset: 0; opacity: .7; transition: opacity .5s var(--ease); }
+.globe canvas { position: absolute; inset: 0; opacity: .3; transition: opacity .5s var(--ease); }
 .globe__open {
-  position: fixed; z-index: 2; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  position: relative; z-index: 2; display: block; margin: 24px auto 32px; /* below the rack and the card, never over them */
   pointer-events: auto; padding: 8px 16px; border: 1px solid rgba(242,236,226,.35); border-radius: 999px;
   background: rgba(19,20,23,.75); color: var(--bone); backdrop-filter: blur(6px);
   font-family: var(--f-label); font-stretch: 62%; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 13px;
@@ -101,53 +118,51 @@
 .globe__list b { color: var(--sunset); font-weight: 700; }
 .globe__list .globe__empty { grid-column: 1 / -1; color: var(--bone-dim); border: 0; }
 
-/* ---------- The opened postcard: an envelope, and the song inside ---------- */
-.song__empty { border: 1px dashed rgba(242,236,226,.25); padding: 40px 28px; text-align: center; color: var(--bone-dim); }
+/* ---------- The opened postcard: on a stack of them, turned over to its story; the song slides out below ---------- */
+.song__empty { background: rgba(19,20,23,.7); border: 1px dashed rgba(242,236,226,.25); padding: 40px 28px; text-align: center; color: var(--bone-dim); }
 .song__empty p { margin: 0 0 6px; font-family: var(--f-head); font-size: 32px; color: var(--bone); }
 .song__empty span { font-size: 15px; }
+.song { position: relative; z-index: 3; } /* a card on its way out passes in front of the rack */
+.stack { scroll-margin-bottom: 158px; position: relative; aspect-ratio: 1400 / 895; container-type: inline-size; perspective: 1600px; --f-scrap: "Nanum Pen Script", cursive; }
+.stack > i, .out, .out__turn, .out__turn > span { position: absolute; inset: 0; }
+/* the cards underneath: real scanned backs, lying the way a pile does */
+.stack > i { background: url(../images/postcard/back-newyork.webp) center / 100% 100%; filter: brightness(.62) drop-shadow(0 5px 8px rgba(0,0,0,.5)); transform: rotate(-4deg) translate(-1.5%, 1%); }
+.stack > i:nth-child(2) { background-image: url(../images/postcard/back-photo.webp); filter: brightness(.74) drop-shadow(0 5px 8px rgba(0,0,0,.5)); transform: rotate(3.2deg) translate(1.2%, 1.5%); }
+.stack > i:nth-child(3) { background-image: url(../images/postcard/back-long.webp); filter: brightness(.86) drop-shadow(0 5px 8px rgba(0,0,0,.5)); transform: rotate(-1.4deg) translate(.6%, -1.5%); }
+.out { padding: 0; border: 0; background: none; color: #1f2a55; text-align: left; transform-style: preserve-3d; }
+/* photo side: the card stands upright, small enough to fit the pile. Turned over it lies on its side, to read. */
+.out__turn { transform-style: preserve-3d; transform: rotateZ(-90deg) rotateY(180deg) scale(.64); transition: transform .95s var(--ease); }
+.out.is-back .out__turn { transform: none; }
+.out__turn > span { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.out__front { transform: rotateY(180deg); background: #f4efe4; }
+.out__front img { position: absolute; left: 50%; top: 50%; width: 60cqw; height: 96cqw; object-fit: cover; transform: translate(-50%, -50%) rotate(90deg); }
+.out__back { background: url(../images/postcard/back-long.webp) center / 100% 100%; font-family: var(--f-scrap); }
+.out__back > * { position: absolute; mix-blend-mode: multiply; }
+.out__story { left: 6.5%; top: 19%; width: 40%; font-size: 5.6cqw; line-height: 1.08; }
+.out__to { left: 53%; top: 43%; width: 43%; font-size: 4.8cqw; line-height: 1.25; }
+.out__to b { display: block; font-weight: 400; font-size: 6.8cqw; line-height: 1; margin-bottom: .15em; }
+.out__stamp { left: 83.3%; top: 5%; width: 13%; height: auto; mix-blend-mode: normal; }
+.out__mark { left: 72%; top: 9%; width: 17%; height: auto; }
+.rack__slot.is-out .pcard, .rack__slot.is-out .rack__rear { opacity: 0; }
 
-.mail { position: relative; min-height: 250px; padding: 0 0 8px; }
-.mail__env { position: absolute; left: 0; right: 0; top: 0; height: 230px; perspective: 900px; transition: transform .6s var(--ease), opacity .5s var(--ease); }
-.mail__back, .mail__pocket, .mail__flap { position: absolute; left: 0; right: 0; }
-.mail__back { inset: 0; background: #b89a6a; }
-.mail__pocket { inset: 0; z-index: 3; background: #cfb487; clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); box-shadow: 0 10px 24px rgba(0,0,0,.35); }
-.mail__pocket i { position: absolute; right: 18px; bottom: 14px; font-style: normal; font-family: var(--f-head); font-size: 28px; color: #7a3a26; }
-.mail__flap { top: 0; height: 56%; z-index: 4; background: #c4a876; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .4s var(--ease); }
-.mail.is-flap .mail__flap { transform: rotateX(180deg); z-index: 0; }
-
-.mail__letter {
-  --bg: #f1ebdf; --u: 3px; position: relative; z-index: 2; margin: 0 16px; padding: 26px clamp(18px, 3vw, 30px) 24px; color: var(--ink);
-  max-height: 170px; overflow: hidden; transform: translateY(70px);
-  transition: transform .55s var(--ease), max-height .8s var(--ease);
-}
-.mail.is-out .mail__letter { transform: translateY(-90px); }
-.mail.is-done .mail__env { transform: translateY(140px); opacity: 0; pointer-events: none; }
-.mail.is-done .mail__letter { z-index: 6; margin: 0; transform: none; max-height: 1400px; }
-.mail__letter > * { position: relative; z-index: 2; }
-.mail__letter .label { color: #a3302a; }
-.mail__letter h2 { font-size: clamp(36px, 5vw, 56px); margin: 4px 0 16px; line-height: .95; }
-.mail__soon { margin: 0 0 16px; color: #4a4339; }
-
-.player { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-.player__btn { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--ink); position: relative; }
-.player__btn::before, .player__btn::after { content: ""; position: absolute; top: 15px; width: 5px; height: 16px; background: var(--bone); }
-.player__btn::before { left: 16px; } .player__btn::after { right: 16px; }
-.player__btn.is-paused::after { display: none; }
-.player__btn.is-paused::before { left: 18px; width: 0; height: 0; background: none; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent var(--bone); }
-.player__bar { flex: 1; height: 3px; background: rgba(42,35,29,.2); }
-.player__bar i { display: block; height: 100%; background: #a3302a; transform-origin: left; transform: scaleX(0); }
-.player__t { font-family: var(--f-label); font-stretch: 62%; font-weight: 700; font-size: 14px; min-width: 4ch; }
-
-.mail__spotify { display: block; width: 100%; border: 0; border-radius: 12px; margin-bottom: 18px; }
+/* the song: a Spotify bubble in an airmail sleeve, with its record sliding out of the end */
+.tune { position: relative; margin: 26px 0 0 64px; opacity: 0; transform: translateX(110%); }
+.tune.is-in { opacity: 1; transform: none; transition: transform .8s var(--ease) .45s, opacity .2s .45s; }
+.tune__sleeve { position: relative; padding: 9px; border-radius: 20px; background: repeating-linear-gradient(-45deg, #a3302a 0 12px, #f1ead9 12px 24px, #27407c 24px 36px, #f1ead9 36px 48px); box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+.tune__in { min-height: 80px; border-radius: 12px; background: #1d1d23; box-shadow: 0 0 0 3px #f1ead9; overflow: hidden; }
+.tune__in iframe { display: block; border: 0; }
+.tune__in audio { display: block; width: 100%; height: 80px; }
+.tune__disc { position: absolute; left: 0; top: 50%; width: 112px; height: 112px; margin-top: -56px; border-radius: 50%; box-shadow: 0 4px 18px rgba(0,0,0,.5);
+  background: radial-gradient(circle, #0d0d10 0 4%, transparent 5% 27%, #1a1a1f 28% 30%, transparent 31%), conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.18) 12%, transparent 18% 55%, rgba(255,255,255,.12) 60%, transparent 66%), repeating-radial-gradient(circle, #121216 0 2px, #1d1d23 2.5px 4px); }
+.tune__disc::before { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: radial-gradient(circle, #0d0d10 0 12%, transparent 14%), var(--label) center / cover; }
+.tune.is-in .tune__disc { left: -62px; transition: left .6s var(--ease) 1.1s; }
+.tune.is-playing .tune__disc { animation: tune-spin 1.8s linear infinite; }
+@keyframes tune-spin { to { rotate: 360deg; } }
+.song__more { margin-top: 22px; }
 .mail__video { position: relative; aspect-ratio: 16 / 9; margin-bottom: 18px; background: #111; }
 .mail__video iframe, .mail__video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.mail__buy { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; border-top: 1px dashed rgba(42,35,29,.35); }
+.mail__buy .btn { white-space: nowrap; }
+.mail__buy { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; border-top: 1px dashed rgba(242,236,226,.3); }
 .mail__buy span { font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; }
-@media (max-width: 719px) { .song { padding: 8px var(--gutter) 0; scroll-margin-top: 80px; } }
-@media (prefers-reduced-motion: reduce) { .mail__env { display: none; } .mail__letter { transform: none; max-height: none; margin: 0; transition: none; } }
-
-/* ---------- Coming soon (content/merch.js MUSIC_SOON) ---------- */
-.soon-tag { display: inline-block; margin-right: 8px; padding: 3px 9px 2px; background: #a3302a; color: var(--bone); font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; font-size: 12px; vertical-align: 2px; animation: soon-glow 2.4s ease-in-out infinite; }
-@keyframes soon-glow { 50% { box-shadow: 0 0 14px rgba(163,48,42,.8); } }
-.mail__tease { margin: 0 0 10px; font-family: var(--f-scrap); font-size: 22px; color: #1d2c55; }
-@media (prefers-reduced-motion: reduce) { .soon-tag { animation: none; } }
+@media (max-width: 719px) { .song { padding: 8px var(--gutter) 0; scroll-margin-top: 80px; } .song__more { margin-bottom: 40px; } }
+@media (prefers-reduced-motion: reduce) { .out__turn, .tune.is-in, .tune.is-in .tune__disc { transition: none; } .tune.is-playing .tune__disc { animation: none; } }

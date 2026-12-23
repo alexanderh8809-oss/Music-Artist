@@ -649,16 +649,6 @@
       <small>&copy; ${new Date().getFullYear()} Xander Hudson · New York, NY</small>`;
   }
 
-  /* ---------- Postcards flip over when tapped ---------- */
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest(".pcard__flip");
-    if (!b) return;
-    const card = b.closest(".pcard");
-    const on = card.classList.toggle("is-flipped");
-    b.setAttribute("aria-pressed", on);
-    if (on) window.XH.track("postcard_flip", card.dataset.id || "");
-  });
-
   /* ---------- Fill link-in-bio buttons from config ---------- */
   document.querySelectorAll("[data-link]").forEach((a) => {
     const url = (S.links || {})[a.dataset.link];

@@ -1,6 +1,6 @@
 /* Floor 1, Music: the postcard spinner rack. Drag, swipe, arrow keys or buttons
-   turn it; tapping the card facing you opens it on the right: an envelope comes
-   out with the song playing, the music video and the links. */
+   turn it, and the card it lands on comes out by itself: it flies onto a stack of postcards,
+   turns over so you can read its back story, and its song slides out from the side and plays. */
 (function () {
   const { $, esc } = window.XH;
   const all = window.MERCH || [];
@@ -9,15 +9,22 @@
   const rack = $(".rack"), stage = $(".rack__stage"), spin = $(".rack__spin"), now = $(".rack__now"), song = $(".song");
   const flat = matchMedia("(prefers-reduced-motion: reduce)").matches || !CSS.supports("transform-style", "preserve-3d");
 
-  // each slot: the postcard, and its plain back for when it's on the far side of the rack
-  spin.innerHTML = cards.map((m, i) => `<div class="rack__slot" data-i="${i}">${window.XH.postcard(m, i)}<div class="rack__rear paper" aria-hidden="true"></div></div>`).join("");
-  spin.querySelectorAll(".pcard__flip").forEach((b, i) => b.setAttribute("aria-label", `Open ${cards[i].title}`));
+  // each slot: the postcard in its wire pocket, and a real scanned back for when it's on the far side of the rack
+  const backs = ["long", "newyork", "photo"];
+  spin.innerHTML = cards.map((m, i) => `<div class="rack__slot" data-i="${i}">
+      <article class="pcard">${m.image ? `<img src="${esc(m.image)}" alt="" width="640" height="960" draggable="false">` : `<div class="ph" aria-hidden="true"></div>`}<h3>${esc(m.title)}</h3><button type="button" aria-label="Open ${esc(m.title)}"></button></article>
+      <div class="rack__rear rack__rear--${backs[i % 3]}" aria-hidden="true"></div><i class="rack__pocket" aria-hidden="true"></i>
+    </div>`).join("");
   const slots = [...spin.children], n = slots.length, step = 360 / n;
+  // the stand: a pole up the middle (always turned to face you), a wire ring above and below the cards, and a foot
+  spin.insertAdjacentHTML("beforeend", `<i class="rack__pole"></i><i class="rack__ring"></i><i class="rack__ring rack__ring--low"></i><i class="rack__foot"></i>`);
+  const pole = $(".rack__pole");
   let angle = 0, R = 0;
 
   function place() {
     const w = slots[0].offsetWidth;
     R = Math.round(w / 2 / Math.tan(Math.PI / n) + 18);
+    spin.style.setProperty("--r", `${R}px`);
     slots.forEach((s, i) => { s.style.transform = `rotateY(${i * step}deg) translateZ(${R}px)`; });
     turn(angle, false);
   }
@@ -26,6 +33,7 @@
     angle = a;
     spin.classList.toggle("is-easing", ease);
     spin.style.transform = `translateZ(${-R}px) rotateX(-7deg) rotateY(${angle}deg)`;
+    pole.style.transform = `rotateY(${-angle}deg)`;
     const f = front();
     slots.forEach((s, i) => {
       s.classList.toggle("is-front", i === f);
@@ -39,7 +47,10 @@
   const snap = () => turn(Math.round(angle / step) * step);
   let v = 0, raf = 0;
   const stop = () => { cancelAnimationFrame(raf); raf = 0; v = 0; };
-  const go = (dir) => { stop(); turn(Math.round(angle / step) * step - dir * step); window.XH.track("rack_spin"); };
+  // once the rack comes to rest, the card facing you comes out (a new spin before then cancels it)
+  let landing = 0, due = false; // due: a spin still owes its card
+  const land = () => { clearTimeout(landing); due = true; landing = setTimeout(() => { due = false; if (openId !== cards[front()].id) open(front()); }, 700); };
+  const go = (dir) => { stop(); turn(Math.round(angle / step) * step - dir * step); window.XH.track("rack_spin"); land(); };
 
   if (flat) {
     rack.classList.add("is-flat");
@@ -61,14 +72,14 @@
       const tick = (t) => {
         const dt = Math.min(t - t0, 50); t0 = t;
         v *= Math.pow(brakes() ? 0.993 : 0.9993, dt);
-        if (Math.abs(v) < 0.02) { stop(); snap(); return; }
+        if (Math.abs(v) < 0.02) { stop(); snap(); land(); return; }
         turn(angle + v * dt, false);
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
     }
     stage.addEventListener("pointerdown", (e) => {
-      stop(); x0 = e.clientX; a0 = angle; moved = false;
+      due = due || !!raf; stop(); clearTimeout(landing); x0 = e.clientX; a0 = angle; moved = false;
       lastT = e.timeStamp; lastA = angle;
     });
     stage.addEventListener("pointermove", (e) => {
@@ -86,20 +97,21 @@
     function release(e) {
       if (x0 === null) return;
       x0 = null; stage.classList.remove("is-dragging");
-      if (!moved) return;
+      if (!moved) { if (due && e.type === "pointercancel") { snap(); land(); } return; } // the finger was scrolling the page
       if (e.timeStamp - lastT > 100) v = 0; // held still before letting go
       v = Math.max(-1.5, Math.min(1.5, v));
       left = false; rest = 0; mx = e.clientX; my = e.clientY;
-      if (Math.abs(v) > 0.05) { coast(); window.XH.track("rack_spin"); } else { v = 0; snap(); }
+      if (Math.abs(v) > 0.05) { coast(); window.XH.track("rack_spin"); } else { v = 0; snap(); land(); }
     }
     stage.addEventListener("pointerup", release);
     stage.addEventListener("pointercancel", release);
     stage.addEventListener("pointerleave", (e) => { if (x0 === null && e.pointerType === "mouse") { left = true; rest = 0; } });
-    // taps: the front card flips (handled site-wide); a side card spins to the front
+    // taps: the front card comes out; a side card spins to the front
     stage.addEventListener("click", (e) => {
       if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; return; }
-      if (e.target.closest(".rack__slot.is-front")) { e.stopPropagation(); e.preventDefault(); open(front()); return; }
+      // by where the front card comes to rest, not e.target: a quick tap can land while the rack is still turning
       const r = stage.getBoundingClientRect();
+      if (e.target.closest(".is-front") || Math.abs(e.clientX - r.left - r.width / 2) < slots[0].offsetWidth / 2) { e.stopPropagation(); e.preventDefault(); snap(); clearTimeout(landing); open(front()); return; }
       go(e.clientX < r.left + r.width / 2 ? -1 : 1);
     }, true);
     stage.addEventListener("keydown", (e) => {
@@ -115,13 +127,11 @@
 
   /* ---------- The opened postcard ---------- */
   const S = window.SITE || {};
-  const audio = new Audio();
-  audio.preload = "none";
-  const mmss = (t) => `${Math.floor(t / 60)}:${pad(Math.floor(t % 60))}`;
   const yt = (u) => (String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
-  const sp = (u) => String(u).match(/open\.spotify\.com\/(track|album)\/([A-Za-z0-9]+)/);
+  const sp = (u) => String(u).match(/open\.spotify\.com\/(?:intl-\w+\/)?(track|album)\/(\w+)/);
   const buyHref = (m) => m.buy || `mailto:${S.contactEmail}?subject=${encodeURIComponent(`Order: ${m.title} postcard ($${m.price})`)}&body=${encodeURIComponent("Shipping name and address:\n\n")}`;
-  let openId = null, timers = [];
+  const phone = matchMedia("(max-width: 719px)").matches;
+  let openId = null, timer = 0, spLoad = null;
 
   function videoHTML(m) {
     if (!m.video) return "";
@@ -130,61 +140,89 @@
     return `<div class="mail__video"><video src="${esc(m.video)}" controls playsinline preload="metadata"></video></div>`;
   }
 
-  function open(i) {
-    const m = cards[i];
-    if (!song || openId === m.id) return;
-    openId = m.id;
-    timers.forEach(clearTimeout);
-    const s = sp(m.spotify || "");
-    song.innerHTML = `
-      <div class="mail">
-        <div class="mail__env" aria-hidden="true"><span class="mail__back"></span><span class="mail__flap"></span><span class="mail__pocket"><i>${esc(m.number)}</i></span></div>
-        <article class="mail__letter paper">
-          <span class="label">No. ${esc(m.number)} of ${pad(n)}</span>
-          <h2>${esc(m.title)}</h2>
-          ${m.audio ? `<div class="player"><button class="player__btn" type="button" aria-label="Pause"></button><span class="player__bar"><i></i></span><span class="player__t">0:00</span></div>`
-            : s ? "" : soon ? `<p class="mail__tease">${esc(m.tease || "")}</p><p class="mail__soon"><b>Coming soon.</b> Sealed until release day. The list hears it before anyone else.</p>`
-            : `<p class="mail__soon">The song is on its way. Join the list to hear it first.</p>`}
-          ${s ? `<iframe class="mail__spotify" src="https://open.spotify.com/embed/${s[1]}/${s[2]}" title="${esc(m.title)} on Spotify" height="80" allow="encrypted-media" loading="lazy"></iframe>` : ""}
-          ${videoHTML(m)}
-          ${soon ? `<div class="mail__buy if-new">
-            <span>Get it the day it drops</span>
-            <a class="btn btn--hit btn--sm" href="#join" data-join>Get it first</a>
-          </div>` : `<div class="mail__buy">
-            <span>The postcard, $${Number(m.price).toFixed(0)}</span>
-            <a class="btn btn--hit btn--sm" href="${esc(buyHref(m))}" data-track="buy_${esc(m.id)}"${m.buy ? ' target="_blank" rel="noopener"' : ""}>Buy it</a>
-          </div>`}
-        </article>
-      </div>`;
-    const mail = $(".mail", song), phone = matchMedia("(max-width: 719px)").matches;
-    const step = (cls, ms) => timers.push(setTimeout(() => mail.classList.add(cls), ms + (phone ? 450 : 0))); // phones: open once the scroll lands
-    step("is-flap", 30); step("is-out", 420); step("is-done", 1000);
+  const loadSP = () => spLoad || (spLoad = new Promise((ok) => {
+    window.onSpotifyIframeApiReady = ok;
+    const js = document.createElement("script"); js.src = "https://open.spotify.com/embed/iframe-api/v1"; js.async = true; document.head.appendChild(js);
+  }));
+  if (cards.some((m) => sp(m.spotify || ""))) rack.addEventListener("pointerenter", loadSP, { once: true });
 
-    // the song starts as the envelope opens (the tap counts as permission to play)
-    audio.pause();
-    if (m.audio) {
-      audio.src = m.audio;
-      audio.currentTime = 0;
-      audio.play().catch(() => {});
-      window.XH.track("song_play", m.id);
-      const btn = $(".player__btn", song), bar = $(".player__bar i", song), t = $(".player__t", song);
-      btn.addEventListener("click", () => (audio.paused ? audio.play() : audio.pause()));
-      const paint = () => {
-        btn.classList.toggle("is-paused", audio.paused);
-        btn.setAttribute("aria-label", audio.paused ? "Play" : "Pause");
-        bar.style.transform = `scaleX(${audio.duration ? audio.currentTime / audio.duration : 0})`;
-        t.textContent = mmss(audio.currentTime || 0);
-      };
-      audio.ontimeupdate = audio.onplay = audio.onpause = audio.onended = paint;
-      paint();
+  // the song in its airmail sleeve: a clip of his own, or the Spotify bubble; the record spins while it plays
+  function tune(m, play) {
+    const box = $(".tune", song), s = sp(m.spotify || ""), bubble = $(".tune__in", song);
+    const spinning = (on) => box.classList.toggle("is-playing", on);
+    box.hidden = !m.audio && !s;
+    spinning(false);
+    $(".tune__disc", song).style.setProperty("--label", m.image ? `url("${new URL(m.image, document.baseURI)}")` : "none");
+    bubble.innerHTML = m.audio ? `<audio src="${esc(m.audio)}" controls${play ? " autoplay" : ""}></audio>` : "<div></div>"; // a new one each time also stops the last song
+    const el = bubble.firstChild;
+    if (m.audio) { el.onplay = () => spinning(true); el.onpause = () => spinning(false); }
+    else if (s) loadSP().then((API) => {
+      if (!el.isConnected) return; // another card was taken out while Spotify loaded
+      API.createController(el, { uri: `spotify:${s[1]}:${s[2]}`, width: "100%", height: 80 }, (c) => {
+        if (play) c.addListener("ready", () => c.play());
+        c.addListener("playback_update", (e) => { if (openId === m.id) spinning(!e.data.isPaused); });
+      });
+    });
+  }
+
+  function open(i, first) { // first: the page took it out itself, so no sound and no scrolling
+    const m = cards[i];
+    if (!song) return;
+    due = false;
+    if (openId === m.id) { if (!$(".out", song).inert) $(".out", song).click(); return; } // already out: turn it over
+    openId = m.id;
+    clearTimeout(timer);
+    if (!$(".stack", song)) song.innerHTML = `
+      <div class="stack"></div>
+      <div class="tune" hidden><span class="tune__disc" aria-hidden="true"></span><div class="tune__sleeve"><div class="tune__in"></div></div></div>
+      <div class="song__more"></div>`;
+    $(".stack", song).innerHTML = `<i></i><i></i><i></i>
+      <button class="out" type="button" aria-label="Turn the postcard over"><span class="out__turn">
+        <span class="out__front">${m.image ? `<img src="${esc(m.image)}" alt="">` : ""}</span>
+        <span class="out__back">
+          <span class="out__story">${esc(m.story || "")}</span>
+          <span class="out__to"><b>${esc(m.title)}</b>No. ${esc(m.number)} of ${pad(n)}<br>Xander Hudson<br>New York, N.Y.</span>
+          <img class="out__stamp" src="images/postcard/stamp.webp" alt="" width="360" height="421"><img class="out__mark" src="images/postcard/postmark.webp" alt="" width="300" height="300">
+        </span>
+      </span></button>`;
+    $(".song__more", song).innerHTML = `${videoHTML(m)}
+      ${soon ? `<div class="mail__buy if-new">
+        <span>Get it the day it drops</span>
+        <a class="btn btn--hit btn--sm" href="#join" data-join>Get it first</a>
+      </div>` : `<div class="mail__buy">
+        <span>The postcard, $${Number(m.price).toFixed(0)}</span>
+        <a class="btn btn--hit btn--sm" href="${esc(buyHref(m))}" data-track="buy_${esc(m.id)}"${m.buy ? ' target="_blank" rel="noopener"' : ""}>Buy it</a>
+      </div>`}`;
+    slots.forEach((s, k) => s.classList.toggle("is-out", k === i)); // its pocket is empty while it's out
+
+    const out = $(".out", song), box = $(".tune", song);
+    out.onclick = () => out.classList.toggle("is-back");
+    box.classList.remove("is-in");
+    tune(m, !first); // starts now, while the tap still counts as permission to play
+    if (flat) { out.classList.add("is-back"); box.classList.add("is-in"); }
+    else {
+      // from its pocket to the stack, then over onto its back
+      const a = slots[i].getBoundingClientRect(), b = out.getBoundingClientRect(), upright = b.height;
+      const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
+      out.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${a.height / upright})` },
+        { transform: `translate(${dx * 0.55}px, ${dy * 0.5 - 70}px) scale(1.12)`, offset: 0.5 },
+        { transform: "none" }
+      ], { duration: 850, easing: "cubic-bezier(.45,.05,.25,1)" });
+      out.inert = true; // taps go past it to the rack until it lands
+      timer = setTimeout(() => { out.inert = false; out.classList.add("is-back"); box.classList.add("is-in"); }, 800);
     }
+    if (first) return;
     window.XH.track("postcard_open", m.id);
-    if (phone) song.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (phone) $(".stack", song).scrollIntoView({ behavior: flat ? "auto" : "smooth", block: "end" }); // just far enough to see card and song; the rack stays in reach
   }
 
   if (song) song.innerHTML = soon
-    ? `<div class="song__empty"><p>Seven songs. All sealed.</p><span>Spin the rack and tap the card at the front to peek inside. Release day is coming.</span></div>`
-    : `<div class="song__empty"><p>Pick a postcard.</p><span>Spin the rack and tap the card at the front. It opens here, with the song.</span></div>`;
+    ? `<div class="song__empty"><p>Seven songs. All sealed.</p><span>Spin the rack. The card it lands on comes out, with its story.</span></div>`
+    : `<div class="song__empty"><p>Pick a postcard.</p><span>Spin the rack. The card it lands on comes out, with its story and the song.</span></div>`;
+
+  // the first card comes out as the page opens; on a phone it would leave for below the screen, so there it waits
+  if (song && cards.length && !phone) landing = setTimeout(() => { if (!openId) open(front(), true); }, 900);
 
   const note = document.querySelector(".shop-note");
   if (soon && note) note.hidden = true;

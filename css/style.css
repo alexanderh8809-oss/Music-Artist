@@ -191,53 +191,6 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .ph--b { background: #30271f; }
 .ph--c { background: #232a28; }
 
-/* ---------- Postcards (home + merch): flip to read the back ---------- */
-.pcard { --u: 3.4px; position: relative; perspective: 1200px; aspect-ratio: 3 / 2; width: 100%; }
-.pcard__in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .8s var(--ease); }
-.pcard.is-flipped .pcard__in { transform: rotateY(180deg); }
-.pcard__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.pcard__front { --bg: #f4efe4; padding: 3.5%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 14px 18px rgba(0,0,0,.4)); }
-.pcard__front > img, .pcard__front > .ph { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 0; }
-.pcard__front > img { filter: sepia(.15) contrast(.96); }
-.pcard__title {
-  position: absolute; z-index: 2; left: 7%; bottom: 9%; right: 30%;
-  font-family: var(--f-head); font-size: clamp(22px, 6vw, 34px); line-height: .95; color: var(--bone);
-  text-shadow: 0 2px 14px rgba(0,0,0,.45);
-}
-.pcard__num {
-  position: absolute; z-index: 2; top: 9%; right: 7%; padding: 6px 8px 4px; min-width: 46px; text-align: center;
-  background: #f4efe4; color: var(--ink); outline: 1.5px dashed rgba(19,20,23,.4); outline-offset: -4px;
-  font-family: var(--f-head); font-size: 15px;
-}
-.pcard__back {
-  --bg: linear-gradient(90deg, transparent 57.6%, rgba(40,35,30,.35) 57.6% 57.9%, transparent 57.9%), #f1ead9;
-  transform: rotateY(180deg); color: var(--ink); padding: 7% 6%;
-  display: grid; grid-template-columns: 1fr .72fr; gap: 6%;
-  filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 14px 18px rgba(0,0,0,.4));
-}
-.pcard__back > * { position: relative; z-index: 2; }
-.pcard__note { font-family: var(--f-scrap); font-size: clamp(13px, 3.4vw, 17px); line-height: 1.9; color: #1d2c55; margin: 0; }
-.pcard__to { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
-.pcard__stamp {
-  width: 58px; height: 68px; display: grid; place-items: center; text-align: center;
-  background: var(--verdigris-deep); color: var(--bone); outline: 3px dotted #f1ead9; outline-offset: -2px;
-  font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .08em; font-size: 12px; line-height: 1.1;
-}
-.pcard__postmark {
-  position: absolute; z-index: 3; top: 9%; right: 21%; width: 74px; height: 74px; border-radius: 50%;
-  border: 2px solid rgba(29,44,85,.55); color: rgba(29,44,85,.65); display: grid; place-items: center; text-align: center;
-  font-family: var(--f-label); font-stretch: 62%; font-weight: 800; font-size: 10px; letter-spacing: .14em; line-height: 1.2;
-}
-.pcard__price { font-family: var(--f-head); font-size: 26px; }
-.pcard__lines { align-self: end; width: 100%; display: grid; gap: 14px; }
-.pcard__lines i { display: block; height: 1px; background: rgba(40,35,30,.35); }
-.pcard__flip {
-  position: absolute; inset: 0; z-index: 4; border: 0; background: none; padding: 0; border-radius: 0;
-}
-.pcard__flip:focus-visible { outline-offset: 6px; }
-.pcard.is-flipped .pcard__flip { right: 42%; } /* leave the price and Buy free on the back */
-.pcard__buy { position: relative; z-index: 5; }
-
 /* ---------- Tour date (Postcards page) ---------- */
 .ticket-stub {
   --bg: #efe3c6; --u: 3px; color: var(--ink); display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center;
@@ -306,13 +259,6 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 400; line-height: .95; mar
 .welcome__share .btn { margin-top: 8px; display: inline-block; }
 
 /* a "Coming soon" band across the front of a card */
-.pcard__front { overflow: hidden; }
-.pcard__soon {
-  position: absolute; z-index: 3; top: 16px; right: -34px; width: 150px; transform: rotate(35deg); text-align: center; padding: 4px 0 3px;
-  background: #a3302a; color: var(--bone); box-shadow: 0 3px 8px rgba(0,0,0,.35);
-  font-family: var(--f-label); font-stretch: 62%; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; font-size: 11px;
-}
-
 /* after a share link is copied: a row of apps to send it through (js/site.js) */
 .send { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .send a, .send button {

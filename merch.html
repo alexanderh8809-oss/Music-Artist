@@ -20,9 +20,9 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1222top">
-  <link rel="stylesheet" href="css/merch.css?v=1217t">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..100,400..800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=1222all">
+  <link rel="stylesheet" href="css/merch.css?v=1222land">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -39,28 +39,27 @@
   </header>
 
   <main>
-    <section class="wrap shop-head">
-      <h1>Music</h1>
-      <p><b class="soon-tag">Coming soon</b> The first seven songs, one postcard each, sealed until release day. Spin the rack and peek at what's arriving.</p>
-    </section>
-
     <div class="music">
+      <section class="shop-head">
+        <h1>Music</h1>
+        <p>The first seven songs, each on its own postcard, with its story on the back. Spin the rack and take one out.</p>
+      </section>
+
       <!-- The spinner rack -->
       <section class="rack" aria-label="Postcard rack" aria-roledescription="carousel">
         <div class="rack__sign" aria-hidden="true">Arriving Soon <small>The first seven songs</small></div>
-        <div class="rack__stage" tabindex="0" aria-label="Drag or use the arrow keys to spin the rack. Press Enter to open the front card.">
+        <div class="rack__stage" tabindex="0" aria-label="Drag or use the arrow keys to spin the rack. The card it lands on comes out; press Enter to turn it over.">
           <div class="rack__spin"></div>
-          <span class="rack__pole" aria-hidden="true"></span>
         </div>
         <div class="rack__controls">
           <button class="rack__btn" type="button" data-dir="-1" aria-label="Spin left">&larr;</button>
           <p class="rack__now" aria-live="polite"></p>
           <button class="rack__btn" type="button" data-dir="1" aria-label="Spin right">&rarr;</button>
         </div>
-        <p class="rack__hint">Drag to spin. Tap the front card to open it.</p>
+        <p class="rack__hint">Drag to spin. The card it lands on comes out.</p>
       </section>
 
-      <!-- The opened postcard: an envelope, and the song inside (js/merch.js) -->
+      <!-- The postcard taken out: a stack, its back story, and the song (js/merch.js) -->
       <section class="song" aria-live="polite" aria-label="The song"></section>
     </div>
 
@@ -85,10 +84,10 @@
   <footer class="site-footer"></footer>
 
   <script src="content/config.js?v=1219w"></script>
-  <script src="content/merch.js?v=1213s"></script>
-  <script src="js/site.js?v=1222top"></script>
-  <script src="js/cards.js?v=1219i"></script>
-  <script src="js/merch.js?v=1219w"></script>
+  <script src="content/merch.js?v=1222land"></script>
+  <script src="js/site.js?v=1222all"></script>
+  <script src="js/cards.js?v=1222rack"></script>
+  <script src="js/merch.js?v=1222all"></script>
   <script src="js/globe.js?v=1219y"></script>
 </body>
 </html>
