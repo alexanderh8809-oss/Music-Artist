@@ -642,12 +642,15 @@
       </div>
       <div>
         <span class="label">Labels, booking, press</span>
-        <a href="contact.html">EPK</a><br>
+        <span data-epk hidden><a href="contact.html">EPK</a><br></span>
         <a href="mailto:${esc(S.industryEmail || S.contactEmail)}">${esc(S.industryEmail || S.contactEmail)}</a>
       </div>
       ${socials ? `<nav class="follow" aria-label="Follow Xander">${socials}</nav>` : ""}
       <small>&copy; ${new Date().getFullYear()} Xander Hudson · New York, NY</small>`;
   }
+
+  /* ---------- The EPK stays hidden while epkHidden is true (content/config.js); contact.html?epk previews it ---------- */
+  if (S.epkHidden === false || new URLSearchParams(location.search).has("epk")) document.querySelectorAll("[data-epk]").forEach((el) => (el.hidden = false));
 
   /* ---------- Postcards flip over when tapped ---------- */
   document.addEventListener("click", (e) => {

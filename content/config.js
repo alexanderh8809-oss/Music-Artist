@@ -21,6 +21,10 @@ window.SITE = {
     youtube: ""
   },
 
+  // The EPK. true = hidden: no links to it, and contact.html shows only the message form.
+  // Set to false when the first song is out on Spotify. Preview while hidden: contact.html?epk
+  epkHidden: true,
+
   // The Journey page. true = locked: it shows as a locked section at the bottom of the
   // About page. Set to false to open it.
   journeyLocked: true,
